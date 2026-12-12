@@ -793,7 +793,7 @@ const translations = {
     srcHide: "Hide sources",
     searchOpen: "Search",
     searchClose: "Clear and close the search",
-    guideShort: { exac: "Exac.", maint: "Maint.", follow: "Follow-up", device: "Device", spacer: "Spacer", steroid: "Steroid" },
+    guideShort: { diag: "Diag.", exac: "Exac.", maint: "Maint.", follow: "Follow-up", device: "Device", spacer: "Spacer", steroid: "Steroid" },
     srcNone: "No source recorded",
     srcUnknown: "No reference found, so the value is Unknown",
     srcProductInfo: "Manufacturer's product information (no link recorded; the labels are in the registers below)",
@@ -1412,7 +1412,7 @@ const translations = {
     srcHide: "ซ่อนแหล่งข้อมูล",
     searchOpen: "ค้นหา",
     searchClose: "ล้างและปิดการค้นหา",
-    guideShort: { exac: "กำเริบ", maint: "ยาควบคุม", follow: "ติดตาม", device: "อุปกรณ์", spacer: "Spacer", steroid: "สเตียรอยด์" },
+    guideShort: { diag: "วินิจฉัย", exac: "กำเริบ", maint: "ยาควบคุม", follow: "ติดตาม", device: "อุปกรณ์", spacer: "Spacer", steroid: "Steroid" },
     srcNone: "ไม่มีแหล่งอ้างอิงที่บันทึกไว้",
     srcUnknown: "ไม่พบแหล่งอ้างอิง จึงแสดงเป็น ไม่มีข้อมูล",
     srcProductInfo: "เอกสารกำกับยาของผู้ผลิต (ไม่มีลิงก์ที่บันทึกไว้ ดูฉลากได้จากทะเบียนด้านล่าง)",
@@ -2355,6 +2355,16 @@ const getMutuallyExclusiveGroup = (groupTitle) => {
 
 const changelogData = [
   {
+    version: "v1.12.16",
+    date: "December 13, 2026",
+    features: [
+      "New Diagnosis Guide, the first tile in the guide bar (before Exacerbation). Asthma tab (GINA 2026): the Box 1-2 criteria and tests, bronchodilator withholding times, how to confirm the diagnosis in patients already on ICS (Box 1-4) and the differential diagnosis (Box 1-3). COPD tab (GOLD 2027): when to suspect COPD, how to read the post-bronchodilator FEV1/FVC (Figure 2.8) and the GOLD grades (Figure 2.11).",
+      "Check a patient: enter FEV1 and FVC before and after a bronchodilator to see whether the asthma bronchodilator-responsiveness criterion is met, the COPD FEV1/FVC reading and the GOLD grade, plus a peak-flow variability calculator (average over up to 14 days). It checks numbers against the published criteria only; adults only.",
+      "The Diagnosis Guide has its own Figures list: GINA Boxes 1-1 to 1-4 and GOLD Figures 2.8 and 2.11.",
+    ],
+    bugs: [],
+  },
+  {
     version: "v1.12.15",
     date: "November 23, 2026",
     features: [
@@ -2810,6 +2820,14 @@ const APP_VERSION = changelogData[0].version;
 
 // Thai changelog, keyed by version (same order of features/bugs as changelogData)
 const CHANGELOG_TH = {
+ "v1.12.16": {
+  "features": [
+    "เพิ่มแนวทางการวินิจฉัย (Diagnosis Guide) เป็นปุ่มแรกในแถบคู่มือ (ก่อน Exacerbation) แท็บโรคหืด (GINA 2026): เกณฑ์และการตรวจใน Box 1-2 ระยะเวลางดยา bronchodilator ก่อนตรวจ วิธียืนยันการวินิจฉัยในผู้ป่วยที่ใช้ ICS อยู่แล้ว (Box 1-4) และการวินิจฉัยแยกโรค (Box 1-3) แท็บ COPD (GOLD 2027): เมื่อใดควรสงสัย COPD การแปลผล post-bronchodilator FEV1/FVC (Figure 2.8) และระดับ GOLD (Figure 2.11)",
+    "ตรวจสอบผู้ป่วย: ใส่ FEV1 และ FVC ก่อนและหลังให้ bronchodilator เพื่อดูว่าตรงเกณฑ์การตอบสนองต่อ bronchodilator ของโรคหืดหรือไม่ การแปลผล FEV1/FVC และระดับ GOLD ของ COPD รวมถึงเครื่องคิดความแปรผันของ PEF (เฉลี่ยได้สูงสุด 14 วัน) เครื่องมือนี้เทียบตัวเลขกับเกณฑ์ที่ตีพิมพ์เท่านั้น และใช้กับผู้ใหญ่",
+    "แนวทางการวินิจฉัยมีรายการรูปของตัวเอง: GINA Box 1-1 ถึง 1-4 และ GOLD Figure 2.8 และ 2.11",
+  ],
+  "bugs": []
+ },
  "v1.12.15": {
   "features": [
     "อัปเดตเป็น GOLD 2027 (รายงานลงวันที่ 20 พฤศจิกายน 2569) ยาเริ่มต้นของกลุ่ม A คือ LAMA และใช้ยาขยายหลอดลมชนิดออกฤทธิ์สั้นแทนได้เฉพาะเมื่อไม่มี LAMA หรือราคาสูงเกินไป มีผลกับคู่มือการรักษาต่อเนื่อง (กลุ่ม A แสดงเฉพาะยาสูด LAMA) ตัวช่วยเลือกยา และคู่มือติดตามการรักษา",
@@ -5186,10 +5204,16 @@ const GUIDELINE_FIGURES = {
   'gina-5-1': ['gina', 'Box 5-1', 119, 'Shared decision-making between healthcare provider and patient about choice of inhalers'],
   'gina-5-2': ['gina', 'Box 5-2', 120, 'Choice and effective use of inhaler devices'],
   'gina-9-2': ['gina', 'Box 9-2', 175, 'Medication options for written asthma action plans for adults and adolescents'],
+  'gina-1-1': ['gina', 'Box 1-1', 28, 'Diagnostic flowchart for adults, adolescents and children 6–11 years in clinical practice'],
+  'gina-1-2': ['gina', 'Box 1-2', 29, 'Criteria for initial diagnosis of asthma in adults (≥ 18 years) and children (6–17 years)'],
+  'gina-1-3': ['gina', 'Box 1-3', 31, 'Differential diagnosis of asthma in adults, adolescents and children 6–11 years'],
+  'gina-1-4': ['gina', 'Box 1-4', 34, 'Steps for confirming the diagnosis of asthma in a patient already taking ICS-containing treatment'],
   'gina-9-4': ['gina', 'Box 9-4', 182, 'Management of asthma exacerbations in primary care (adults, adolescents, children 6–11 years)'],
   'gina-9-5': ['gina', 'Box 9-5', 184, 'Discharge management after primary care visit for an asthma exacerbation'],
   'gina-9-6': ['gina', 'Box 9-6', 187, 'Management of asthma exacerbations in acute care facility'],
   'gina-9-7': ['gina', 'Box 9-7', 192, 'Discharge management after acute care or ED management for an asthma exacerbation'],
+  'gold-2-8': ['gold', 'Figure 2.8', 44, 'Interpretation of FEV1/FVC Ratio in a Person with Suspected COPD'],
+  'gold-2-11': ['gold', 'Figure 2.11', 52, 'GOLD Grades and Severity of Airflow Obstruction in COPD (based on post-bronchodilator FEV1)'],
   'gold-3-7': ['gold', 'Figure 3.7', 76, 'Diagnosis and Management Cycle'],
   'gold-3-8': ['gold', 'Figure 3.8', 77, 'Initial Pharmacological Treatment'],
   'gold-3-9': ['gold', 'Figure 3.9', 78, 'Follow-up Pharmacological Treatment'],
@@ -5203,6 +5227,7 @@ const GUIDELINE_FIGURES = {
 };
 // figures shown for each guide window
 const GUIDE_FIGURE_SETS = {
+  diag: ['gina-1-1', 'gina-1-2', 'gina-1-3', 'gina-1-4', 'gold-2-8', 'gold-2-11'],
   exac: ['gina-9-4', 'gina-9-5', 'gina-9-6', 'gina-9-7', 'gold-4-2', 'gold-4-3', 'gold-4-4', 'gold-4-6', 'gold-4-11'],
   maint: ['gina-4-3', 'gina-4-4', 'gina-4-5', 'gina-4-6', 'gina-4-7', 'gina-4-2', 'gold-3-7', 'gold-3-8', 'gold-3-10'],
   follow: ['gina-4-6', 'gina-4-13', 'gina-2-4', 'gina-9-2', 'gold-3-7', 'gold-3-9', 'gold-3-10', 'gold-4-5'],
@@ -8294,6 +8319,414 @@ const ChangelogModal = ({ t, lang, onClose }) => (
 );
 
 
+// ---- Diagnosis Guide (asthma / COPD): criteria from GINA 2026 (Box 1-2, 1-3, 1-4) and GOLD 2027 (Chapter 2, Figures 2.8 and 2.11), plus a per-patient checker.
+const DiagIcon = ({ className }) => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>);
+
+const DIAG_TEXT = {
+  en: {
+    btn: 'Diagnosis',
+    title: 'Diagnosis Guide: Asthma and COPD',
+    sub: 'Criteria and tests from GINA 2026 and GOLD 2027',
+    tabs: { asthma: 'Asthma (GINA)', copd: 'COPD (GOLD)', check: 'Patient check' },
+    aCritTitle: 'Criteria for the initial diagnosis (adults; GINA 2026 Box 1-2)',
+    aCritIntro: 'Asthma is diagnosed from two things together: a history of typical variable respiratory symptoms, and confirmed variable expiratory airflow limitation.',
+    aSymTitle: 'Typical symptoms: wheeze, shortness of breath, chest tightness, cough. Features that support asthma:',
+    aSym: ['Symptoms vary over time and in intensity.', 'Often worse at night or on waking.', 'Often triggered by exercise, laughter, allergens or cold air.', 'Worsen after stopping exercise (very distinctive).', 'Often appear or worsen with viral infections.'],
+    aLessTitle: 'Features that make asthma less likely',
+    aLess: ['Chronic production of sputum.', 'Shortness of breath with dizziness, light-headedness or peripheral tingling.', 'Chest pain.', 'Exercise-induced dyspnea with noisy inspiration.', 'Localized wheeze.'],
+    aTestHead: ['Test', 'Positive when (adults)'],
+    aTests: [
+      ['Bronchodilator responsiveness (spirometry)', 'FEV1 or FVC rises ≥ 12% and ≥ 200 mL from baseline (greater confidence if ≥ 15% and ≥ 400 mL). Measure 10–15 minutes after 200–400 mcg salbutamol or equivalent. If spirometry is not available, PEF rises ≥ 20%.'],
+      ['Twice-daily PEF over 2 weeks', 'Average daily diurnal PEF variability > 10%.'],
+      ['4 weeks of ICS-containing treatment', 'FEV1 rises ≥ 12% and ≥ 200 mL from baseline (or PEF by 20%).'],
+      ['Bronchial provocation test', 'FEV1 falls ≥ 20% with standard doses of methacholine, or ≥ 15% with standardized hyperventilation, hypertonic saline or mannitol, or > 10% and > 200 mL with standardized exercise. If FEV1 falls, check that FEV1/FVC also fell: incomplete inhalation (for example inducible laryngeal obstruction or poor effort) can give a false fall in FEV1.'],
+      ['Variation between visits', 'FEV1 varies ≥ 12% and ≥ 200 mL (or PEF ≥ 20%) between visits. Good specificity but poor sensitivity.'],
+    ],
+    aTestNote: 'The greater the variation, or the more occasions it is seen, the more confident the diagnosis. Children (6–17 years) have different cut-offs: see GINA Box 1-2.',
+    aPrepTitle: 'Before testing, and how to read a result',
+    aPrep: [
+      'Withhold before the test: SABA 4 hours; formoterol, salmeterol 24 hours; indacaterol, vilanterol 36 hours; tiotropium, umeclidinium, aclidinium, glycopyrronium 36–48 hours. Test during symptoms or in the morning when possible.',
+      'Use either a SABA or a rapid-acting ICS-LABA for the bronchodilator test.',
+      'PEF is less reliable than spirometry but better than no measurement: use the highest of 3 readings and the same meter each time (meters can differ by up to 20%). Daily variability = (day\'s highest − day\'s lowest) ÷ mean of the two, averaged over two weeks.',
+      'FeNO > 50 ppb (adults) or blood eosinophils above the reference range can support type 2 asthma but can also be due to other conditions. Lower values do not rule out asthma.',
+      'Bronchodilator responsiveness can be lost temporarily during severe exacerbations or viral infections. If it is not found at first presentation and treatment is urgent, start treatment, arrange testing within the next few weeks and consider the conditions that mimic asthma.',
+    ],
+    aOnIcsTitle: 'Already taking ICS-containing treatment? (Box 1-4, first four situations)',
+    aOnIcsHead: ['Current status', 'Steps to confirm the diagnosis'],
+    aOnIcs: [
+      ['Typical symptoms and variable expiratory airflow', 'Asthma is confirmed. Assess control and review ICS-containing treatment.'],
+      ['Typical symptoms but no variable airflow', 'Repeat spirometry (or PEF) after withholding bronchodilators or during symptoms; check between-visit variability and bronchodilator responsiveness. If still normal, consider other diagnoses. If FEV1 (or PEF) is > 70% predicted, consider stepping down ICS-containing treatment and reassess in 2–4 weeks, then consider a provocation test or repeating the bronchodilator test. If < 70% predicted, consider starting or stepping up ICS-containing treatment for 1–2 months, then reassess; if no response, resume the previous dose and refer.'],
+      ['Symptoms not typical of asthma and no variable airflow', 'Investigate for alternative diagnoses or comorbidities.'],
+      ['Few (but typical) symptoms, normal lung function and no variable airflow', 'Repeat the bronchodilator test withholding bronchodilators or during symptoms. If normal, look for alternative diagnoses. Consider stepping down ICS: if symptoms emerge and lung function falls, asthma is confirmed (step back up to the previous lowest effective dose); if nothing changes at the lowest dose, consider stopping maintenance ICS or switching to as-needed ICS-formoterol, and monitor for at least 12 months.'],
+    ],
+    aDiffTitle: 'Differential diagnosis (Box 1-3, adults and adolescents)',
+    aDiffHead: ['If these are present, consider', 'Condition'],
+    aDiff: [
+      { g: '12–39 years', rows: [
+        ['Sneezing, itching, blocked nose, throat-clearing', 'Chronic upper airway cough syndrome'],
+        ['Cough or dyspnea triggered by smoke, strong smells or food; stridor', 'Cough hypersensitivity; GERD; inducible laryngeal obstruction'],
+        ['Dizziness, paresthesia, sighing', 'Hyperventilation, dysfunctional breathing'],
+        ['Productive cough, recurrent chest infections', 'Bronchiectasis; protracted bacterial bronchitis'],
+        ['Excessive cough and mucus production', 'Cystic fibrosis'],
+        ['Cardiac murmurs', 'Heart disease'],
+        ['Shortness of breath, family history of early emphysema', 'Alpha1-antitrypsin deficiency'],
+        ['Sudden onset of symptoms', 'Inhaled foreign body'],
+      ] },
+      { g: '40 years and over', rows: [
+        ['Cough or dyspnea triggered by smoke, strong smells or food; stridor', 'Cough hypersensitivity; GERD; inducible laryngeal obstruction'],
+        ['Dizziness, paresthesia, sighing', 'Hyperventilation, dysfunctional breathing'],
+        ['Cough, sputum, dyspnea on exertion, smoking or noxious exposure', 'COPD'],
+        ['Productive cough, recurrent infections', 'Bronchiectasis; protracted bacterial bronchitis'],
+        ['Dyspnea with exertion, nocturnal symptoms, ankle edema', 'Cardiac failure'],
+        ['Treatment with an ACE inhibitor', 'Medication-related cough'],
+        ['Dyspnea with exertion, non-productive cough, finger clubbing', 'Parenchymal lung disease'],
+        ['Sudden onset of dyspnea, chest pain', 'Pulmonary embolism'],
+        ['Dyspnea unresponsive to bronchodilators', 'Central airway obstruction'],
+      ] },
+      { g: 'All ages', rows: [
+        ['Chronic cough, hemoptysis, dyspnea; and/or fatigue, fever, night sweats, anorexia, weight loss; sometimes unilateral wheeze', 'Tuberculosis'],
+        ['Prolonged paroxysms of coughing, sometimes stridor', 'Pertussis'],
+      ] },
+    ],
+    aDiffNote: 'Any of these can also occur together with asthma. For patients with features of both asthma and COPD, see GINA 2026 Section 7.',
+    cSuspectTitle: 'When to consider COPD (GOLD 2027 Chapter 2)',
+    cSuspect: ['Dyspnea.', 'Chronic cough or sputum production.', 'A history of recurrent lower respiratory tract infections.', 'A history of exposure to risk factors for the disease.'],
+    cConfirm: ['Forced spirometry showing a post-bronchodilator FEV1/FVC < 0.7 is mandatory to establish the diagnosis.', 'Pre-bronchodilator spirometry can be used to exclude COPD.', 'GOLD keeps the fixed ratio of 0.7. A 2026 joint statement from GOLD and the Global Lung Function Initiative (GLI) agrees that neither the fixed ratio nor the lower limit of normal (LLN) is intrinsically right or wrong; in a symptomatic patient with a suggestive history, use the fixed ratio.'],
+    cRatioTitle: 'Reading the post-bronchodilator FEV1/FVC (GOLD 2027 Figure 2.8)',
+    cRatioHead: ['FEV1/FVC', 'Reading', 'What to do'],
+    cRatio: [
+      ['< 0.6', 'Abnormal', 'Very unlikely to rise spontaneously above 0.7.'],
+      ['0.6 to < 0.7', 'Possibly abnormal', 'Below the fixed ratio. Confirm by repeat spirometry on a separate occasion, as the ratio can change with biological variation.'],
+      ['0.7 to 0.8', 'Discrepant zone', 'Normal by the fixed ratio, but the LLN can be abnormal, especially in younger adults. Consider other investigations or repeating at an interval. If COPD is suspected in an adult under 50 with a repeated ratio ≥ 0.7, compare with the predicted LLN or a z-score.'],
+      ['> 0.8', 'Normal', 'No airflow obstruction by either criterion.'],
+    ],
+    cRatioNote: 'Spirometers can vary by up to 5% between repeated tests, so values between 0.6 and 0.8 need repeat measurement or further investigation.',
+    cGradeTitle: 'GOLD grades of airflow obstruction (Figure 2.11)',
+    cGradeNote: 'Applies to patients with FEV1/FVC < 0.7, using post-bronchodilator FEV1.',
+    cGradeHead: ['Grade', 'Severity', 'Post-bronchodilator FEV1'],
+    cGrade: [['GOLD 1', 'Mild', '≥ 80% predicted'], ['GOLD 2', 'Moderate', '50% to < 80% predicted'], ['GOLD 3', 'Severe', '30% to < 50% predicted'], ['GOLD 4', 'Very severe', '< 30% predicted']],
+    cNext: 'After the diagnosis: symptoms (mMRC or CAAT) and exacerbation history place the patient in GOLD group A, B or E. Use the Maintenance Guide for the initial treatment.',
+    chkTitle: 'Check a patient against the criteria',
+    chkNote: 'Enter measurements to see which published criteria they meet. This checks numbers only: the diagnosis also needs the history and clinical judgment. Adults only.',
+    bdTitle: 'Spirometry before and after a bronchodilator',
+    bdHint: 'Withhold bronchodilators first (SABA 4 hours; long-acting 24–48 hours or more, see the Asthma tab).',
+    fields: { preFev1: 'FEV1 before (L)', postFev1: 'FEV1 after (L)', preFvc: 'FVC before (L)', postFvc: 'FVC after (L)', pctPred: 'Post-bronchodilator FEV1 (% predicted, from the lab report)', age: 'Age (years, optional)' },
+    errRange: (lo, hi) => `Enter a number between ${lo} and ${hi}.`,
+    errRatio: 'FEV1 cannot be higher than FVC: check the values.',
+    asthmaBdTitle: 'Asthma: bronchodilator responsiveness (GINA Box 1-2)',
+    change: (name, ml, pct) => `${name}: ${ml >= 0 ? '+' : '−'}${Math.abs(ml)} mL (${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}%)`,
+    bdMetStrong: 'Meets the criterion with greater confidence (≥ 15% and ≥ 400 mL).',
+    bdMet: 'Meets the criterion (≥ 12% and ≥ 200 mL).',
+    bdNot: 'Does not meet the criterion. A negative test does not exclude asthma: repeat withholding bronchodilators or during symptoms (see the Asthma tab).',
+    bdNeedBoth: 'Enter FEV1 before and after to check this.',
+    copdTitle: 'COPD: post-bronchodilator FEV1/FVC (GOLD 2027)',
+    ratioLine: (r) => `FEV1/FVC after the bronchodilator: ${r.toFixed(2)}`,
+    ratioBands: { abn: 'Abnormal (< 0.6): meets the fixed-ratio criterion; very unlikely to rise above 0.7. With symptoms and risk factors this supports COPD.', poss: 'Possibly abnormal (0.6 to < 0.7): below the fixed ratio. Confirm by repeat spirometry on a separate occasion.', disc: 'Discrepant zone (0.7 to 0.8): normal by the fixed ratio. Consider other investigations or repeating at an interval.', norm: 'Normal (> 0.8): no airflow obstruction by either criterion.' },
+    ageNote: 'Under 50 with a repeated ratio ≥ 0.7 and COPD still suspected: compare with the predicted LLN or a z-score.',
+    gradeLine: (n, sev, pp) => `GOLD grade ${n} (${sev}) at FEV1 ${pp}% predicted.`,
+    gradeNA: 'GOLD grades apply only when the post-bronchodilator FEV1/FVC is below 0.7.',
+    gradeNeed: 'Enter the post-bronchodilator FEV1 % predicted to get the GOLD grade.',
+    pefTitle: 'Peak flow variability over 2 weeks (GINA Box 1-2 footnote)',
+    pefHint: 'For each day enter the highest and the lowest reading (use the highest of 3 blows and the same meter each time). GINA averages over 2 weeks.',
+    pefCols: ['Day', 'Highest (L/min)', 'Lowest (L/min)'],
+    addDay: 'Add day',
+    removeDay: 'Remove last day',
+    pefResult: (v, n) => `Average daily variability: ${v.toFixed(1)}% over ${n} day${n === 1 ? '' : 's'}.`,
+    pefMet: 'Above 10%: meets the criterion (adults).',
+    pefNot: 'Not above 10%: does not meet the criterion.',
+    pefFew: 'Fewer than the 14 days GINA uses: read this with care.',
+    pefErr: 'The highest reading cannot be lower than the lowest.',
+    source: 'Source: GINA 2026 Boxes 1-1 to 1-4 and GOLD 2027 Chapter 2 (Figures 2.8 and 2.11). Open the Figures list for the original figures.',
+  },
+  th: {
+    btn: 'วินิจฉัย',
+    title: 'แนวทางการวินิจฉัย: หืดและ COPD',
+    sub: 'เกณฑ์และการตรวจตาม GINA 2026 และ GOLD 2027',
+    tabs: { asthma: 'โรคหืด (GINA)', copd: 'COPD (GOLD)', check: 'ตรวจผู้ป่วย' },
+    aCritTitle: 'เกณฑ์การวินิจฉัยเบื้องต้น (ผู้ใหญ่; GINA 2026 Box 1-2)',
+    aCritIntro: 'การวินิจฉัยโรคหืด (asthma) ต้องมี 2 อย่างร่วมกัน คือ ประวัติอาการทางเดินหายใจที่เป็นๆ หายๆ ตามแบบฉบับ และตรวจยืนยันได้ว่ามีการอุดกั้นของลมหายใจออกที่เปลี่ยนแปรได้',
+    aSymTitle: 'อาการที่พบบ่อย: หายใจมีเสียงวี้ด เหนื่อย แน่นหน้าอก ไอ ลักษณะที่สนับสนุนโรคหืด:',
+    aSym: ['อาการเปลี่ยนแปลงตามเวลาและความรุนแรง', 'มักแย่ลงตอนกลางคืนหรือตอนตื่นนอน', 'มักถูกกระตุ้นด้วยการออกกำลังกาย การหัวเราะ สารก่อภูมิแพ้ หรืออากาศเย็น', 'อาการแย่ลงหลังหยุดออกกำลังกาย (เป็นลักษณะเฉพาะมาก)', 'มักเกิดหรือแย่ลงเมื่อติดเชื้อไวรัส'],
+    aLessTitle: 'ลักษณะที่ทำให้เป็นโรคหืดน้อยลง',
+    aLess: ['มีเสมหะเรื้อรัง', 'เหนื่อยร่วมกับเวียนศีรษะ รู้สึกหวิว หรือชาปลายมือปลายเท้า', 'เจ็บหน้าอก', 'เหนื่อยจากการออกกำลังกายร่วมกับเสียงดังตอนหายใจเข้า', 'เสียงวี้ดเฉพาะที่'],
+    aTestHead: ['การตรวจ', 'ถือว่าให้ผลบวกเมื่อ (ผู้ใหญ่)'],
+    aTests: [
+      ['การตอบสนองต่อ bronchodilator (spirometry)', 'FEV1 หรือ FVC เพิ่มขึ้น ≥ 12% และ ≥ 200 mL จากค่าเริ่มต้น (มั่นใจมากขึ้นถ้า ≥ 15% และ ≥ 400 mL) วัดหลังให้ salbutamol 200–400 mcg หรือเทียบเท่า 10–15 นาที ถ้าทำ spirometry ไม่ได้ ใช้ PEF เพิ่มขึ้น ≥ 20%'],
+      ['PEF วันละ 2 ครั้ง นาน 2 สัปดาห์', 'ค่าเฉลี่ยความแปรผัน PEF รายวัน > 10%'],
+      ['หลังได้ยาที่มี ICS 4 สัปดาห์', 'FEV1 เพิ่มขึ้น ≥ 12% และ ≥ 200 mL จากค่าเริ่มต้น (หรือ PEF เพิ่ม 20%)'],
+      ['Bronchial provocation test', 'FEV1 ลดลง ≥ 20% ด้วย methacholine ขนาดมาตรฐาน หรือ ≥ 15% ด้วยการหายใจเร็วเกินตามมาตรฐาน hypertonic saline หรือ mannitol หรือ > 10% และ > 200 mL ด้วยการออกกำลังกายตามมาตรฐาน ถ้า FEV1 ลดลง ให้ตรวจว่า FEV1/FVC ลดลงด้วย เพราะการหายใจเข้าไม่เต็มที่ (เช่น inducible laryngeal obstruction หรือออกแรงไม่พอ) ทำให้ FEV1 ลดลงลวงได้'],
+      ['ความแปรผันระหว่างการมาตรวจ', 'FEV1 ต่างกัน ≥ 12% และ ≥ 200 mL (หรือ PEF ≥ 20%) ระหว่างการมาตรวจ จำเพาะดีแต่ไวต่ำ'],
+    ],
+    aTestNote: 'ยิ่งแปรผันมากหรือพบหลายครั้ง ยิ่งมั่นใจในการวินิจฉัย เด็ก (6–17 ปี) ใช้เกณฑ์ต่างออกไป ดู GINA Box 1-2',
+    aPrepTitle: 'ก่อนตรวจและการแปลผล',
+    aPrep: [
+      'งดยาก่อนตรวจ: SABA 4 ชั่วโมง; formoterol, salmeterol 24 ชั่วโมง; indacaterol, vilanterol 36 ชั่วโมง; tiotropium, umeclidinium, aclidinium, glycopyrronium 36–48 ชั่วโมง ถ้าทำได้ให้ตรวจตอนมีอาการหรือช่วงเช้า',
+      'ใช้ SABA หรือ ICS-LABA ที่ออกฤทธิ์เร็วสำหรับการทดสอบ bronchodilator',
+      'PEF เชื่อถือได้น้อยกว่า spirometry แต่ดีกว่าไม่มีการวัดเลย: ใช้ค่าสูงสุดจาก 3 ครั้ง และใช้เครื่องเดิมทุกครั้ง (เครื่องต่างกันอาจต่างได้ถึง 20%) ความแปรผันรายวัน = (ค่าสูงสุดของวัน − ค่าต่ำสุดของวัน) ÷ ค่าเฉลี่ยของสองค่านั้น แล้วเฉลี่ยตลอดสองสัปดาห์',
+      'FeNO > 50 ppb (ผู้ใหญ่) หรือ eosinophils ในเลือดสูงกว่าช่วงอ้างอิง สนับสนุนโรคหืดชนิด type 2 แต่เกิดจากโรคอื่นได้ ค่าที่ต่ำไม่ได้ตัดโรคหืดออก',
+      'การตอบสนองต่อ bronchodilator อาจหายไปชั่วคราวในช่วงกำเริบรุนแรงหรือติดเชื้อไวรัส ถ้าตรวจไม่พบตอนมาครั้งแรกและต้องรักษาเร่งด่วน ให้เริ่มรักษา นัดตรวจซ้ำภายในไม่กี่สัปดาห์ และคิดถึงโรคอื่นที่คล้ายโรคหืด',
+    ],
+    aOnIcsTitle: 'ใช้ยาที่มี ICS อยู่แล้ว? (Box 1-4 สี่สถานการณ์แรก)',
+    aOnIcsHead: ['สถานการณ์ปัจจุบัน', 'ขั้นตอนยืนยันการวินิจฉัย'],
+    aOnIcs: [
+      ['อาการตรงแบบ และมีลมหายใจออกที่เปลี่ยนแปรได้', 'ยืนยันโรคหืด ประเมินการควบคุมโรคและทบทวนยาที่มี ICS'],
+      ['อาการตรงแบบ แต่ไม่พบลมหายใจออกที่เปลี่ยนแปรได้', 'ตรวจ spirometry (หรือ PEF) ซ้ำหลังงด bronchodilator หรือตอนมีอาการ ตรวจความแปรผันระหว่างการมาตรวจและการตอบสนองต่อ bronchodilator ถ้ายังปกติให้คิดถึงโรคอื่น ถ้า FEV1 (หรือ PEF) > 70% ของค่าคาดการณ์ พิจารณาลดยาที่มี ICS และประเมินซ้ำใน 2–4 สัปดาห์ แล้วพิจารณา provocation test หรือทดสอบ bronchodilator ซ้ำ ถ้า < 70% พิจารณาเริ่มหรือเพิ่มยาที่มี ICS 1–2 เดือน แล้วประเมินซ้ำ ถ้าไม่ตอบสนองให้กลับไปใช้ขนาดเดิมและส่งต่อ'],
+      ['อาการไม่ตรงแบบโรคหืด และไม่พบลมหายใจออกที่เปลี่ยนแปรได้', 'ค้นหาการวินิจฉัยอื่นหรือโรคร่วม'],
+      ['อาการน้อย (แต่ตรงแบบ) สมรรถภาพปอดปกติ และไม่พบลมหายใจออกที่เปลี่ยนแปรได้', 'ทดสอบ bronchodilator ซ้ำหลังงดยาหรือตอนมีอาการ ถ้าปกติให้หาการวินิจฉัยอื่น พิจารณาลดยา ICS: ถ้าเกิดอาการและสมรรถภาพปอดลดลง แสดงว่าเป็นโรคหืด (เพิ่มกลับเป็นขนาดต่ำสุดที่ได้ผลเดิม) ถ้าไม่เปลี่ยนแปลงที่ขนาดต่ำสุด พิจารณาหยุด ICS ประจำหรือเปลี่ยนเป็น ICS-formoterol เมื่อมีอาการ และติดตามอย่างน้อย 12 เดือน'],
+    ],
+    aDiffTitle: 'การวินิจฉัยแยกโรค (Box 1-3 ผู้ใหญ่และวัยรุ่น)',
+    aDiffHead: ['ถ้ามีอาการหรือสัญญาณเหล่านี้ ให้คิดถึง', 'โรคหรือภาวะ'],
+    aDiff: [
+      { g: 'อายุ 12–39 ปี', rows: [
+        ['จาม คัน คัดจมูก กระแอม', 'Chronic upper airway cough syndrome (กลุ่มอาการไอจากทางเดินหายใจส่วนบน)'],
+        ['ไอหรือเหนื่อยที่ถูกกระตุ้นด้วยควัน กลิ่นฉุน หรืออาหาร; เสียง stridor', 'Cough hypersensitivity (ไอไวเกิน); GERD (กรดไหลย้อน); inducible laryngeal obstruction (กล่องเสียงอุดกั้นที่ถูกกระตุ้น)'],
+        ['เวียนศีรษะ ชา ถอนหายใจบ่อย', 'Hyperventilation, dysfunctional breathing (หายใจเร็วเกินและรูปแบบการหายใจผิดปกติ)'],
+        ['ไอมีเสมหะ ติดเชื้อทางเดินหายใจซ้ำ', 'Bronchiectasis (หลอดลมโป่งพอง); protracted bacterial bronchitis (หลอดลมอักเสบจากแบคทีเรียเรื้อรัง)'],
+        ['ไอและมีเสมหะมาก', 'Cystic fibrosis (ซิสติกไฟโบรซิส)'],
+        ['เสียงฟู่ที่หัวใจ', 'Heart disease (โรคหัวใจ)'],
+        ['เหนื่อย มีประวัติครอบครัวเป็นถุงลมโป่งพองตั้งแต่อายุน้อย', 'Alpha1-antitrypsin deficiency (ภาวะพร่องแอลฟา-1 แอนติทริปซิน)'],
+        ['เริ่มมีอาการอย่างกะทันหัน', 'Inhaled foreign body (สิ่งแปลกปลอมในทางเดินหายใจ)'],
+      ] },
+      { g: 'อายุ 40 ปีขึ้นไป', rows: [
+        ['ไอหรือเหนื่อยที่ถูกกระตุ้นด้วยควัน กลิ่นฉุน หรืออาหาร; เสียง stridor', 'Cough hypersensitivity (ไอไวเกิน); GERD (กรดไหลย้อน); inducible laryngeal obstruction (กล่องเสียงอุดกั้นที่ถูกกระตุ้น)'],
+        ['เวียนศีรษะ ชา ถอนหายใจบ่อย', 'Hyperventilation, dysfunctional breathing (หายใจเร็วเกินและรูปแบบการหายใจผิดปกติ)'],
+        ['ไอ มีเสมหะ เหนื่อยเมื่อออกแรง สูบบุหรี่หรือสัมผัสสารระคายเคือง', 'COPD (ปอดอุดกั้นเรื้อรัง)'],
+        ['ไอมีเสมหะ ติดเชื้อซ้ำ', 'Bronchiectasis (หลอดลมโป่งพอง); protracted bacterial bronchitis (หลอดลมอักเสบจากแบคทีเรียเรื้อรัง)'],
+        ['เหนื่อยเมื่อออกแรง มีอาการตอนกลางคืน ข้อเท้าบวม', 'Cardiac failure (หัวใจล้มเหลว)'],
+        ['ได้รับยากลุ่ม ACE inhibitor', 'Medication-related cough (ไอจากยา)'],
+        ['เหนื่อยเมื่อออกแรง ไอแห้ง นิ้วปุ้ม', 'Parenchymal lung disease (โรคเนื้อปอด)'],
+        ['เหนื่อยอย่างกะทันหัน เจ็บหน้าอก', 'Pulmonary embolism (ภาวะลิ่มเลือดอุดตันในหลอดเลือดปอด)'],
+        ['เหนื่อยและไม่ตอบสนองต่อ bronchodilator', 'Central airway obstruction (ทางเดินหายใจส่วนกลางอุดกั้น)'],
+      ] },
+      { g: 'ทุกอายุ', rows: [
+        ['ไอเรื้อรัง ไอเป็นเลือด เหนื่อย และ/หรืออ่อนเพลีย ไข้ เหงื่อออกกลางคืน เบื่ออาหาร น้ำหนักลด บางครั้งมีเสียงวี้ดข้างเดียว', 'Tuberculosis (วัณโรค)'],
+        ['ไอเป็นชุดๆ นาน บางครั้งมีเสียง stridor', 'Pertussis (ไอกรน)'],
+      ] },
+    ],
+    aDiffNote: 'โรคเหล่านี้อาจเกิดร่วมกับโรคหืดได้ ผู้ป่วยที่มีลักษณะของทั้งโรคหืดและ COPD ดู GINA 2026 Section 7',
+    cSuspectTitle: 'เมื่อใดควรคิดถึง COPD (GOLD 2027 Chapter 2)',
+    cSuspect: ['เหนื่อย', 'ไอเรื้อรังหรือมีเสมหะ', 'มีประวัติติดเชื้อทางเดินหายใจส่วนล่างซ้ำ', 'มีประวัติสัมผัสปัจจัยเสี่ยงของโรค'],
+    cConfirm: ['ต้องทำ spirometry แบบ forced ที่ได้ค่า post-bronchodilator FEV1/FVC < 0.7 จึงจะยืนยันการวินิจฉัย', 'Spirometry ก่อนให้ bronchodilator ใช้ตัด COPD ออกได้', 'GOLD ยังใช้ค่าคงที่ 0.7 แถลงการณ์ร่วมปี 2026 ของ GOLD และ Global Lung Function Initiative (GLI) เห็นตรงกันว่าทั้งค่าคงที่และ lower limit of normal (LLN) ไม่มีค่าใดถูกหรือผิดโดยตัวเอง ในผู้ป่วยที่มีอาการและประวัติเข้าได้ ให้ใช้ค่าคงที่'],
+    cRatioTitle: 'การแปลผล post-bronchodilator FEV1/FVC (GOLD 2027 Figure 2.8)',
+    cRatioHead: ['FEV1/FVC', 'การแปลผล', 'สิ่งที่ควรทำ'],
+    cRatio: [
+      ['< 0.6', 'ผิดปกติ', 'โอกาสน้อยมากที่จะเพิ่มขึ้นเองเกิน 0.7'],
+      ['0.6 ถึง < 0.7', 'อาจผิดปกติ', 'ต่ำกว่าค่าคงที่ ยืนยันด้วย spirometry ซ้ำคนละครั้ง เพราะค่าอาจเปลี่ยนตามความแปรผันทางชีวภาพ'],
+      ['0.7 ถึง 0.8', 'ช่วงที่ผลไม่ตรงกัน', 'ปกติตามค่าคงที่ แต่ LLN อาจผิดปกติ โดยเฉพาะผู้ใหญ่อายุน้อย พิจารณาตรวจเพิ่มหรือวัดซ้ำตามระยะ ถ้าสงสัย COPD ในผู้ใหญ่อายุต่ำกว่า 50 ปีและวัดซ้ำได้ ≥ 0.7 ให้เทียบกับ LLN คาดการณ์หรือ z-score'],
+      ['> 0.8', 'ปกติ', 'ไม่มีการอุดกั้นของลมหายใจตามทั้งสองเกณฑ์'],
+    ],
+    cRatioNote: 'เครื่อง spirometer อาจให้ค่าต่างกันได้ถึง 5% ระหว่างการวัดซ้ำ ค่าระหว่าง 0.6 ถึง 0.8 จึงควรวัดซ้ำหรือตรวจเพิ่ม',
+    cGradeTitle: 'ระดับ GOLD ของการอุดกั้นลมหายใจ (Figure 2.11)',
+    cGradeNote: 'ใช้กับผู้ป่วยที่ FEV1/FVC < 0.7 โดยใช้ FEV1 หลังให้ bronchodilator',
+    cGradeHead: ['ระดับ', 'ความรุนแรง', 'FEV1 หลังให้ bronchodilator'],
+    cGrade: [['GOLD 1', 'น้อย', '≥ 80% ของค่าคาดการณ์'], ['GOLD 2', 'ปานกลาง', '50% ถึง < 80% ของค่าคาดการณ์'], ['GOLD 3', 'รุนแรง', '30% ถึง < 50% ของค่าคาดการณ์'], ['GOLD 4', 'รุนแรงมาก', '< 30% ของค่าคาดการณ์']],
+    cNext: 'หลังวินิจฉัย: อาการ (mMRC หรือ CAAT) และประวัติกำเริบ จัดผู้ป่วยเป็นกลุ่ม GOLD A, B หรือ E ใช้ Maintenance Guide เพื่อเลือกยาเริ่มต้น',
+    chkTitle: 'ตรวจสอบผู้ป่วยกับเกณฑ์',
+    chkNote: 'ใส่ค่าที่วัดได้เพื่อดูว่าตรงกับเกณฑ์ที่ตีพิมพ์ข้อใดบ้าง เครื่องมือนี้ตรวจเฉพาะตัวเลข การวินิจฉัยยังต้องอาศัยประวัติและดุลยพินิจทางคลินิก ใช้กับผู้ใหญ่เท่านั้น',
+    bdTitle: 'Spirometry ก่อนและหลังให้ bronchodilator',
+    bdHint: 'ควรงด bronchodilator ก่อน (SABA 4 ชั่วโมง; ชนิดออกฤทธิ์ยาว 24–48 ชั่วโมงขึ้นไป ดูแท็บโรคหืด)',
+    fields: { preFev1: 'FEV1 ก่อน (L)', postFev1: 'FEV1 หลัง (L)', preFvc: 'FVC ก่อน (L)', postFvc: 'FVC หลัง (L)', pctPred: 'FEV1 หลังให้ bronchodilator (% ของค่าคาดการณ์ จากรายงานแล็บ)', age: 'อายุ (ปี ไม่บังคับ)' },
+    errRange: (lo, hi) => `ใส่ตัวเลขระหว่าง ${lo} ถึง ${hi}`,
+    errRatio: 'FEV1 ต้องไม่มากกว่า FVC กรุณาตรวจสอบค่า',
+    asthmaBdTitle: 'โรคหืด: การตอบสนองต่อ bronchodilator (GINA Box 1-2)',
+    change: (name, ml, pct) => `${name}: ${ml >= 0 ? '+' : '−'}${Math.abs(ml)} mL (${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}%)`,
+    bdMetStrong: 'ตรงตามเกณฑ์ และมั่นใจมากขึ้น (≥ 15% และ ≥ 400 mL)',
+    bdMet: 'ตรงตามเกณฑ์ (≥ 12% และ ≥ 200 mL)',
+    bdNot: 'ไม่ตรงตามเกณฑ์ ผลลบไม่ได้ตัดโรคหืดออก: ตรวจซ้ำหลังงด bronchodilator หรือตอนมีอาการ (ดูแท็บโรคหืด)',
+    bdNeedBoth: 'ใส่ FEV1 ก่อนและหลัง เพื่อตรวจข้อนี้',
+    copdTitle: 'COPD: post-bronchodilator FEV1/FVC (GOLD 2027)',
+    ratioLine: (r) => `FEV1/FVC หลังให้ bronchodilator: ${r.toFixed(2)}`,
+    ratioBands: { abn: 'ผิดปกติ (< 0.6): ตรงตามเกณฑ์ค่าคงที่ โอกาสน้อยมากที่จะเพิ่มเกิน 0.7 ถ้ามีอาการและปัจจัยเสี่ยง สนับสนุน COPD', poss: 'อาจผิดปกติ (0.6 ถึง < 0.7): ต่ำกว่าค่าคงที่ ยืนยันด้วย spirometry ซ้ำคนละครั้ง', disc: 'ช่วงที่ผลไม่ตรงกัน (0.7 ถึง 0.8): ปกติตามค่าคงที่ พิจารณาตรวจเพิ่มหรือวัดซ้ำตามระยะ', norm: 'ปกติ (> 0.8): ไม่มีการอุดกั้นของลมหายใจตามทั้งสองเกณฑ์' },
+    ageNote: 'อายุต่ำกว่า 50 ปี วัดซ้ำได้ ≥ 0.7 และยังสงสัย COPD: เทียบกับ LLN คาดการณ์หรือ z-score',
+    gradeLine: (n, sev, pp) => `ระดับ GOLD ${n} (${sev}) ที่ FEV1 ${pp}% ของค่าคาดการณ์`,
+    gradeNA: 'ระดับ GOLD ใช้เมื่อ post-bronchodilator FEV1/FVC ต่ำกว่า 0.7 เท่านั้น',
+    gradeNeed: 'ใส่ FEV1 หลังให้ bronchodilator (% ของค่าคาดการณ์) เพื่อดูระดับ GOLD',
+    pefTitle: 'ความแปรผันของ PEF ใน 2 สัปดาห์ (GINA Box 1-2 เชิงอรรถ)',
+    pefHint: 'ใส่ค่าสูงสุดและต่ำสุดของแต่ละวัน (ใช้ค่าสูงสุดจากเป่า 3 ครั้ง และเครื่องเดิมทุกครั้ง) GINA เฉลี่ยตลอด 2 สัปดาห์',
+    pefCols: ['วันที่', 'สูงสุด (L/min)', 'ต่ำสุด (L/min)'],
+    addDay: 'เพิ่มวัน',
+    removeDay: 'ลบวันสุดท้าย',
+    pefResult: (v, n) => `ความแปรผันรายวันเฉลี่ย: ${v.toFixed(1)}% จาก ${n} วัน`,
+    pefMet: 'มากกว่า 10%: ตรงตามเกณฑ์ (ผู้ใหญ่)',
+    pefNot: 'ไม่เกิน 10%: ไม่ตรงตามเกณฑ์',
+    pefFew: 'น้อยกว่า 14 วันที่ GINA ใช้ โปรดแปลผลอย่างระมัดระวัง',
+    pefErr: 'ค่าสูงสุดต้องไม่ต่ำกว่าค่าต่ำสุด',
+    source: 'ที่มา: GINA 2026 Box 1-1 ถึง 1-4 และ GOLD 2027 Chapter 2 (Figure 2.8 และ 2.11) ดูรูปต้นฉบับได้ที่รายการรูป',
+  },
+};
+
+const diagNum = (v) => { const x = parseFloat(String(v).replace(',', '.')); return Number.isFinite(x) && String(v).trim() !== '' ? x : null; };
+
+const DiagnosisGuideModal = ({ lang, onClose }) => {
+  const c = DIAG_TEXT[lang] || DIAG_TEXT.en;
+  const [tab, setTab] = useState('asthma');
+  const [f, setF] = useState({ preFev1: '', postFev1: '', preFvc: '', postFvc: '', pctPred: '', age: '' });
+  const [pef, setPef] = useState([['', ''], ['', ''], ['', '']]);
+  const setField = (k, v) => setF(prev => ({ ...prev, [k]: v }));
+  const tbl = 'w-full text-xs text-left border-collapse';
+  const th = 'py-1.5 pr-3 text-[11px] uppercase tracking-wide text-slate-500 font-bold align-bottom';
+  const td = 'py-1.5 pr-3 align-top text-slate-700';
+  const list = (items) => <ul className="list-disc pl-5 text-xs text-slate-700 space-y-1">{items.map((x, i) => <li key={i}>{x}</li>)}</ul>;
+  const block = (title, body, open = false, attr = {}) => (
+    <details open={open} className="bg-white border border-slate-200 rounded-xl shadow-sm group" {...attr}>
+      <summary className="cursor-pointer list-none flex items-center justify-between gap-2 px-4 py-3 text-sm font-bold text-slate-800">
+        <span>{title}</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 shrink-0 text-slate-500 transition-transform group-open:rotate-180"><polyline points="6 9 12 15 18 9" /></svg>
+      </summary>
+      <div className="px-4 pb-4 flex flex-col gap-3">{body}</div>
+    </details>
+  );
+  const table = (head, rows, cols = [0, 1]) => (
+    <div className="overflow-x-auto"><table className={tbl}>
+      <thead><tr>{head.map((h, i) => <th key={i} className={th}>{h}</th>)}</tr></thead>
+      <tbody>{rows.map((r, i) => <tr key={i} className="border-t border-slate-100">{r.map((x, j) => <td key={j} className={td + (j === 0 ? ' font-semibold text-slate-800' : '')}>{x}</td>)}</tr>)}</tbody>
+    </table></div>
+  );
+  const note = (txt) => <p className="text-[11px] text-slate-500 leading-snug">{txt}</p>;
+
+  // ---- per-patient checker
+  const n = { preFev1: diagNum(f.preFev1), postFev1: diagNum(f.postFev1), preFvc: diagNum(f.preFvc), postFvc: diagNum(f.postFvc), pctPred: diagNum(f.pctPred), age: diagNum(f.age) };
+  const range = { preFev1: [0.2, 8], postFev1: [0.2, 8], preFvc: [0.3, 10], postFvc: [0.3, 10], pctPred: [5, 200], age: [18, 110] };
+  const bad = (k) => f[k].trim() !== '' && (n[k] == null || n[k] < range[k][0] || n[k] > range[k][1]);
+  const inp = (k) => (
+    <label className="flex flex-col gap-1 text-[11px] font-bold text-slate-600">
+      {c.fields[k]}
+      <input type="text" inputMode="decimal" value={f[k]} onChange={(e) => setField(k, e.target.value)} data-diag-in={k} aria-invalid={bad(k) || undefined}
+        className={`w-full rounded-lg border px-2 py-1.5 text-sm font-semibold text-slate-800 bg-white ${bad(k) ? 'border-red-400' : 'border-slate-300'}`} />
+      {bad(k) && <span className="text-[11px] font-semibold text-red-700">{c.errRange(range[k][0], range[k][1])}</span>}
+    </label>
+  );
+  const change = (name, pre, post) => {
+    if (pre == null || post == null || bad(name === 'FEV1' ? 'preFev1' : 'preFvc') || bad(name === 'FEV1' ? 'postFev1' : 'postFvc')) return null;
+    const ml = Math.round((post - pre) * 1000); const pct = ((post - pre) / pre) * 100;
+    return { ml, pct, met: pct >= 12 && ml >= 200, strong: pct >= 15 && ml >= 400 };
+  };
+  const dFev = change('FEV1', n.preFev1, n.postFev1);
+  const dFvc = change('FVC', n.preFvc, n.postFvc);
+  const ratioErr = n.postFev1 != null && n.postFvc != null && n.postFev1 > n.postFvc;
+  const ratioOk = n.postFev1 != null && n.postFvc != null && !ratioErr && !bad('postFev1') && !bad('postFvc');
+  const ratio = ratioOk ? n.postFev1 / n.postFvc : null;
+  const band = ratio == null ? null : ratio < 0.6 ? 'abn' : ratio < 0.7 ? 'poss' : ratio <= 0.8 ? 'disc' : 'norm';
+  const grade = ratio != null && ratio < 0.7 && n.pctPred != null && !bad('pctPred') ? (n.pctPred >= 80 ? 0 : n.pctPred >= 50 ? 1 : n.pctPred >= 30 ? 2 : 3) : null;
+  const bdLine = (name, d) => d && (
+    <div className="flex flex-col gap-0.5" data-diag-bd={name}>
+      <div className="text-xs font-bold text-slate-800">{c.change(name, d.ml, d.pct)}</div>
+      <div className={`text-xs font-semibold ${d.met ? 'text-emerald-700' : 'text-slate-600'}`}>{d.strong ? c.bdMetStrong : d.met ? c.bdMet : c.bdNot}</div>
+    </div>
+  );
+  const pefDays = pef.map(([hi, lo]) => ({ hi: diagNum(hi), lo: diagNum(lo) })).filter(d => d.hi != null && d.lo != null);
+  const pefBad = pefDays.some(d => d.hi < d.lo || d.hi <= 0 || d.lo <= 0);
+  const pefVar = pefDays.length && !pefBad ? pefDays.reduce((s, d) => s + ((d.hi - d.lo) / ((d.hi + d.lo) / 2)) * 100, 0) / pefDays.length : null;
+  const setPefCell = (i, j, v) => setPef(prev => prev.map((row, r) => (r === i ? row.map((x, k) => (k === j ? v : x)) : row)));
+
+  const tabBtn = (k, tone) => (
+    <button onClick={() => setTab(k)} data-diag-tab={k} className={`pb-2.5 px-2 text-sm font-bold border-b-2 transition-colors whitespace-nowrap ${tab === k ? tone : 'border-transparent text-slate-400 hover:text-slate-600'}`}>{c.tabs[k]}</button>
+  );
+
+  return (
+    <div role="dialog" aria-modal="true" className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 print:hidden" data-diag-modal>
+      <div className="bg-white w-full max-w-5xl rounded-2xl shadow-2xl flex flex-col max-h-[95vh] animate-in fade-in zoom-in-95 duration-200">
+        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-100 bg-sky-50/80 rounded-t-2xl shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-sky-100 text-sky-600 rounded-xl"><DiagIcon className="w-5 h-5" /></div>
+            <div>
+              <h2 className="text-lg font-bold text-slate-800 leading-tight">{c.title}</h2>
+              <p className="text-xs text-slate-500">{c.sub}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1 shrink-0">
+            <GuidelineFiguresButton set="diag" lang={lang} />
+            <button onClick={onClose} className="p-2 text-slate-500 hover:text-slate-700 hover:bg-white rounded-full transition-colors" aria-label="Close"><X className="w-6 h-6" /></button>
+          </div>
+        </div>
+        <div className="flex px-4 sm:px-6 pt-3 bg-slate-50 border-b border-slate-200 shrink-0 gap-1 sm:gap-6 overflow-x-auto hide-scrollbar">
+          {tabBtn('asthma', 'border-rose-600 text-rose-700')}
+          {tabBtn('copd', 'border-orange-600 text-orange-700')}
+          {tabBtn('check', 'border-sky-600 text-sky-700')}
+        </div>
+        <div className="p-4 sm:p-6 flex-grow overflow-y-auto flex flex-col gap-4 bg-slate-50">
+          {tab === 'asthma' && (<>
+            {block(c.aCritTitle, <>
+              <p className="text-xs text-slate-700">{c.aCritIntro}</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div><div className="text-xs font-bold text-slate-800 mb-1">{c.aSymTitle}</div>{list(c.aSym)}</div>
+                <div><div className="text-xs font-bold text-slate-800 mb-1">{c.aLessTitle}</div>{list(c.aLess)}</div>
+              </div>
+              {table(c.aTestHead, c.aTests)}
+              {note(c.aTestNote)}
+            </>, true, { 'data-diag-asthma-criteria': '' })}
+            {block(c.aPrepTitle, list(c.aPrep))}
+            {block(c.aOnIcsTitle, table(c.aOnIcsHead, c.aOnIcs))}
+            {block(c.aDiffTitle, <>
+              {c.aDiff.map((g, i) => (
+                <div key={i}>
+                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-orange-700 mb-1">{g.g}</div>
+                  {table(i === 0 ? c.aDiffHead : c.aDiffHead, g.rows)}
+                </div>
+              ))}
+              {note(c.aDiffNote)}
+            </>)}
+          </>)}
+          {tab === 'copd' && (<>
+            {block(c.cSuspectTitle, <>{list(c.cSuspect)}{list(c.cConfirm)}</>, true, { 'data-diag-copd-criteria': '' })}
+            {block(c.cRatioTitle, <>{table(c.cRatioHead, c.cRatio)}{note(c.cRatioNote)}</>, true)}
+            {block(c.cGradeTitle, <>{note(c.cGradeNote)}{table(c.cGradeHead, c.cGrade)}</>)}
+            <p className="text-xs text-slate-700 px-1">{c.cNext}</p>
+          </>)}
+          {tab === 'check' && (<div className="flex flex-col gap-4" data-diag-check>
+            <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">{c.chkNote}</div>
+            <section className="bg-white border border-slate-200 rounded-xl shadow-sm p-4 flex flex-col gap-3">
+              <h3 className="text-sm font-bold text-slate-800">{c.bdTitle}</h3>
+              {note(c.bdHint)}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{inp('preFev1')}{inp('postFev1')}{inp('preFvc')}{inp('postFvc')}{inp('pctPred')}{inp('age')}</div>
+              {ratioErr && <div className="text-xs font-semibold text-red-700" data-diag-err>{c.errRatio}</div>}
+              <div className="rounded-xl border border-rose-100 bg-rose-50/50 p-3 flex flex-col gap-2" data-diag-asthma-result>
+                <div className="text-xs font-extrabold text-rose-800">{c.asthmaBdTitle}</div>
+                {bdLine('FEV1', dFev)}{bdLine('FVC', dFvc)}
+                {!dFev && !dFvc && <div className="text-xs text-slate-500">{c.bdNeedBoth}</div>}
+              </div>
+              <div className="rounded-xl border border-orange-100 bg-orange-50/50 p-3 flex flex-col gap-2" data-diag-copd-result>
+                <div className="text-xs font-extrabold text-orange-800">{c.copdTitle}</div>
+                {ratio != null ? <>
+                  <div className="text-xs font-bold text-slate-800" data-diag-ratio>{c.ratioLine(ratio)}</div>
+                  <div className="text-xs font-semibold text-slate-700">{c.ratioBands[band]}</div>
+                  {n.age != null && !bad('age') && n.age < 50 && ratio >= 0.7 && ratio <= 0.8 && <div className="text-xs text-slate-600">{c.ageNote}</div>}
+                  {grade != null ? <div className="text-xs font-bold text-slate-800" data-diag-grade>{c.gradeLine(grade + 1, c.cGrade[grade][1], n.pctPred)}</div>
+                    : ratio < 0.7 ? <div className="text-xs text-slate-500">{c.gradeNeed}</div> : <div className="text-xs text-slate-500">{c.gradeNA}</div>}
+                </> : <div className="text-xs text-slate-500">{c.bdNeedBoth}</div>}
+              </div>
+            </section>
+            <section className="bg-white border border-slate-200 rounded-xl shadow-sm p-4 flex flex-col gap-3" data-diag-pef>
+              <h3 className="text-sm font-bold text-slate-800">{c.pefTitle}</h3>
+              {note(c.pefHint)}
+              <div className="grid grid-cols-[2.5rem_1fr_1fr] gap-2 items-center text-[11px] font-bold text-slate-500">
+                {c.pefCols.map((h, i) => <div key={i}>{h}</div>)}
+                {pef.map((row, i) => (<React.Fragment key={i}>
+                  <div className="text-slate-600">{i + 1}</div>
+                  {[0, 1].map(j => <input key={j} type="text" inputMode="numeric" value={row[j]} onChange={(e) => setPefCell(i, j, e.target.value)} data-pef-in={`${i}-${j}`} aria-label={`${c.pefCols[j + 1]} ${i + 1}`} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-semibold text-slate-800 bg-white" />)}
+                </React.Fragment>))}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {pef.length < 14 && <button onClick={() => setPef(p => [...p, ['', '']])} data-pef-add className="px-3 py-1.5 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold">{c.addDay}</button>}
+                {pef.length > 1 && <button onClick={() => setPef(p => p.slice(0, -1))} className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-bold">{c.removeDay}</button>}
+              </div>
+              {pefBad && <div className="text-xs font-semibold text-red-700">{c.pefErr}</div>}
+              {pefVar != null && (
+                <div className="rounded-xl border border-rose-100 bg-rose-50/50 p-3 flex flex-col gap-1" data-diag-pef-result>
+                  <div className="text-xs font-bold text-slate-800">{c.pefResult(pefVar, pefDays.length)}</div>
+                  <div className={`text-xs font-semibold ${pefVar > 10 ? 'text-emerald-700' : 'text-slate-600'}`}>{pefVar > 10 ? c.pefMet : c.pefNot}</div>
+                  {pefDays.length < 14 && <div className="text-[11px] text-slate-500">{c.pefFew}</div>}
+                </div>
+              )}
+            </section>
+          </div>)}
+          <p className="text-[11px] text-slate-500">{c.source}</p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 function App() {
   const [lang, setLang] = useState('en');
 
@@ -8382,6 +8815,7 @@ function App() {
 
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [isExacModalOpen, setIsExacModalOpen] = useState(false);
+  const [isDiagOpen, setIsDiagOpen] = useState(false);
   const [isDeviceGuideOpen, setIsDeviceGuideOpen] = useState(false);
   const [isSpacerOpen, setIsSpacerOpen] = useState(false);
   const [isIcsCalcOpen, setIsIcsCalcOpen] = useState(false);
@@ -8599,6 +9033,7 @@ function App() {
       else if (isSheetOpen) setIsSheetOpen(false);
       else if (isCompareModalOpen) setIsCompareModalOpen(false);
       else if (isChangelogOpen) setIsChangelogOpen(false);
+      else if (isDiagOpen) setIsDiagOpen(false);
       else if (isExacModalOpen) setIsExacModalOpen(false);
       else if (isDeviceGuideOpen) setIsDeviceGuideOpen(false);
       else if (isSpacerOpen) setIsSpacerOpen(false);
@@ -8608,7 +9043,7 @@ function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [detailId, isLegendOpen, isConvertOpen, isEquivOpen, isSheetOpen, isCompareModalOpen, isChangelogOpen, isExacModalOpen, isDeviceGuideOpen, isWizardOpen, isSpacerOpen, isIcsCalcOpen, isFollowOpen]);
+  }, [detailId, isLegendOpen, isConvertOpen, isEquivOpen, isSheetOpen, isCompareModalOpen, isChangelogOpen, isDiagOpen, isExacModalOpen, isDeviceGuideOpen, isWizardOpen, isSpacerOpen, isIcsCalcOpen, isFollowOpen]);
 
   const toggleSeverityOption = (groupTitle, option) => {
     const exclusiveCategory = getMutuallyExclusiveGroup(groupTitle);
@@ -9014,6 +9449,7 @@ function App() {
       )}
 
       {/* Exacerbation Guide Modal */}
+      {isDiagOpen && <DiagnosisGuideModal lang={lang} onClose={() => setIsDiagOpen(false)} />}
       {isExacModalOpen && <ExacGuideModal t={t} lang={lang} tab={exacTab} setTab={setExacTab} rxData={rxData} onClose={() => setIsExacModalOpen(false)} />}
 
       {/* Changelog Modal */}
@@ -9300,8 +9736,9 @@ function App() {
         {/* Guides and search row: always pinned */}
         <div ref={barRef} className="sticky top-0 z-30 pt-2 pb-2 md:pt-3 md:pb-2.5 -mt-2 md:-mt-3 bg-slate-100/95 backdrop-blur-md print:hidden" data-search-bar>
           {/* Guides: pinned with the search row. On phones one row of six icon tiles with short names; a normal button row from tablet width up */}
-          <div className="grid grid-cols-6 gap-1 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 print:hidden w-full mb-2" data-guide-buttons>
+          <div className="grid grid-cols-7 max-[359px]:grid-cols-4 gap-1 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 print:hidden w-full mb-2" data-guide-buttons>
             {[
+              ['diag', DIAG_TEXT[lang].btn, 'bg-sky-50 hover:bg-sky-100 border-sky-200 text-sky-700', DiagIcon, () => { setIsDiagOpen(true); setIsExacModalOpen(false); setIsWizardOpen(false); setIsDeviceGuideOpen(false); setIsFollowOpen(false); setIsSpacerOpen(false); setIsIcsCalcOpen(false); }],
               ['exac', t.exacGuide, 'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-700', ActivityIcon, () => { setIsExacModalOpen(true); setIsWizardOpen(false); setIsDeviceGuideOpen(false); }],
               ['maint', t.maintenanceGuide, 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-700', Stethoscope, () => { setIsWizardOpen(true); setIsExacModalOpen(false); setIsDeviceGuideOpen(false); }],
               ['follow', FOLLOW_TEXT[lang].btn, 'bg-violet-50 hover:bg-violet-100 border-violet-200 text-violet-700', FollowIcon, () => { setIsFollowOpen(true); setIsExacModalOpen(false); setIsWizardOpen(false); setIsDeviceGuideOpen(false); }],

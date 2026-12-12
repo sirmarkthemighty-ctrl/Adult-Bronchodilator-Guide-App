@@ -75,12 +75,12 @@ window.__bdgE2E = async function () {
     log('with the US selected too, a product not registered there shows the grey US chip', chips('Aerobidol Inhaler') === 'th:current,us:never', chips('Aerobidol Inhaler'));
     await click('US');
     const so = document.querySelector('[data-search-open]'), sb = document.querySelector('[data-search-box]');
-    log('computer width: the search box is always open (the magnifier button is for phones) and the guides carry their full names', so.getBoundingClientRect().width === 0 && sb.getBoundingClientRect().width > 150 && [...document.querySelectorAll('[data-guide]')].map(b => b.dataset.guide + '=' + b.textContent.trim()).join() === 'exac=Exacerbation,maint=Initial Maintenance,follow=Follow-up,device=Device Guide,spacer=Spacer & Mask,steroid=Steroid Dose', [...document.querySelectorAll('[data-guide]')].map(b => b.textContent.trim())); }
+    log('computer width: the search box is always open (the magnifier button is for phones) and the guides carry their full names', so.getBoundingClientRect().width === 0 && sb.getBoundingClientRect().width > 150 && [...document.querySelectorAll('[data-guide]')].map(b => b.dataset.guide + '=' + b.textContent.trim()).join() === 'diag=Diagnosis,exac=Exacerbation,maint=Initial Maintenance,follow=Follow-up,device=Device Guide,spacer=Spacer & Mask,steroid=Steroid Dose', [...document.querySelectorAll('[data-guide]')].map(b => b.textContent.trim())); }
   { const bar = document.querySelector('[data-search-bar]');
     window.scrollTo(0, 1500); await wait(300);
     const g = document.querySelector('[data-guide="exac"]').getBoundingClientRect(), br = bar.getBoundingClientRect();
     const fb = document.querySelector('[data-filter-bar]').getBoundingClientRect();
-    log('guide buttons are pinned with the search row: still at the top after scrolling, with the filter panel right under the bar', bar.querySelectorAll('[data-guide]').length === 6 && !document.querySelector('header [data-guide]') && Math.abs(br.top) < 2 && g.top >= 0 && g.bottom < br.bottom && Math.abs(fb.top - (br.bottom - 1)) < 3, [br.top, g.top, br.bottom, fb.top]);
+    log('guide buttons are pinned with the search row: still at the top after scrolling, with the filter panel right under the bar', bar.querySelectorAll('[data-guide]').length === 7 && !document.querySelector('header [data-guide]') && Math.abs(br.top) < 2 && g.top >= 0 && g.bottom < br.bottom && Math.abs(fb.top - (br.bottom - 1)) < 3, [br.top, g.top, br.bottom, fb.top]);
     window.scrollTo(0, 0); await wait(200); }
   log('every guide figure set points at a known figure with a PDF page, and every guide window set exists', Object.values(GUIDE_FIGURE_SETS).flat().every(k => GUIDELINE_FIGURES[k] && GUIDELINE_FIGURES[k][2] > 0 && GUIDELINE_DOCS[GUIDELINE_FIGURES[k][0]]) && ['exac', 'maint', 'follow', 'device', 'spacer', 'steroid'].every(k => GUIDE_FIGURE_SETS[k].length > 0), '');
   log('count shows the database total', /\(131 in database\)/.test(countText()), countText());
@@ -554,6 +554,43 @@ window.__bdgE2E = async function () {
       log('COPD exacerbation: folded table of conditions that mimic an exacerbation (GOLD 2027 Figure 4.3), closed by default, 6 rows', !!m && !m.open && m.querySelectorAll('tbody tr[class*="border-t"]').length === 6 && /Heart failure/.test(tx) && /NT-proBNP/.test(tx) && /D-dimer/.test(tx) && /Pneumothorax/.test(tx) && /lung ultrasound/.test(tx) && /Most frequent/.test(tx) && /Less frequent/.test(tx), tx.slice(0, 100)); }
     log('COPD exacerbation: When to Discharge (GOLD Figure 4.10) and When to Admit (Figure 4.4) boxes are shown', /when to discharge/i.test(bt) && /discharged on LABA \+ LAMA \+ ICS/.test(bt) && /Follow-up at 1–4 weeks/.test(bt) && /Follow-up at 12–16 weeks/.test(bt) && /when to admit/i.test(bt) && /Insufficient home support\./.test(bt) && /Respiratory or medical ICU/.test(bt), ''); }
   await esc();
+
+  // --- Diagnosis Guide (asthma / COPD) with the per-patient checker
+  {
+    const setIn = (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); };
+    const inEl = (k) => document.querySelector('[data-diag-in="' + k + '"]');
+    const tiles = [...document.querySelectorAll('[data-guide-buttons] [data-guide]')].map(b => b.dataset.guide);
+    log('guide bar: Diagnosis is the first tile, right before Exacerbation', tiles[0] === 'diag' && tiles[1] === 'exac', tiles);
+    document.querySelector('[data-guide="diag"]').click(); await wait(400);
+    const dm = () => document.querySelector('[data-diag-modal]');
+    log('Diagnosis Guide opens on the Asthma tab with the GINA Box 1-2 criteria open and the differential diagnosis', !!dm() && /≥ 12% and ≥ 200 mL/.test(dm().textContent) && !!dm().querySelector('[data-diag-asthma-criteria]').open && /Tuberculosis/.test(dm().textContent) && /Box 1-4/.test(dm().textContent), '');
+    document.querySelector('[data-diag-tab="copd"]').click(); await wait(250);
+    log('Diagnosis Guide, COPD tab: FEV1/FVC reading bands (Figure 2.8) and GOLD grades (Figure 2.11)', /< 0\.6/.test(dm().textContent) && /0\.7 to 0\.8/.test(dm().textContent) && /Discrepant zone/.test(dm().textContent) && /GOLD 4/.test(dm().textContent) && /post-bronchodilator FEV1\/FVC < 0\.7 is mandatory/.test(dm().textContent), '');
+    document.querySelector('[data-diag-tab="check"]').click(); await wait(250);
+    setIn(inEl('preFev1'), '2.0'); setIn(inEl('postFev1'), '2.5'); setIn(inEl('preFvc'), '3.0'); setIn(inEl('postFvc'), '3.2'); await wait(250);
+    const ar = document.querySelector('[data-diag-asthma-result]').textContent, cr = document.querySelector('[data-diag-copd-result]').textContent;
+    log('Check a patient: FEV1 2.0 -> 2.5 L is +500 mL (+25.0%), meets the bronchodilator criterion with greater confidence; ratio 0.78 is the discrepant zone', /FEV1: \+500 mL \(\+25\.0%\)/.test(ar) && /greater confidence/.test(ar) && /FEV1\/FVC after the bronchodilator: 0\.78/.test(cr) && /Discrepant zone/.test(cr), [ar.slice(0, 120), cr.slice(0, 120)]);
+    setIn(inEl('postFev1'), '1.2'); setIn(inEl('postFvc'), '2.4'); setIn(inEl('pctPred'), '45'); await wait(250);
+    const cr2 = document.querySelector('[data-diag-copd-result]').textContent, ar2 = document.querySelector('[data-diag-asthma-result]').textContent;
+    log('Check a patient: ratio 0.50 is abnormal and 45% predicted is GOLD grade 3 (Severe); a fall in FEV1 does not meet the criterion', /0\.50/.test(cr2) && /Abnormal/.test(cr2) && /GOLD grade 3 \(Severe\) at FEV1 45% predicted/.test(cr2) && /Does not meet the criterion/.test(ar2), [cr2.slice(0, 160)]);
+    setIn(inEl('postFev1'), '3.0'); setIn(inEl('postFvc'), '2.0'); await wait(250);
+    log('Check a patient: FEV1 higher than FVC shows an error and no ratio', !!document.querySelector('[data-diag-err]') && !document.querySelector('[data-diag-ratio]'), '');
+    setIn(inEl('postFev1'), '1.2'); setIn(inEl('postFvc'), '2.4'); setIn(inEl('pctPred'), '90'); await wait(250);
+    log('Check a patient: GOLD grade is only given when the ratio is below 0.7 (ratio 0.50 with 90% predicted gives grade 1)', /GOLD grade 1 \(Mild\)/.test(document.querySelector('[data-diag-copd-result]').textContent), '');
+    setIn(inEl('postFev1'), '2.4'); setIn(inEl('postFvc'), '3.0'); await wait(250);
+    log('Check a patient: ratio 0.80 is in the discrepant zone and no GOLD grade applies', /Discrepant zone/.test(document.querySelector('[data-diag-copd-result]').textContent) && !document.querySelector('[data-diag-grade]'), '');
+    const pe = (i, j) => document.querySelector('[data-pef-in="' + i + '-' + j + '"]');
+    setIn(pe(0, 0), '450'); setIn(pe(0, 1), '400'); setIn(pe(1, 0), '420'); setIn(pe(1, 1), '400'); await wait(250);
+    const p1 = document.querySelector('[data-diag-pef-result]').textContent;
+    log('Peak flow variability: days of 11.8% and 4.9% average 8.3%, which does not meet the criterion (> 10%)', /8\.3% over 2 days/.test(p1) && /Not above 10%/.test(p1) && /Fewer than the 14 days/.test(p1), p1.slice(0, 120));
+    setIn(pe(2, 0), '500'); setIn(pe(2, 1), '400'); await wait(250);
+    const p2 = document.querySelector('[data-diag-pef-result]').textContent;
+    log('Peak flow variability: a third day of 22.2% raises the average to 13.0%, which meets the criterion', /13\.0% over 3 days/.test(p2) && /meets the criterion/.test(p2), p2.slice(0, 120));
+    document.querySelector('[data-pef-add]').click(); await wait(150);
+    log('Peak flow variability: Add day adds a fourth row', !!pe(3, 0), '');
+    await esc();
+    log('Escape closes the Diagnosis Guide', !dm(), '');
+  }
 
   // --- Maintenance Guide ranking (COPD Group A)
   btnByText('Initial Maintenance').click(); await wait(400);
