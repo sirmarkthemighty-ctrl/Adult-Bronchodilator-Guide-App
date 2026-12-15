@@ -75,14 +75,14 @@ window.__bdgE2E = async function () {
     log('with the US selected too, a product not registered there shows the grey US chip', chips('Aerobidol Inhaler') === 'th:current,us:never', chips('Aerobidol Inhaler'));
     await click('US');
     const so = document.querySelector('[data-search-open]'), sb = document.querySelector('[data-search-box]');
-    log('computer width: the search box is always open (the magnifier button is for phones) and the guides carry their full names', so.getBoundingClientRect().width === 0 && sb.getBoundingClientRect().width > 150 && [...document.querySelectorAll('[data-guide]')].map(b => b.dataset.guide + '=' + b.textContent.trim()).join() === 'diag=Diagnosis,exac=Exacerbation,maint=Initial Maintenance,follow=Follow-up,device=Device Guide,spacer=Spacer & Mask,steroid=Steroid Dose', [...document.querySelectorAll('[data-guide]')].map(b => b.textContent.trim())); }
+    log('computer width: the search box is always open (the magnifier button is for phones) and the guides carry their full names', so.getBoundingClientRect().width === 0 && sb.getBoundingClientRect().width > 150 && [...document.querySelectorAll('[data-guide]')].map(b => b.dataset.guide + '=' + b.textContent.trim()).join() === 'diag=Diagnosis,exac=Exacerbation,maint=Initial Maintenance,follow=Follow-up,device=Device & Spacer,steroid=Steroid Dose', [...document.querySelectorAll('[data-guide]')].map(b => b.textContent.trim())); }
   { const bar = document.querySelector('[data-search-bar]');
     window.scrollTo(0, 1500); await wait(300);
     const g = document.querySelector('[data-guide="exac"]').getBoundingClientRect(), br = bar.getBoundingClientRect();
     const fb = document.querySelector('[data-filter-bar]').getBoundingClientRect();
-    log('guide buttons are pinned with the search row: still at the top after scrolling, with the filter panel right under the bar', bar.querySelectorAll('[data-guide]').length === 7 && !document.querySelector('header [data-guide]') && Math.abs(br.top) < 2 && g.top >= 0 && g.bottom < br.bottom && Math.abs(fb.top - (br.bottom - 1)) < 3, [br.top, g.top, br.bottom, fb.top]);
+    log('guide buttons are pinned with the search row: still at the top after scrolling, with the filter panel right under the bar', bar.querySelectorAll('[data-guide]').length === 6 && !document.querySelector('header [data-guide]') && Math.abs(br.top) < 2 && g.top >= 0 && g.bottom < br.bottom && Math.abs(fb.top - (br.bottom - 1)) < 3, [br.top, g.top, br.bottom, fb.top]);
     window.scrollTo(0, 0); await wait(200); }
-  log('every guide figure set points at a known figure with a PDF page, and every guide window set exists', Object.values(GUIDE_FIGURE_SETS).flat().every(k => GUIDELINE_FIGURES[k] && GUIDELINE_FIGURES[k][2] > 0 && GUIDELINE_DOCS[GUIDELINE_FIGURES[k][0]]) && ['exac', 'maint', 'follow', 'device', 'spacer', 'steroid'].every(k => GUIDE_FIGURE_SETS[k].length > 0), '');
+  log('every guide figure set points at a known figure with a PDF page, and every guide window set exists', Object.values(GUIDE_FIGURE_SETS).flat().every(k => GUIDELINE_FIGURES[k] && GUIDELINE_FIGURES[k][2] > 0 && GUIDELINE_DOCS[GUIDELINE_FIGURES[k][0]]) && ['diag', 'exac', 'maint', 'follow', 'device', 'steroid'].every(k => GUIDE_FIGURE_SETS[k].length > 0) && !GUIDE_FIGURE_SETS.spacer, '');
   log('count shows the database total', /\(131 in database\)/.test(countText()), countText());
   { const fc = cardFor('Ventolin Evohaler 100 mcg');
     log('tile cards keep the full facts: flow, spacer, price, pack, expiry, dose, last-checked and ventilator use, plus a Details button', !!fc.querySelector('[data-card-facts]') && !!fc.querySelector('[data-flow]') && !!fc.querySelector('[data-card-pack]') && !!fc.querySelector('[data-card-exp]') && /Volumatic/.test(fc.querySelector('[data-spacer]').textContent) && !!fc.querySelector('[data-checked]') && /Ventilator/.test(fc.textContent) && /Rec. Dose/.test(fc.textContent) && !!fc.querySelector('[data-details]'), fc.textContent.slice(0, 200));
@@ -491,7 +491,7 @@ window.__bdgE2E = async function () {
     }).map(r => r.querySelector('h3') && r.querySelector('h3').textContent);
     log('list view: countries sit on their own second row in every row', rows.length > 6 && bad.length === 0, [rows.length, bad.slice(0, 5)]); }
   document.querySelector('button[aria-label="Grid View"]').click(); await wait(300);
-  btnByText('Device Guide').click(); await wait(400);
+  btnByText('Device & Spacer').click(); await wait(400);
   const tabs =[...document.querySelectorAll('[role="tab"]')].filter(x => x.querySelector('svg'));
   log('Device Guide has 15 devices', tabs.length === 15, tabs.map(x => x.textContent.trim()));
   log('Device Guide MDI: shake before each puff, product-specific priming, GINA teaching points', /Shake the inhaler immediately before each puff/.test(document.body.innerText) && /Foster: release 1 puff/.test(document.body.innerText) && /re-check technique at every visit/.test(document.querySelector('[data-dev-teach]').textContent), '');
@@ -759,8 +759,7 @@ window.__bdgE2E = async function () {
   location.hash = ''; await wait(200);
 
   { const names = [...document.querySelectorAll('[data-guide]')].map(b => b.textContent.trim());
-    const i = names.findIndex(n => n.includes('Device Guide'));
-    log('header: Device Guide sits right before Spacer & Mask', i >= 0 && (names[i + 1] || '').includes('Spacer & Mask'), names); }
+    log('header: six guides in order Diagnosis, Exacerbation, Initial Maintenance, Follow-up, Device & Spacer, Steroid Dose', names.length === 6 && /Diagnosis/.test(names[0]) && /Exacerbation/.test(names[1]) && /Maint/.test(names[2]) && /Follow/.test(names[3]) && /Device & Spacer/.test(names[4]) && /Steroid/.test(names[5]), names); }
   // --- Top-right controls stay under pop-ups
   { const ctl = document.querySelector('[data-top-controls]');
     // a smooth scroll from an earlier step may still be running: keep scrolling until the controls are on screen
@@ -768,17 +767,23 @@ window.__bdgE2E = async function () {
     const rc = ctl.children[1].getBoundingClientRect();
     const x = rc.left + rc.width / 2, y = rc.top + rc.height / 2;
     const before = ctl.contains(document.elementFromPoint(x, y));
-    [...document.querySelectorAll('[data-guide]')].find(b => b.textContent.includes('Spacer & Mask')).click(); await wait(300);
+    [...document.querySelectorAll('[data-guide]')].find(b => b.textContent.includes('Device & Spacer')).click(); await wait(300);
     const covered = !ctl.contains(document.elementFromPoint(x, y));
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await wait(250);
     log('top-right controls are hidden behind an open pop-up', before && covered, { before, covered, top: Math.round(rc.top), scrollY }); }
   // --- Spacer & Mask guide
-  { const b = [...document.querySelectorAll('[data-guide]')].find(x => x.textContent.includes('Spacer & Mask')); b.click(); await wait(300);
+  { const b = [...document.querySelectorAll('[data-guide]')].find(x => x.textContent.includes('Device & Spacer')); b.click(); await wait(300);
+    const onDevice = !!document.querySelector('[data-devspacer-modal]') && document.querySelector('[data-devspacer-tab="device"]').getAttribute('aria-pressed') === 'true' && !document.querySelector('[data-spacer-guide]') && /Shake the inhaler/.test(document.body.innerText);
+    log('Device & Spacer guide opens on Device, with the selector at the top and no spacer content yet', onDevice, '');
+    document.querySelector('[data-devspacer-tab="spacer"]').click(); await wait(300);
     const g = document.querySelector('[data-spacer-guide]');
     const no = g && g.querySelector('[data-spacer-group="noSpacer"]'), yes = g && g.querySelector('[data-spacer-group="spacer"]');
     log('Spacer guide: children\'s rows for comparison, adult row highlighted, grouped inhalers', !!g && !!g.querySelector('[data-adult-row]') && /Adults/.test(g.querySelector('[data-adult-row]').textContent) && /0–3 years/.test(g.textContent) && /for comparison/.test(g.textContent) && no.textContent.includes('QVAR RediHaler') && no.textContent.includes('Relvar') && yes.textContent.includes('Ventolin') && !yes.textContent.includes('QVAR'), g ? '' : 'missing');
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await wait(250);
-    log('Escape closes the Spacer guide', !document.querySelector('[data-spacer-guide]'), ''); }
+    log('Escape closes the Device & Spacer guide', !document.querySelector('[data-devspacer-modal]'), '');
+    b.click(); await wait(300);
+    log('Device & Spacer guide: reopening starts on Device again', document.querySelector('[data-devspacer-tab="device"]').getAttribute('aria-pressed') === 'true' && !document.querySelector('[data-spacer-guide]'), '');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await wait(250); }
   // --- Steroid-dose calculator UI
   { const b = [...document.querySelectorAll('[data-guide]')].find(x => x.textContent.includes('Steroid Dose')); b.click(); await wait(300);
     const m = document.querySelector('[data-ics-calc]');

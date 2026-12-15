@@ -793,7 +793,7 @@ const translations = {
     srcHide: "Hide sources",
     searchOpen: "Search",
     searchClose: "Clear and close the search",
-    guideShort: { diag: "Diag.", exac: "Exac.", maint: "Maint.", follow: "Follow-up", device: "Device", spacer: "Spacer", steroid: "Steroid" },
+    guideShort: { diag: "Diag.", exac: "Exac.", maint: "Maint.", follow: "Follow-up", device: "Device", steroid: "Steroid" },
     srcNone: "No source recorded",
     srcUnknown: "No reference found, so the value is Unknown",
     srcProductInfo: "Manufacturer's product information (no link recorded; the labels are in the registers below)",
@@ -1412,7 +1412,7 @@ const translations = {
     srcHide: "ซ่อนแหล่งข้อมูล",
     searchOpen: "ค้นหา",
     searchClose: "ล้างและปิดการค้นหา",
-    guideShort: { diag: "วินิจฉัย", exac: "กำเริบ", maint: "ยาควบคุม", follow: "ติดตาม", device: "อุปกรณ์", spacer: "Spacer", steroid: "Steroid" },
+    guideShort: { diag: "วินิจฉัย", exac: "กำเริบ", maint: "ยาควบคุม", follow: "ติดตาม", device: "อุปกรณ์", steroid: "สเตียรอยด์" },
     srcNone: "ไม่มีแหล่งอ้างอิงที่บันทึกไว้",
     srcUnknown: "ไม่พบแหล่งอ้างอิง จึงแสดงเป็น ไม่มีข้อมูล",
     srcProductInfo: "เอกสารกำกับยาของผู้ผลิต (ไม่มีลิงก์ที่บันทึกไว้ ดูฉลากได้จากทะเบียนด้านล่าง)",
@@ -2355,6 +2355,14 @@ const getMutuallyExclusiveGroup = (groupTitle) => {
 
 const changelogData = [
   {
+    version: "v1.12.17",
+    date: "December 15, 2026",
+    features: [
+      "The Device Guide and the Spacer & Mask guide are now one guide, \"Device & Spacer\". A selector at the top switches between Device (technique steps, checklist and common mistakes for each device) and Spacer & Mask (ages, masks, technique and which inhalers need a spacer). The guide bar is back to six buttons, and one Figures list serves both.",
+    ],
+    bugs: [],
+  },
+  {
     version: "v1.12.16",
     date: "December 13, 2026",
     features: [
@@ -2820,6 +2828,12 @@ const APP_VERSION = changelogData[0].version;
 
 // Thai changelog, keyed by version (same order of features/bugs as changelogData)
 const CHANGELOG_TH = {
+ "v1.12.17": {
+  "features": [
+    "รวมคู่มืออุปกรณ์พ่นยาและคู่มือ Spacer และหน้ากากเป็นคู่มือเดียว \"อุปกรณ์และ Spacer\" มีตัวเลือกด้านบนสลับระหว่าง อุปกรณ์พ่นยา (ขั้นตอนการใช้ รายการตรวจสอบ และข้อผิดพลาดที่พบบ่อยของแต่ละอุปกรณ์) กับ Spacer และหน้ากาก (อายุ หน้ากาก วิธีใช้ และอุปกรณ์ใดที่ต้องใช้ Spacer) แถบคู่มือกลับเป็น 6 ปุ่ม และใช้รายการรูปร่วมกัน"
+  ],
+  "bugs": []
+ },
  "v1.12.16": {
   "features": [
     "เพิ่มแนวทางการวินิจฉัย (Diagnosis Guide) เป็นปุ่มแรกในแถบคู่มือ (ก่อน Exacerbation) แท็บโรคหืด (GINA 2026): เกณฑ์และการตรวจใน Box 1-2 ระยะเวลางดยา bronchodilator ก่อนตรวจ วิธียืนยันการวินิจฉัยในผู้ป่วยที่ใช้ ICS อยู่แล้ว (Box 1-4) และการวินิจฉัยแยกโรค (Box 1-3) แท็บ COPD (GOLD 2027): เมื่อใดควรสงสัย COPD การแปลผล post-bronchodilator FEV1/FVC (Figure 2.8) และระดับ GOLD (Figure 2.11)",
@@ -4779,7 +4793,7 @@ const TechniqueChecklist = ({ shape, tech, devName, t, lang, onToast }) => {
   );
 };
 
-const DeviceTechniqueModal = ({ t, lang, onClose, onToast = () => {} }) => {
+const DeviceGuideBody = ({ t, lang, onToast = () => {} }) => {
   const [shape, setShape] = useState('MDI');
   const [mode, setMode] = useState('steps');
   const products = deviceData.filter(d => d.shape === shape);
@@ -4788,19 +4802,7 @@ const DeviceTechniqueModal = ({ t, lang, onClose, onToast = () => {} }) => {
   const nameOf = (s) => DEVICE_NAMES[s][lang === 'th' ? 'th' : 'en'];
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 print:hidden">
-      <div className="bg-white w-full max-w-5xl rounded-2xl shadow-2xl flex flex-col max-h-[95vh] animate-in fade-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-100 bg-blue-50/80 rounded-t-2xl shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-100 text-blue-600 rounded-xl"><BookOpen className="w-5 h-5" /></div>
-            <div>
-              <h2 className="text-lg font-bold text-slate-800 leading-tight">{t.devGuideTitle}</h2>
-              <p className="text-xs text-slate-500">{t.devGuideSub}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-1 shrink-0"><GuidelineFiguresButton set="device" lang={lang} /><button onClick={onClose} className="p-2 text-slate-500 hover:text-slate-700 hover:bg-white rounded-full transition-colors" aria-label="Close"><X className="w-6 h-6" /></button></div>
-        </div>
-
+    <div className="flex flex-col flex-grow min-h-0">
         {/* Device picker */}
         <div className="flex gap-2 px-3 sm:px-5 py-3 border-b border-slate-100 bg-white overflow-x-auto hide-scrollbar shrink-0" role="tablist">
           {DEVICE_ORDER.map(s => {
@@ -4871,7 +4873,6 @@ const DeviceTechniqueModal = ({ t, lang, onClose, onToast = () => {} }) => {
             <ul className="list-disc pl-5 text-sm text-slate-700 space-y-1">{t.devTeach.map((x, i) => <li key={i}>{x}</li>)}</ul>
           </div>
         </div>
-      </div>
     </div>
   );
 };
@@ -5232,7 +5233,6 @@ const GUIDE_FIGURE_SETS = {
   maint: ['gina-4-3', 'gina-4-4', 'gina-4-5', 'gina-4-6', 'gina-4-7', 'gina-4-2', 'gold-3-7', 'gold-3-8', 'gold-3-10'],
   follow: ['gina-4-6', 'gina-4-13', 'gina-2-4', 'gina-9-2', 'gold-3-7', 'gold-3-9', 'gold-3-10', 'gold-4-5'],
   device: ['gina-5-1', 'gina-5-2'],
-  spacer: ['gina-5-2'],
   steroid: ['gina-4-2'],
 };
 const FIG_TEXT = {
@@ -5741,7 +5741,7 @@ const BREATH_ACTUATED = new Set([261, 504]);
 const spacerGroupOf = (d) => d.type === 'Nebulizer' ? 'neb' : d.type === 'SMI' ? 'smi' : d.type === 'MDI' && !BREATH_ACTUATED.has(d.id) ? 'spacer' : 'noSpacer';
 const SpacerIcon = ({ className }) => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M2 10h4v4H2z" /><path d="M6 9l3-2h9a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H9l-3-2z" /><line x1="12" y1="7" x2="12" y2="17" /></svg>);
 
-const SpacerGuideModal = ({ lang, onClose }) => {
+const SpacerGuideBody = ({ lang }) => {
   const c = SPACER_TEXT[lang];
   const groups = { spacer: [], noSpacer: [], smi: [], neb: [] };
   [...deviceData].sort((a, b) => a.marketName.localeCompare(b.marketName)).forEach(d => groups[spacerGroupOf(d)].push(d));
@@ -5755,18 +5755,7 @@ const SpacerGuideModal = ({ lang, onClose }) => {
     </section>
   );
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 print:hidden">
-      <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl flex flex-col max-h-[95vh] animate-in fade-in zoom-in-95 duration-200" data-spacer-guide>
-        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-100 bg-teal-50/80 rounded-t-2xl shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-teal-100 text-teal-600 rounded-xl"><SpacerIcon className="w-5 h-5" /></div>
-            <div>
-              <h2 className="text-lg font-bold text-slate-800 leading-tight">{c.title}</h2>
-              <p className="text-xs text-slate-500">{c.sub}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-1 shrink-0"><GuidelineFiguresButton set="spacer" lang={lang} /><button onClick={onClose} className="p-2 text-slate-500 hover:text-slate-700 hover:bg-white rounded-full transition-colors" aria-label="Close"><X className="w-6 h-6" /></button></div>
-        </div>
+    <div className="flex flex-col flex-grow min-h-0" data-spacer-guide>
         <div className="p-4 sm:p-6 flex-grow overflow-y-auto bg-slate-50 flex flex-col gap-4">
           <Card title={c.whoTitle} items={c.who} />
           <section>
@@ -5807,6 +5796,38 @@ const SpacerGuideModal = ({ lang, onClose }) => {
           </section>
           <p className="text-[11px] text-slate-500">{c.source}</p>
         </div>
+    </div>
+  );
+};
+
+// Device & Spacer Guide: one window, a selector at the top switches between the technique guide and the spacer / mask guide
+const DEVSPACER_TEXT = {
+  en: { btn: 'Device & Spacer', title: 'Device & Spacer Guide', sub: 'Inhaler technique, spacers and masks', device: 'Device', spacer: 'Spacer & Mask' },
+  th: { btn: 'อุปกรณ์และ Spacer', title: 'คู่มืออุปกรณ์และ Spacer', sub: 'วิธีใช้อุปกรณ์พ่นยา Spacer และหน้ากาก', device: 'อุปกรณ์พ่นยา', spacer: 'Spacer และหน้ากาก' },
+};
+const DeviceSpacerGuideModal = ({ t, lang, tab, setTab, onClose, onToast }) => {
+  const c = DEVSPACER_TEXT[lang] || DEVSPACER_TEXT.en;
+  const tabBtn = (k, tone) => (
+    <button onClick={() => setTab(k)} aria-pressed={tab === k} data-devspacer-tab={k} className={`pb-2.5 px-2 text-sm font-bold border-b-2 transition-colors whitespace-nowrap ${tab === k ? tone : 'border-transparent text-slate-400 hover:text-slate-600'}`}>{c[k]}</button>
+  );
+  return (
+    <div role="dialog" aria-modal="true" className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 print:hidden" data-devspacer-modal>
+      <div className="bg-white w-full max-w-5xl rounded-2xl shadow-2xl flex flex-col max-h-[95vh] animate-in fade-in zoom-in-95 duration-200">
+        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-100 bg-blue-50/80 rounded-t-2xl shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-blue-100 text-blue-600 rounded-xl"><BookOpen className="w-5 h-5" /></div>
+            <div>
+              <h2 className="text-lg font-bold text-slate-800 leading-tight">{c.title}</h2>
+              <p className="text-xs text-slate-500">{c.sub}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1 shrink-0"><GuidelineFiguresButton set="device" lang={lang} /><button onClick={onClose} className="p-2 text-slate-500 hover:text-slate-700 hover:bg-white rounded-full transition-colors" aria-label="Close"><X className="w-6 h-6" /></button></div>
+        </div>
+        <div className="flex px-4 sm:px-6 pt-3 bg-slate-50 border-b border-slate-200 shrink-0 gap-4 sm:gap-6 overflow-x-auto hide-scrollbar">
+          {tabBtn('device', 'border-blue-600 text-blue-700')}
+          {tabBtn('spacer', 'border-teal-600 text-teal-700')}
+        </div>
+        {tab === 'device' ? <DeviceGuideBody t={t} lang={lang} onToast={onToast} /> : <SpacerGuideBody lang={lang} />}
       </div>
     </div>
   );
@@ -8817,7 +8838,7 @@ function App() {
   const [isExacModalOpen, setIsExacModalOpen] = useState(false);
   const [isDiagOpen, setIsDiagOpen] = useState(false);
   const [isDeviceGuideOpen, setIsDeviceGuideOpen] = useState(false);
-  const [isSpacerOpen, setIsSpacerOpen] = useState(false);
+  const [devTab, setDevTab] = useState('device');
   const [isIcsCalcOpen, setIsIcsCalcOpen] = useState(false);
   const [isFollowOpen, setIsFollowOpen] = useState(false);
   const [isChangelogOpen, setIsChangelogOpen] = useState(false);
@@ -9036,14 +9057,13 @@ function App() {
       else if (isDiagOpen) setIsDiagOpen(false);
       else if (isExacModalOpen) setIsExacModalOpen(false);
       else if (isDeviceGuideOpen) setIsDeviceGuideOpen(false);
-      else if (isSpacerOpen) setIsSpacerOpen(false);
       else if (isIcsCalcOpen) setIsIcsCalcOpen(false);
       else if (isFollowOpen) setIsFollowOpen(false);
       else if (isWizardOpen) { setIsWizardOpen(false); resetWizard(); }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [detailId, isLegendOpen, isConvertOpen, isEquivOpen, isSheetOpen, isCompareModalOpen, isChangelogOpen, isDiagOpen, isExacModalOpen, isDeviceGuideOpen, isWizardOpen, isSpacerOpen, isIcsCalcOpen, isFollowOpen]);
+  }, [detailId, isLegendOpen, isConvertOpen, isEquivOpen, isSheetOpen, isCompareModalOpen, isChangelogOpen, isDiagOpen, isExacModalOpen, isDeviceGuideOpen, isWizardOpen, isIcsCalcOpen, isFollowOpen]);
 
   const toggleSeverityOption = (groupTitle, option) => {
     const exclusiveCategory = getMutuallyExclusiveGroup(groupTitle);
@@ -9736,14 +9756,13 @@ function App() {
         {/* Guides and search row: always pinned */}
         <div ref={barRef} className="sticky top-0 z-30 pt-2 pb-2 md:pt-3 md:pb-2.5 -mt-2 md:-mt-3 bg-slate-100/95 backdrop-blur-md print:hidden" data-search-bar>
           {/* Guides: pinned with the search row. On phones one row of six icon tiles with short names; a normal button row from tablet width up */}
-          <div className="grid grid-cols-7 max-[359px]:grid-cols-4 gap-1 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 print:hidden w-full mb-2" data-guide-buttons>
+          <div className="grid grid-cols-6 max-[359px]:grid-cols-3 gap-1 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 print:hidden w-full mb-2" data-guide-buttons>
             {[
-              ['diag', DIAG_TEXT[lang].btn, 'bg-sky-50 hover:bg-sky-100 border-sky-200 text-sky-700', DiagIcon, () => { setIsDiagOpen(true); setIsExacModalOpen(false); setIsWizardOpen(false); setIsDeviceGuideOpen(false); setIsFollowOpen(false); setIsSpacerOpen(false); setIsIcsCalcOpen(false); }],
+              ['diag', DIAG_TEXT[lang].btn, 'bg-sky-50 hover:bg-sky-100 border-sky-200 text-sky-700', DiagIcon, () => { setIsDiagOpen(true); setIsExacModalOpen(false); setIsWizardOpen(false); setIsDeviceGuideOpen(false); setIsFollowOpen(false); setIsIcsCalcOpen(false); }],
               ['exac', t.exacGuide, 'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-700', ActivityIcon, () => { setIsExacModalOpen(true); setIsWizardOpen(false); setIsDeviceGuideOpen(false); }],
               ['maint', t.maintenanceGuide, 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-700', Stethoscope, () => { setIsWizardOpen(true); setIsExacModalOpen(false); setIsDeviceGuideOpen(false); }],
               ['follow', FOLLOW_TEXT[lang].btn, 'bg-violet-50 hover:bg-violet-100 border-violet-200 text-violet-700', FollowIcon, () => { setIsFollowOpen(true); setIsExacModalOpen(false); setIsWizardOpen(false); setIsDeviceGuideOpen(false); }],
-              ['device', t.deviceGuide, 'bg-blue-50 hover:bg-blue-100 border-blue-200 text-blue-700', BookOpen, () => { setIsDeviceGuideOpen(true); setIsExacModalOpen(false); setIsWizardOpen(false); }],
-              ['spacer', SPACER_TEXT[lang].btn, 'bg-teal-50 hover:bg-teal-100 border-teal-200 text-teal-700', SpacerIcon, () => { setIsSpacerOpen(true); setIsExacModalOpen(false); setIsWizardOpen(false); setIsDeviceGuideOpen(false); }],
+              ['device', DEVSPACER_TEXT[lang].btn, 'bg-blue-50 hover:bg-blue-100 border-blue-200 text-blue-700', BookOpen, () => { setDevTab('device'); setIsDeviceGuideOpen(true); setIsExacModalOpen(false); setIsWizardOpen(false); }],
               ['steroid', ICS_TEXT[lang].btn, 'bg-fuchsia-50 hover:bg-fuchsia-100 border-fuchsia-200 text-fuchsia-700', CalcIcon, () => { setIsIcsCalcOpen(true); setIsExacModalOpen(false); setIsWizardOpen(false); setIsDeviceGuideOpen(false); }],
             ].map(([k, label, tone, Icon, open]) => (
               <button key={k} onClick={open} data-guide={k} aria-label={label} title={label} className={`flex flex-col sm:flex-row min-w-0 sm:flex-grow-0 items-center justify-center gap-0.5 sm:gap-1.5 md:gap-2 ${tone} border px-0.5 py-1.5 sm:px-3 sm:py-2 md:px-4 md:py-2 rounded-lg font-bold shadow-sm transition-all active:scale-95 text-xs md:text-sm`}>
@@ -10171,10 +10190,8 @@ function App() {
       {detailId != null && (() => { const dm = regionData.find(d => d.id === detailId) || deviceData.find(d => d.id === detailId); return dm ? <DrugDetailModal med={dm} t={t} onClose={() => setDetailId(null)} isSelected={compareList.some(c => c.id === dm.id)} onToggleSelect={() => toggleCompare(dm)} /> : null; })()}
 
       {/* Device Guide: per-device technique cards */}
-      {isDeviceGuideOpen && <DeviceTechniqueModal t={t} lang={lang} onClose={() => setIsDeviceGuideOpen(false)} onToast={showToast} />}
+      {isDeviceGuideOpen && <DeviceSpacerGuideModal t={t} lang={lang} tab={devTab} setTab={setDevTab} onClose={() => setIsDeviceGuideOpen(false)} onToast={showToast} />}
 
-      {/* Step Down Guide Modal */}
-      {isSpacerOpen && <SpacerGuideModal lang={lang} onClose={() => setIsSpacerOpen(false)} />}
       {isIcsCalcOpen && <IcsCalculatorModal lang={lang} current={compareList} onClose={() => setIsIcsCalcOpen(false)} />}
       {isFollowOpen && <FollowUpModal lang={lang} t={t} regionData={regionData} current={compareList} onClose={() => setIsFollowOpen(false)} />}
 

@@ -53,7 +53,7 @@ window.__uiAuditRun = async () => {
     barBtns()[1]?.click(); await wait(500); if (modal()) audit(lang + ' Follow-up (2 drugs)', modal()); await esc();
     await clearSel();
     // header guides
-    const guides = [['exac', 'Exacerbation'], ['maint', 'Initial Maintenance'], ['follow', 'Follow-up'], ['spacer', 'Spacer & Mask'], ['steroid', 'Steroid Dose']];
+    const guides = [['diag', 'Diagnosis'], ['exac', 'Exacerbation'], ['maint', 'Initial Maintenance'], ['follow', 'Follow-up'], ['steroid', 'Steroid Dose']];
     for (const [label, name] of guides) {
       const b = document.querySelector('[data-guide="' + label + '"]');
       if (!b) { out[lang + ' ' + name] = [{ type: 'missing-button', label }]; continue; }
@@ -64,6 +64,15 @@ window.__uiAuditRun = async () => {
       if (name === 'Exacerbation' && m) {
         const copd = [...m.querySelectorAll('button')].find((x) => /COPD/.test(x.textContent) && /GOLD/.test(x.textContent));
         if (copd) { copd.click(); await wait(400); openAll(m); await wait(200); audit(lang + ' Exacerbation COPD', m); }
+      }
+      if (name === 'Diagnosis' && m) {
+        const setIn = (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); };
+        for (const k of ['copd', 'check']) {
+          const tb = m.querySelector('[data-diag-tab="' + k + '"]'); if (!tb) continue;
+          tb.click(); await wait(300);
+          if (k === 'check') { [['preFev1', '1.4'], ['postFev1', '1.9'], ['preFvc', '3.1'], ['postFvc', '3.4'], ['pctPred', '58'], ['age', '45']].forEach(([n, v]) => { const el = m.querySelector('[data-diag-in="' + n + '"]'); if (el) setIn(el, v); }); [['0-0', '450'], ['0-1', '400'], ['1-0', '420'], ['1-1', '400']].forEach(([n, v]) => { const el = m.querySelector('[data-pef-in="' + n + '"]'); if (el) setIn(el, v); }); await wait(250); }
+          openAll(m); await wait(200); audit(lang + ' Diagnosis ' + k, m);
+        }
       }
       if (name === 'Follow-up' && m) {
         const copd = [...m.querySelectorAll('[role="tab"], button')].find((x) => /^COPD/.test(x.textContent.trim()));
@@ -78,6 +87,8 @@ window.__uiAuditRun = async () => {
       const m = modal();
       const tabs = [...m.querySelectorAll('[role="tab"]')].filter((x) => x.querySelector('svg'));
       for (const tb of tabs) { tb.click(); await wait(250); audit(lang + ' Device Guide ' + tb.textContent.trim(), m); }
+      const sp = m.querySelector('[data-devspacer-tab="spacer"]');
+      if (sp) { sp.click(); await wait(400); openAll(m); await wait(200); audit(lang + ' Spacer & Mask', m); } else { out[lang + ' Spacer & Mask'] = [{ type: 'missing-button', label: 'spacer tab' }]; }
       await esc();
     }
   }
