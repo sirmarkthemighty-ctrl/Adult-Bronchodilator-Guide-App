@@ -20,10 +20,9 @@ const SRC = path.join(ROOT, 'bronchodilator-src');
 const OUT = path.join(ROOT, 'bronchodilator-guide.html');
 const TOOLS = path.join(process.env.LOCALAPPDATA || os.homedir(), 'med-apps-build');
 const DEPS = { tailwindcss: '3.4.17', '@babel/standalone': '7.26.4', react: '18.3.1', 'react-dom': '18.3.1', html2canvas: '1.4.1', terser: '5.36.0' };
-// Inlined into the page (no CDN at runtime): React and ReactDOM run at load. The PNG exporter
-// (html2canvas, 199 KB) is inlined inside a function and only runs the first time an image is saved.
+// Inlined into the page: React and ReactDOM run at load. The PNG exporter (html2canvas, 199 KB) is no longer
+// inlined: the app loads it from cdnjs, checked against an integrity hash, the first time an image is saved.
 const VENDOR = ['react/umd/react.production.min.js', 'react-dom/umd/react-dom.production.min.js'];
-const LAZY_VENDOR = 'html2canvas/dist/html2canvas.min.js';
 
 function ensureTools() {
   const missing = Object.keys(DEPS).filter(d => !fs.existsSync(path.join(TOOLS, 'node_modules', d, 'package.json')));
@@ -67,8 +66,7 @@ const shell = fs.readFileSync(path.join(SRC, 'shell.html'), 'utf8');
 // Function replacers so '$' sequences in the code are inserted literally
 // Vendor scripts are inlined; a literal "</script" inside them would end the tag early
 const read = (v) => fs.readFileSync(path.join(TOOLS, 'node_modules', v), 'utf8').replace(/<\/script/gi, '<\\/script');
-const vendor = VENDOR.map(v => `<script>\n${read(v)}\n</script>`).join('\n') +
-  `\n<script>\nwindow.__loadHtml2Canvas = function () {\n${read(LAZY_VENDOR)}\n};\n</script>`;
+const vendor = VENDOR.map(v => `<script>\n${read(v)}\n</script>`).join('\n');
 if (/<\/script/i.test(js)) throw new Error('app code contains a literal </script');
 const html = shell.replace('<!--__VENDOR__-->', () => vendor).replace('/*__CSS__*/', () => css).replace('/*__JS__*/', () => js);
 fs.writeFileSync(OUT, html);
