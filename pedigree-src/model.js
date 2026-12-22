@@ -1,7 +1,8 @@
 // Pedigree data model and automatic layout. No DOM and no React here: tests call these functions directly.
 //
 // doc = { v, proband, next, people: {id: person}, unions: {id: union}, conditions: [{id, name}], meta }
-// union = { id, a, b, children: [ids in birth order], sep, consang: 'auto'|'yes'|'no', childless: ''|'choice'|'infertile' }
+// union = { id, a, b, children: [ids in birth order], sep, consang: 'auto'|'yes'|'no', childless: ''|'choice'|'infertile',
+//   degree: relationship text when the common ancestor is not drawn }
 
 const STATUSES = ['alive', 'dead', 'preg', 'sb', 'sab', 'top', 'ect'];
 const TRIANGLE = { sab: 1, top: 1, ect: 1 };
@@ -9,19 +10,19 @@ const MAX_CONDITIONS = 4;
 
 const blankPerson = (id, sex) => ({
   id, sex, name: '', age: '', status: 'alive', aff: {}, gene: '', adopted: '', consultand: false,
-  count: 1, twin: '', zyg: '', notes: '',
+  count: 1, twin: '', zyg: '', notes: '', eth: '', place: '', study: false,
 });
 const cloneDoc = (d) => JSON.parse(JSON.stringify(d));
 const newDoc = (sex = 'F') => ({
   v: 1, proband: 'p1', next: 2, people: { p1: blankPerson('p1', sex) }, unions: {}, conditions: [],
-  meta: { title: '', informant: '', recorder: '', ancestry: '', date: '' },
+  meta: { title: '', informant: '', recorder: '', date: '' },
 });
 
 // The add functions change the doc they are given; callers pass a clone.
 const mkPerson = (d, sex) => { const id = 'p' + d.next++; d.people[id] = blankPerson(id, sex); return id; };
 const mkUnion = (d, a, b, children = []) => {
   const id = 'u' + d.next++;
-  d.unions[id] = { id, a, b, children, sep: false, consang: 'auto', childless: '' };
+  d.unions[id] = { id, a, b, children, sep: false, consang: 'auto', degree: '', childless: '' };
   return d.unions[id];
 };
 const parentsOf = (d, id) => Object.values(d.unions).find((u) => u.children.includes(id)) || null;
@@ -166,12 +167,13 @@ function parseDoc(text) {
   Object.keys(r.people).forEach((id) => {
     note(id);
     const s = r.people[id] || {}, p = blankPerson(id, pick(s.sex, ['M', 'F', 'U'], 'U'));
-    ['name', 'age', 'notes'].forEach((k) => { p[k] = str(s[k]); });
+    ['name', 'age', 'notes', 'eth', 'place'].forEach((k) => { p[k] = str(s[k]); });
     p.status = pick(s.status, STATUSES, 'alive');
     p.gene = pick(s.gene, ['carrier', 'presym'], '');
     p.adopted = pick(s.adopted, ['in', 'out'], '');
     p.zyg = pick(s.zyg, ['mz', 'dz'], '');
     p.consultand = !!s.consultand;
+    p.study = !!s.study;
     p.count = Math.min(99, Math.max(1, parseInt(s.count, 10) || 1));
     if (s.twin) p.twin = note(s.twin);
     d.conditions.forEach((c) => { if (s.aff && s.aff[c.id] != null) p.aff[c.id] = str(s.aff[c.id]); });
@@ -183,7 +185,7 @@ function parseDoc(text) {
     const s = r.unions[id], has = (x) => Object.prototype.hasOwnProperty.call(d.people, x);
     if (!has(s.a) || !has(s.b) || s.a === s.b || !Array.isArray(s.children) || !s.children.every(has)) throw new Error('broken link');
     s.children.forEach((c) => { if (childSeen.has(c)) throw new Error('two sets of parents'); childSeen.add(c); });
-    d.unions[id] = { id, a: s.a, b: s.b, children: s.children.slice(), sep: !!s.sep, consang: pick(s.consang, ['auto', 'yes', 'no'], 'auto'), childless: pick(s.childless, ['choice', 'infertile'], '') };
+    d.unions[id] = { id, a: s.a, b: s.b, children: s.children.slice(), sep: !!s.sep, consang: pick(s.consang, ['auto', 'yes', 'no'], 'auto'), degree: str(s.degree), childless: pick(s.childless, ['choice', 'infertile'], '') };
   });
   // nobody may be their own ancestor
   const state = {};
@@ -409,7 +411,7 @@ function layout(d, labels) {
   const lastText = Math.max(0, ...rows[rows.length - 1].map((p) => (labels[p] || []).length));
   return {
     pos, rows, y, couples,
-    box: { x: -GX / 2 - 34, y: y[0] - SYM / 2 - 26 - lanes(liftRows, 0) * 10, w: maxX + GX + 40, h: y[y.length - 1] - y[0] + SYM + 44 + 14 + lastText * LINE_H + lanes(liftRows, 0) * 10 },
+    box: { x: -GX / 2 - 34, y: y[0] - SYM / 2 - 34 - lanes(liftRows, 0) * 10, w: maxX + GX + 40, h: y[y.length - 1] - y[0] + SYM + 52 + 14 + lastText * LINE_H + lanes(liftRows, 0) * 10 },
   };
 }
 const placeName = (lay, id) => (lay.pos[id] ? `${ROMAN[lay.pos[id].gen] || lay.pos[id].gen + 1}-${lay.pos[id].num}` : '');

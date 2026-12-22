@@ -64,6 +64,8 @@ window.__pedigreeTests = async () => {
   // saved files
   d.conditions.push({ id: 'c' + d.next++, name: 'Test' });
   d.people.p1.aff[d.conditions[0].id] = '45';
+  ok('diagnosis label', labelLines(d, d.people.p1, TEXT.en, true).join() === 'dx Test 45 y', labelLines(d, d.people.p1, TEXT.en, true));
+  Object.assign(d.people.p1, { eth: 'Thai', place: 'Bangkok', study: true });
   const { next, ...x } = d, { next: n2, ...y } = parseDoc(JSON.stringify(d));
   ok('save and open gives the same pedigree', JSON.stringify(x) === JSON.stringify(y));
   const breaks = (f) => { const b = cloneDoc(d); f(b); return throws(() => parseDoc(JSON.stringify(b))); };

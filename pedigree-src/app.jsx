@@ -46,7 +46,7 @@ const TEXT = {
     addRel: 'Add relative', parents: 'Parents', partner: 'Partner', brother: 'Brother', sister: 'Sister', son: 'Son', daughter: 'Daughter', twin: 'Twin', pregnancy: 'Pregnancy',
     childWith: 'Child with', sex: 'Sex', M: 'Male', F: 'Female', U: 'Unknown', status: 'Status',
     alive: 'Living', dead: 'Deceased', preg: 'Pregnancy', sb: 'Stillbirth', sab: 'Miscarriage', top: 'Termination', ect: 'Ectopic',
-    age: 'Age', ageDead: 'Age at death', ageGest: 'Gestation', agePh: '45 or 3 mo', gestPh: '12 wk', name: 'Name or initials',
+    age: 'Age', ageDead: 'Age at death', ageGest: 'Gestation', agePh: '45 or 3 mo', gestPh: '12 wk', name: 'Initials or first name', eth: 'Ethnicity', place: 'Residence', study: 'Study participant', studyK: '* = willing to join the study', degree: 'Relationship', degreePh: 'e.g. 2nd cousins', childK: 'No children: c = by choice, i = infertility',
     conditions: 'Affected by', addCond: 'Add condition', addCondPh: 'e.g. breast cancer', onset: 'Age at diagnosis', add: 'Add', maxCond: 'Up to 4 conditions per pedigree', removeCond: 'Remove condition from the pedigree',
     gene: 'Gene status', none: 'None', carrier: 'Carrier', presym: 'Presymptomatic', notes: 'Notes', notesPh: 'Cause of death, test result',
     more: 'More', role: 'Role', proband: 'Proband', makeProband: 'Set as proband', consultand: 'Consultand', adopted: 'Adoption', in: 'Adopted in', out: 'Adopted out', count: 'Number of people in this symbol',
@@ -55,7 +55,7 @@ const TEXT = {
     clear: 'Clear details', del: 'Delete', delMore: (n) => `Delete (${n} people)`, removed: (n) => (n === 1 ? 'Deleted 1 person' : `Deleted ${n} people`), linkBad: 'These two cannot be linked as partners',
     quick: 'New pedigree', quickSub: 'Enter the family size. You can change everything later.', patient: 'Patient (proband)', brothers: 'Brothers', sisters: 'Sisters', sons: 'Sons', daughters: 'Daughters',
     gp: 'Include grandparents', pUncles: "Father's brothers", pAunts: "Father's sisters", mUncles: "Mother's brothers", mAunts: "Mother's sisters", create: 'Draw pedigree', replace: 'This replaces the current drawing. You can undo it.',
-    dTitle: 'Family or reference', dInf: 'Informant', dRec: 'Recorded by', dAnc: 'Ancestry', dDate: 'Date', dHint: 'Printed on the sheet and the image.', showNames: 'Show names', done: 'Done',
+    dTitle: 'Family or reference', dInf: 'Informant', dRec: 'Recorded by', dDate: 'Date', dHint: 'Printed on the sheet and the image.', showNames: 'Show names', done: 'Done',
     bad: 'This file is not a pedigree saved from this tool', opened: 'Pedigree opened', saved: 'File saved', imgFail: 'The image could not be made. Use Print instead.', png: 'PNG image', svg: 'SVG (editable)',
     privacy: 'Nothing is uploaded. The drawing stays in this browser tab until you close it, so save a file to keep it.',
     disc: 'Drawing aid for healthcare professionals. Check the pedigree against the history before using it.',
@@ -70,7 +70,7 @@ const TEXT = {
     addRel: 'เพิ่มญาติ', parents: 'พ่อแม่', partner: 'คู่', brother: 'พี่/น้องชาย', sister: 'พี่/น้องสาว', son: 'ลูกชาย', daughter: 'ลูกสาว', twin: 'แฝด', pregnancy: 'ตั้งครรภ์',
     childWith: 'ลูกกับ', sex: 'เพศ', M: 'ชาย', F: 'หญิง', U: 'ไม่ทราบ', status: 'สถานะ',
     alive: 'มีชีวิต', dead: 'เสียชีวิต', preg: 'ตั้งครรภ์', sb: 'ตายคลอด', sab: 'แท้งเอง', top: 'ยุติการตั้งครรภ์', ect: 'ท้องนอกมดลูก',
-    age: 'อายุ', ageDead: 'อายุที่เสียชีวิต', ageGest: 'อายุครรภ์', agePh: '45, 3 เดือน', gestPh: '12 สัปดาห์', name: 'ชื่อหรืออักษรย่อ',
+    age: 'อายุ', ageDead: 'อายุที่เสียชีวิต', ageGest: 'อายุครรภ์', agePh: '45, 3 เดือน', gestPh: '12 สัปดาห์', name: 'อักษรย่อหรือชื่อต้น', eth: 'เชื้อชาติ', place: 'ที่อยู่ (จังหวัด)', study: 'ร่วมงานวิจัย', studyK: '* = ยินดีร่วมงานวิจัย', degree: 'ความเกี่ยวข้อง', degreePh: 'เช่น 2nd cousins', childK: 'ไม่มีบุตร: c = โดยตั้งใจ, i = มีบุตรยาก',
     conditions: 'เป็นโรค', addCond: 'เพิ่มโรค', addCondPh: 'เช่น มะเร็งเต้านม', onset: 'อายุที่วินิจฉัย', add: 'เพิ่ม', maxCond: 'ไม่เกิน 4 โรคต่อหนึ่งแผนผัง', removeCond: 'ลบโรคนี้ออกจากแผนผัง',
     gene: 'สถานะยีน', none: 'ไม่มี', carrier: 'พาหะ', presym: 'มียีน ยังไม่มีอาการ', notes: 'หมายเหตุ', notesPh: 'สาเหตุการเสียชีวิต ผลตรวจ',
     more: 'เพิ่มเติม', role: 'บทบาท', proband: 'Proband', makeProband: 'ตั้งเป็น proband', consultand: 'ผู้ขอคำปรึกษา', adopted: 'บุตรบุญธรรม', in: 'รับเข้ามา', out: 'ยกให้ผู้อื่น', count: 'จำนวนคนในสัญลักษณ์นี้',
@@ -79,7 +79,7 @@ const TEXT = {
     clear: 'ล้างข้อมูล', del: 'ลบ', delMore: (n) => `ลบ (${n} คน)`, removed: (n) => `ลบแล้ว ${n} คน`, linkBad: 'เชื่อมสองคนนี้เป็นคู่กันไม่ได้',
     quick: 'สร้างพงศาวลีใหม่', quickSub: 'ใส่จำนวนคนในครอบครัว แก้ไขภายหลังได้ทั้งหมด', patient: 'ผู้ป่วย (proband)', brothers: 'พี่/น้องชาย', sisters: 'พี่/น้องสาว', sons: 'ลูกชาย', daughters: 'ลูกสาว',
     gp: 'รวมปู่ย่าตายาย', pUncles: 'พี่/น้องชายของพ่อ', pAunts: 'พี่/น้องสาวของพ่อ', mUncles: 'พี่/น้องชายของแม่', mAunts: 'พี่/น้องสาวของแม่', create: 'วาดพงศาวลี', replace: 'แผนผังปัจจุบันจะถูกแทนที่ กดเลิกทำได้',
-    dTitle: 'ครอบครัวหรือเลขอ้างอิง', dInf: 'ผู้ให้ประวัติ', dRec: 'ผู้บันทึก', dAnc: 'เชื้อสาย', dDate: 'วันที่', dHint: 'แสดงในเอกสารที่พิมพ์และรูปภาพ', showNames: 'แสดงชื่อ', done: 'เสร็จ',
+    dTitle: 'ครอบครัวหรือเลขอ้างอิง', dInf: 'ผู้ให้ประวัติ', dRec: 'ผู้บันทึก', dDate: 'วันที่', dHint: 'แสดงในเอกสารที่พิมพ์และรูปภาพ', showNames: 'แสดงชื่อ', done: 'เสร็จ',
     bad: 'ไฟล์นี้ไม่ใช่พงศาวลีที่บันทึกจากเครื่องมือนี้', opened: 'เปิดพงศาวลีแล้ว', saved: 'บันทึกไฟล์แล้ว', imgFail: 'สร้างรูปภาพไม่สำเร็จ ให้ใช้การพิมพ์แทน', png: 'รูปภาพ PNG', svg: 'SVG (แก้ไขได้)',
     privacy: 'ไม่มีการส่งข้อมูลออก แผนผังอยู่ในแท็บนี้จนกว่าจะปิด ให้บันทึกไฟล์หากต้องการเก็บไว้',
     disc: 'เครื่องมือช่วยวาดสำหรับบุคลากรทางการแพทย์ ตรวจสอบกับประวัติก่อนนำไปใช้',
@@ -101,8 +101,9 @@ function labelLines(doc, p, t, showNames) {
   else if (isLoss(p.status)) add(`${{ sb: 'SB', sab: 'SAB', top: 'TOP', ect: 'ECT' }[p.status]} ${p.age}`.trim());
   else if (p.status === 'preg') add(p.age);
   else if (p.age) add(withUnit(p.age, t));
-  doc.conditions.forEach((c) => { if (p.aff[c.id]) add(`${c.name} ${t.dxAt} ${p.aff[c.id]}`); });
+  doc.conditions.forEach((c) => { if (c.id in p.aff) add(`${t.dxAt} ${c.name} ${withUnit(p.aff[c.id], t)}`.trim()); });
   add(p.notes);
+  add(p.place);
   return out;
 }
 
@@ -167,7 +168,8 @@ function Couple({ c, doc, lay, ink, t }) {
   if (c.u.sep) { const sx = (c.dx + rt.x - (c.liftY != null ? 7 : r)) / 2; lines(`M${sx - 6} ${my + 8}L${sx} ${my - 8}M${sx} ${my + 8}L${sx + 6} ${my - 8}`); }
   if (c.u.childless && !k) {
     const e = my + 34;
-    lines(`M${c.dx} ${my}V${e}M${c.dx - 9} ${e}H${c.dx + 9}${c.u.childless === 'infertile' ? `M${c.dx - 9} ${e + 5}H${c.dx + 9}` : ''}`);
+    lines(`M${c.dx} ${my}V${e}M${c.dx - 7} ${e + 4}L${c.dx + 5} ${e - 6}M${c.dx - 5} ${e + 8}L${c.dx + 7} ${e - 2}`);
+    out.push(<text key="cl" x={c.dx + 11} y={e + 10} fontSize="12" fill={ink} stroke="none">{c.u.childless === 'choice' ? 'c' : 'i'}</text>);
   }
   if (k) {
     lines(`M${c.dx} ${my + (c.consang && c.liftY == null ? 2.5 : 0)}V${k.barY}`);
@@ -185,11 +187,13 @@ function Couple({ c, doc, lay, ink, t }) {
       if (g.ids.length > 1 && !g.zyg) out.push(<text key={'z' + g.twin} x={g.x} y={k.barY + 21} textAnchor="middle" fontSize="13" fontWeight="700" fill={ink} stroke="none">?</text>);
     });
   }
-  const kinText = c.consang && c.kin && t.kin[c.kin.join(',')];
+  // the relationship is written above the line
+  const kinText = c.consang && (c.u.degree || (c.kin && (t.kin[c.kin.join(',')] || t.related)));
+  const kinLines = kinText ? wrapText(kinText, 11) : [];
   return (
     <g stroke={ink} strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round">
       {out}
-      {kinText && c.kin[1] > 1 && !k && <text x={c.dx} y={my + 16} textAnchor="middle" fontSize="10" fill={ink} stroke="none">{wrapText(kinText, 9).map((s, i) => <tspan key={i} x={c.dx} dy={i ? 11 : 0}>{s}</tspan>)}</text>}
+      {kinLines.map((s, i) => <text key={'r' + i} x={c.dx} y={my - 7 - (kinLines.length - 1 - i) * 11} textAnchor="middle" fontSize="10" fill={ink} stroke="none">{s}</text>)}
     </g>
   );
 }
@@ -212,8 +216,10 @@ function Drawing({ doc, lay, labels, t, ink, paper, uid, sel, onPick }) {
             {onPick && <rect x="-32" y="-30" width="64" height="74" fill="transparent" />}
             {onPick && <rect className="halo" x="-30" y="-30" width="60" height="60" rx="14" fill="none" stroke="#6366f1" strokeWidth="2.5" />}
             <PersonSymbol p={p} conds={conds} uid={`${uid}-${id}`} ink={ink} paper={paper} proband={id === doc.proband} />
+            {p.study && <text x="24" y="-14" fontSize="18" fontWeight="700" fill={ink} textAnchor="middle" transform={p.status === 'dead' || p.adopted ? 'translate(9,6)' : undefined}>*</text>}
+            {p.eth && !parentsOf(doc, id) && <text textAnchor="middle" y={-SYM / 2 - 10} fontSize="11" fill={ink}>{p.eth}</text>}
             <text textAnchor="middle" fill={ink} fontSize="11">
-              <tspan x="0" y={SYM / 2 + 18} fontSize="10" fontWeight="700">{q.num}</tspan>
+              <tspan x="0" y={SYM / 2 + 18} fontSize="10" fontWeight="700">{placeName(lay, id)}</tspan>
               {labels[id].map((s, i) => <tspan key={i} x="0" y={SYM / 2 + 31 + i * LINE_H}>{s}</tspan>)}
             </text>
           </g>
@@ -231,7 +237,7 @@ const Swatch = ({ i, n, size = 16, ink = 'currentColor' }) => {
 // The whole sheet (heading, drawing, legend) in black on white, for print and image export
 function Sheet({ doc, lay, labels, t }) {
   const m = doc.meta, W = Math.max(lay.box.w + 40, 640), H0 = 30;
-  const head = [[t.dInf, m.informant], [t.dRec, m.recorder], [t.dAnc, m.ancestry], [t.dDate, m.date]].filter((x) => x[1]).map(([a, b]) => `${a}: ${b}`);
+  const head = [[t.dInf, m.informant], [t.dRec, m.recorder], [t.dDate, m.date]].filter((x) => x[1]).map(([a, b]) => `${a}: ${b}`);
   const headLines = wrapText(head.join('   '), Math.floor(W / 6.4));
   const titleLines = m.title ? wrapText(m.title, Math.floor(W / 11)) : [];
   const top = H0 + titleLines.length * 22 + headLines.length * 15;
@@ -337,7 +343,7 @@ function KeyModal({ t, onClose }) {
   const tw = <><rect x="-27" y="6" width="16" height="16" /><rect x="11" y="6" width="16" height="16" /><path d="M0 -24V-16L-19 6M0 -16L19 6" /></>;
   const lines = [
     line(<>{pair}<path d="M-20 0H20" /></>, t.couple), line(<>{pair}<path d="M-20 0H20M-5 7L1 -7M1 7L7 -7" /></>, t.sepL),
-    line(<>{pair}<path d="M-20 -2.5H20M-20 2.5H20" /></>, t.consL), line(<>{tw}<path d="M-10 -5H10" /></>, t.twinsMz), line(tw, t.twinsDz), line(<>{tw}<text y="2" textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor" stroke="none">?</text></>, t.unkTwin),
+    line(<>{pair}<path d="M-20 -2.5H20M-20 2.5H20" /></>, t.consL), line(<><rect x="-38" y="-20" width="16" height="16" /><circle cx="30" cy="-12" r="8" /><path d="M-22 -12H22M0 -12V14M-7 18L5 8M-5 22L7 12" /><text x="11" y="23" fontSize="12" fill="currentColor" stroke="none">c</text></>, t.childK), line(<>{tw}<path d="M-10 -5H10" /></>, t.twinsMz), line(tw, t.twinsDz), line(<>{tw}<text y="2" textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor" stroke="none">?</text></>, t.unkTwin),
   ];
   return (
     <Modal title={t.key} t={t} onClose={onClose}>
@@ -345,7 +351,7 @@ function KeyModal({ t, onClose }) {
         {items.map(([p, label, conds, prob], i) => <div key={i} className="flex items-center gap-2 text-[11px] leading-tight min-w-0"><svg viewBox="-50 -30 80 66" className="w-14 h-12 shrink-0" fontFamily={FONT} aria-hidden="true"><PersonSymbol p={p} conds={conds || []} uid={'key' + i} ink={ink} paper={paper} proband={prob} /></svg><span className="min-w-0">{label}</span></div>)}
         {lines.map(([svg, label], i) => <div key={'l' + i} className="flex items-center gap-1 text-[11px] leading-tight min-w-0">{svg}<span className="min-w-0">{label}</span></div>)}
       </div>
-      <p className="text-[11px] text-slate-600">{t.numK}</p>
+      <p className="text-[11px] text-slate-600">{t.numK}. {t.studyK}</p>
       <p className="text-[11px] text-slate-600">{t.keySource} <a className="text-indigo-600 underline" href={REF_URL} target="_blank" rel="noopener noreferrer">University of Iowa, How to Draw a Pedigree</a></p>
       <p className="text-[11px] text-slate-600">{t.disc}</p>
       <p className="text-[11px] text-slate-600">{t.privacy}</p>
@@ -359,7 +365,7 @@ function DetailsModal({ t, doc, setMeta, showNames, setShowNames, onClose }) {
   return (
     <Modal title={t.details} t={t} onClose={onClose} footer={<button className={PRIMARY} onClick={onClose}>{t.done}</button>}>
       <p className="text-xs text-slate-600">{t.dHint}</p>
-      {f('title', t.dTitle)}{f('informant', t.dInf)}{f('recorder', t.dRec)}{f('ancestry', t.dAnc)}{f('date', t.dDate, 'date')}
+      {f('title', t.dTitle)}{f('informant', t.dInf)}{f('recorder', t.dRec)}{f('date', t.dDate, 'date')}
       <label className="flex items-center gap-2 text-xs text-slate-700 min-h-[34px]"><input type="checkbox" className="w-4 h-4 accent-indigo-600" checked={showNames} onChange={(e) => setShowNames(e.target.checked)} />{t.showNames}</label>
     </Modal>
   );
@@ -440,6 +446,7 @@ function Panel({ t, doc, lay, id, act, setField, setUnion, startLink, onClose })
 
         <Seg label={t.gene} value={p.gene} options={[['', t.none], ['carrier', t.carrier], ['presym', t.presym]]} onChange={(v) => setField(id, 'gene', v)} />
         <Input label={t.notes} placeholder={t.notesPh} value={p.notes} onChange={(v) => setField(id, 'notes', v)} maxLength={200} />
+        {!pu && <Input label={t.eth} value={p.eth} onChange={(v) => setField(id, 'eth', v)} maxLength={16} />}
 
         {us.map((u) => (
           <div key={u.id} className="border-t border-slate-200 pt-3 space-y-3">
@@ -449,6 +456,7 @@ function Panel({ t, doc, lay, id, act, setField, setUnion, startLink, onClose })
                 {[['sep', u.sep, () => setUnion(u.id, 'sep', !u.sep)], ['consang', isConsang(doc, u), () => setUnion(u.id, 'consang', isConsang(doc, u) ? 'no' : 'yes')]].map(([k, on, go]) => <button key={k} aria-pressed={on} onClick={go} className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-semibold ${on ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`}>{t[k]}</button>)}
               </div>
             </div>
+            {isConsang(doc, u) && !kinship(doc, u.a, u.b) && <Input label={t.degree} placeholder={t.degreePh} value={u.degree} onChange={(v) => act((d) => { d.unions[u.id].degree = v; }, u.id + '.degree')} maxLength={40} />}
             {!u.children.length && <Seg label={t.childless} value={u.childless} options={[['', t.none], ['choice', t.choice], ['infertile', t.infertile]]} onChange={(v) => setUnion(u.id, 'childless', v)} />}
           </div>
         ))}
@@ -460,8 +468,10 @@ function Panel({ t, doc, lay, id, act, setField, setUnion, startLink, onClose })
             {p.twin && <Seg label={t.zyg} value={p.zyg} options={[['mz', t.mz], ['dz', t.dz], ['', t.U]]} onChange={(v) => act((d) => Object.values(d.people).forEach((x) => { if (x.twin === p.twin) x.zyg = v; }))} />}
             <div role="group" aria-label={t.role}><Label>{t.role}</Label><div className="flex flex-wrap gap-1.5">
               <button disabled={id === doc.proband} onClick={() => act((d) => { d.proband = id; })} className={`${BTN} h-9 px-3`}>{t.makeProband}</button>
+              <button aria-pressed={p.study} onClick={() => setField(id, 'study', !p.study)} className={`h-9 px-3 rounded-lg border text-xs font-bold ${p.study ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`}>{t.study}</button>
               <button aria-pressed={p.consultand} onClick={() => setField(id, 'consultand', !p.consultand)} className={`h-9 px-3 rounded-lg border text-xs font-bold ${p.consultand ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`}>{t.consultand}</button>
             </div></div>
+            <Input label={t.place} value={p.place} onChange={(v) => setField(id, 'place', v)} maxLength={60} />
             <Seg label={t.adopted} value={p.adopted} options={[['', t.none], ['in', t.in], ['out', t.out]]} onChange={(v) => setField(id, 'adopted', v)} />
             {id !== doc.proband && !us.length && <Stepper label={t.count} value={p.count} min={1} max={99} onChange={(v) => setField(id, 'count', v)} />}
             {born && <button onClick={startLink} className={`${BTN} min-h-[36px] px-3`}><Icon d={I.link} className="w-3.5 h-3.5" />{t.linkP}</button>}
@@ -604,7 +614,7 @@ function App() {
   const load = (d) => { act(() => {}); live.current = { ...live.current, doc: refit(d) }; setH(live.current); setLink(null); };
   const undo = () => { const c = live.current; if (c.past.length) { dirty.current = true; setToast(null); setLink(null); setH({ past: c.past.slice(0, -1), doc: c.past[c.past.length - 1], next: [c.doc, ...c.next], tag: null }); } };
   const redo = () => { const c = live.current; if (c.next.length) { dirty.current = true; setLink(null); setH({ past: [...c.past, c.doc], doc: c.next[0], next: c.next.slice(1), tag: null }); } };
-  const setField = (id, k, v) => act((d) => { d.people[id][k] = v; if (k === 'status' && TRIANGLE[v]) d.people[id].count = 1; }, ['age', 'name', 'notes'].includes(k) ? `${id}.${k}` : null);
+  const setField = (id, k, v) => act((d) => { d.people[id][k] = v; if (k === 'status' && TRIANGLE[v]) d.people[id].count = 1; }, ['age', 'name', 'notes', 'eth', 'place'].includes(k) ? `${id}.${k}` : null);
   const setUnion = (id, k, v) => act((d) => { d.unions[id][k] = v; });
 
   useEffect(() => { store('sessionStorage', 'ped-doc', JSON.stringify(doc)); }, [doc]);
