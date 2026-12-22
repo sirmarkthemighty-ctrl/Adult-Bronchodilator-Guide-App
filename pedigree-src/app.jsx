@@ -55,7 +55,7 @@ const TEXT = {
     clear: 'Clear details', del: 'Delete', delMore: (n) => `Delete (${n} people)`, removed: (n) => (n === 1 ? 'Deleted 1 person' : `Deleted ${n} people`), linkBad: 'These two cannot be linked as partners',
     quick: 'New pedigree', quickSub: 'Enter the family size. You can change everything later.', patient: 'Patient (proband)', brothers: 'Brothers', sisters: 'Sisters', sons: 'Sons', daughters: 'Daughters',
     gp: 'Include grandparents', pUncles: "Father's brothers", pAunts: "Father's sisters", mUncles: "Mother's brothers", mAunts: "Mother's sisters", create: 'Draw pedigree', replace: 'This replaces the current drawing. You can undo it.',
-    dTitle: 'Family or reference', dInf: 'Informant', dRec: 'Recorded by', dDate: 'Date', dHint: 'Printed on the sheet and the image.', showNames: 'Show names', done: 'Done',
+    dTitle: 'Family or reference', dInf: 'Informant', dRec: 'Recorded by', dDate: 'Date', dHint: 'Printed on the sheet and the image.', showNames: 'Show names', showRel: 'Show relationship to the proband', moreRel: 'More relatives', side0: "Father's side", side1: "Mother's side", gparents: 'Grandparents', uncle: 'Uncle', aunt: 'Aunt', halfB: 'Half-brother', halfS: 'Half-sister', done: 'Done',
     bad: 'This file is not a pedigree saved from this tool', opened: 'Pedigree opened', saved: 'File saved', imgFail: 'The image could not be made. Use Print instead.', png: 'PNG image', svg: 'SVG (editable)',
     privacy: 'Nothing is uploaded. The drawing stays in this browser tab until you close it, so save a file to keep it.',
     disc: 'Drawing aid for healthcare professionals. Check the pedigree against the history before using it.',
@@ -79,7 +79,7 @@ const TEXT = {
     clear: 'ล้างข้อมูล', del: 'ลบ', delMore: (n) => `ลบ (${n} คน)`, removed: (n) => `ลบแล้ว ${n} คน`, linkBad: 'เชื่อมสองคนนี้เป็นคู่กันไม่ได้',
     quick: 'สร้างพงศาวลีใหม่', quickSub: 'ใส่จำนวนคนในครอบครัว แก้ไขภายหลังได้ทั้งหมด', patient: 'ผู้ป่วย (proband)', brothers: 'พี่/น้องชาย', sisters: 'พี่/น้องสาว', sons: 'ลูกชาย', daughters: 'ลูกสาว',
     gp: 'รวมปู่ย่าตายาย', pUncles: 'พี่/น้องชายของพ่อ', pAunts: 'พี่/น้องสาวของพ่อ', mUncles: 'พี่/น้องชายของแม่', mAunts: 'พี่/น้องสาวของแม่', create: 'วาดพงศาวลี', replace: 'แผนผังปัจจุบันจะถูกแทนที่ กดเลิกทำได้',
-    dTitle: 'ครอบครัวหรือเลขอ้างอิง', dInf: 'ผู้ให้ประวัติ', dRec: 'ผู้บันทึก', dDate: 'วันที่', dHint: 'แสดงในเอกสารที่พิมพ์และรูปภาพ', showNames: 'แสดงชื่อ', done: 'เสร็จ',
+    dTitle: 'ครอบครัวหรือเลขอ้างอิง', dInf: 'ผู้ให้ประวัติ', dRec: 'ผู้บันทึก', dDate: 'วันที่', dHint: 'แสดงในเอกสารที่พิมพ์และรูปภาพ', showNames: 'แสดงชื่อ', showRel: 'แสดงความสัมพันธ์กับ proband', moreRel: 'ญาติอื่น', side0: 'ฝ่ายพ่อ', side1: 'ฝ่ายแม่', gparents: 'ปู่ย่า/ตายาย', uncle: 'ลุง/อา/น้าชาย', aunt: 'ป้า/อา/น้าหญิง', halfB: 'พี่/น้องชายต่างพ่อแม่', halfS: 'พี่/น้องสาวต่างพ่อแม่', done: 'เสร็จ',
     bad: 'ไฟล์นี้ไม่ใช่พงศาวลีที่บันทึกจากเครื่องมือนี้', opened: 'เปิดพงศาวลีแล้ว', saved: 'บันทึกไฟล์แล้ว', imgFail: 'สร้างรูปภาพไม่สำเร็จ ให้ใช้การพิมพ์แทน', png: 'รูปภาพ PNG', svg: 'SVG (แก้ไขได้)',
     privacy: 'ไม่มีการส่งข้อมูลออก แผนผังอยู่ในแท็บนี้จนกว่าจะปิด ให้บันทึกไฟล์หากต้องการเก็บไว้',
     disc: 'เครื่องมือช่วยวาดสำหรับบุคลากรทางการแพทย์ ตรวจสอบกับประวัติก่อนนำไปใช้',
@@ -93,9 +93,10 @@ const FONT = "'IBM Plex Sans','IBM Plex Sans Thai',-apple-system,'Segoe UI',sans
 
 const isLoss = (s) => s === 'sb' || s === 'sab' || s === 'top' || s === 'ect';
 const withUnit = (v, t) => (/^\d+$/.test(v.trim()) ? `${v.trim()} ${t.yr}` : v.trim());
-function labelLines(doc, p, t, showNames) {
+function labelLines(doc, p, t, showNames, relLang) {
   const out = [];
   const add = (s) => { if (s) out.push(...wrapText(s)); };
+  if (relLang) add(relationTo(doc, p.id, relLang));
   if (showNames) add(p.name);
   if (p.status === 'dead') add(`${t.dAt} ${p.age ? withUnit(p.age, t) : ''}`.trim());
   else if (isLoss(p.status)) add(`${{ sb: 'SB', sab: 'SAB', top: 'TOP', ect: 'ECT' }[p.status]} ${p.age}`.trim());
@@ -360,19 +361,20 @@ function KeyModal({ t, onClose }) {
   );
 }
 
-function DetailsModal({ t, doc, setMeta, showNames, setShowNames, onClose }) {
+function DetailsModal({ t, doc, setMeta, showNames, setShowNames, showRel, setShowRel, onClose }) {
   const f = (k, label, type) => <Input label={label} type={type || 'text'} value={doc.meta[k]} onChange={(v) => setMeta(k, v)} />;
   return (
     <Modal title={t.details} t={t} onClose={onClose} footer={<button className={PRIMARY} onClick={onClose}>{t.done}</button>}>
       <p className="text-xs text-slate-600">{t.dHint}</p>
       {f('title', t.dTitle)}{f('informant', t.dInf)}{f('recorder', t.dRec)}{f('date', t.dDate, 'date')}
       <label className="flex items-center gap-2 text-xs text-slate-700 min-h-[34px]"><input type="checkbox" className="w-4 h-4 accent-indigo-600" checked={showNames} onChange={(e) => setShowNames(e.target.checked)} />{t.showNames}</label>
+      <label className="flex items-center gap-2 text-xs text-slate-700 min-h-[34px]"><input type="checkbox" data-show-rel className="w-4 h-4 accent-indigo-600" checked={showRel} onChange={(e) => setShowRel(e.target.checked)} />{t.showRel}</label>
     </Modal>
   );
 }
 
 /* ---------- Person panel ---------- */
-function Panel({ t, doc, lay, id, act, setField, setUnion, startLink, onClose }) {
+function Panel({ t, lang, doc, lay, id, act, setField, setUnion, startLink, onClose }) {
   const p = doc.people[id], pu = parentsOf(doc, id), us = unionsOf(doc, id);
   const [uid, setUid] = useState('');
   const [cond, setCond] = useState('');
@@ -406,7 +408,7 @@ function Panel({ t, doc, lay, id, act, setField, setUnion, startLink, onClose })
   return (
     <section aria-label={placeName(lay, id)} data-panel className="bg-white border-t lg:border-t-0 lg:border-l border-slate-200 shrink-0 h-[46%] lg:h-auto lg:w-80 flex flex-col min-h-0">
       <div className="flex items-center justify-between pl-4 pr-2 py-1.5 border-b border-slate-200 shrink-0">
-        <h2 className="text-lg font-extrabold text-slate-800 truncate">{placeName(lay, id)}{id === doc.proband && <span className="text-xs font-semibold text-slate-500 ml-2">{t.proband}</span>}</h2>
+        <h2 className="text-lg font-extrabold text-slate-800 leading-tight min-w-0">{placeName(lay, id)}<span data-relation className="text-xs font-semibold text-slate-500 ml-2">{id === doc.proband ? t.proband : relationTo(doc, id, lang)}</span></h2>
         <button onClick={onClose} aria-label={t.close} title={t.close} className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"><Icon d={I.x} /></button>
       </div>
       <div ref={body} className="overflow-y-auto p-4 space-y-4 flex-1 min-h-0">
@@ -416,6 +418,20 @@ function Panel({ t, doc, lay, id, act, setField, setUnion, startLink, onClose })
             {rel.map(([k, icon, go, off]) => <button key={k} data-add={k} disabled={off} onClick={go} className="flex flex-col items-center justify-center gap-1 min-h-[52px] rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] font-bold leading-tight px-0.5 min-w-0">{icon}<span>{t[k]}</span></button>)}
           </div>
           {us.length > 1 && <div className="mt-3"><Seg label={t.childWith} value={pickU} options={us.map((u) => [u.id, placeName(lay, partnerIn(u, id))])} onChange={setUid} /></div>}
+          <details className="mt-3" data-more-relatives>
+            <summary className="text-xs font-bold text-slate-700 cursor-pointer">{t.moreRel}</summary>
+            {[0, 1].map((side) => {
+              const par = pu && fatherMother(doc, pu)[side];
+              return (
+                <div key={side} role="group" aria-label={t['side' + side]} className="pt-2">
+                  <Label>{t['side' + side]}</Label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[['gparents', (d) => { addGrandparents(d, id, side); }, par && parentsOf(doc, par)], ['uncle', (d) => { addUncleAunt(d, id, side, 'M'); }], ['aunt', (d) => { addUncleAunt(d, id, side, 'F'); }], ['halfB', (d) => { addHalfSibling(d, id, side, 'M'); }], ['halfS', (d) => { addHalfSibling(d, id, side, 'F'); }]].map(([k, go, off]) => <button key={k} data-add={k + side} disabled={!!off} onClick={() => act(go)} className="min-h-[34px] px-2.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">{t[k]}</button>)}
+                  </div>
+                </div>
+              );
+            })}
+          </details>
         </div>
 
         <Seg label={t.sex} value={p.sex} options={['M', 'F', 'U'].map((s) => [s, t[s]])} onChange={(v) => setField(id, 'sex', v)} />
@@ -584,6 +600,7 @@ function App() {
   const [lang, setLang] = useState(() => (store('localStorage', 'ped-lang') === 'th' ? 'th' : 'en'));
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
   const [showNames, setShowNames] = useState(true);
+  const [showRel, setShowRel] = useState(() => store('localStorage', 'ped-show-rel') === '1');
   const t = TEXT[lang];
   const saved = useMemo(() => { try { return parseDoc(store('sessionStorage', 'ped-doc')); } catch (e) { return null; } }, []);
   const [h, setH] = useState(() => { const d = saved || newDoc(); if (!saved) d.meta.date = today(); return { past: [], doc: refit(d), next: [], tag: null }; });
@@ -634,7 +651,7 @@ function App() {
     return () => window.removeEventListener('keydown', key);
   });
 
-  const labels = useMemo(() => Object.fromEntries(Object.values(doc.people).map((p) => [p.id, labelLines(doc, p, t, showNames)])), [doc, t, showNames]);
+  const labels = useMemo(() => Object.fromEntries(Object.values(doc.people).map((p) => [p.id, labelLines(doc, p, t, showNames, showRel && lang)])), [doc, t, showNames, showRel, lang]);
   // Typing changes labels, not positions, but line counts move the rows
   const lay = useMemo(() => layout(doc, labels), [doc, labels]);
 
@@ -702,13 +719,13 @@ function App() {
           <Canvas doc={doc} lay={lay} labels={labels} t={t} dark={dark} sel={picked} onPick={pick} onClear={() => { if (!link) setSel(null); }} linking={!!link} />
           {(link || !picked) && !toast && <div className="absolute top-3 left-0 right-0 flex justify-center pointer-events-none px-3"><p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-full px-3 py-1.5 flex items-center gap-2" role="status">{link ? <>{t.linkHint} {placeName(lay, link)}<button className="pointer-events-auto font-bold text-indigo-600 underline" onClick={() => setLink(null)}>{t.cancel}</button></> : t.hint}</p></div>}
           {toast && <div className="toast absolute top-3 left-0 right-0 flex justify-center pointer-events-none px-3 z-20"><p role="status" className="text-xs font-semibold text-slate-800 bg-white border border-slate-300 shadow-sm rounded-full px-4 py-2">{toast.text}</p></div>}
-          {picked && !link && <Panel t={t} doc={doc} lay={lay} id={picked} act={act} setField={setField} setUnion={setUnion} startLink={() => setLink(picked)} onClose={() => setSel(null)} />}
+          {picked && !link && <Panel t={t} lang={lang} doc={doc} lay={lay} id={picked} act={act} setField={setField} setUnion={setUnion} startLink={() => setLink(picked)} onClose={() => setSel(null)} />}
         </main>
       </div>
       <div id="sheet" aria-hidden="true"><Sheet doc={doc} lay={lay} labels={labels} t={t} /></div>
       {dlg === 'new' && <QuickStart t={t} hasWork={Object.keys(doc.people).length > 1} onClose={() => setDlg(null)} onCreate={(q) => { const d = buildFamily(q); d.meta.date = today(); load(d); setSel(d.proband); setDlg(null); }} />}
       {dlg === 'key' && <KeyModal t={t} onClose={() => setDlg(null)} />}
-      {dlg === 'details' && <DetailsModal t={t} doc={doc} setMeta={(k, v) => act((d) => { d.meta[k] = v; }, 'meta.' + k)} showNames={showNames} setShowNames={setShowNames} onClose={() => setDlg(null)} />}
+      {dlg === 'details' && <DetailsModal t={t} doc={doc} setMeta={(k, v) => act((d) => { d.meta[k] = v; }, 'meta.' + k)} showNames={showNames} setShowNames={setShowNames} showRel={showRel} setShowRel={(v) => { setShowRel(v); store('localStorage', 'ped-show-rel', v ? '1' : '0'); }} onClose={() => setDlg(null)} />}
     </>
   );
 }

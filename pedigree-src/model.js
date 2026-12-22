@@ -206,6 +206,86 @@ function parseDoc(text) {
   return d;
 }
 
+/* ---------- Relationships ---------- */
+const fatherMother = (d, u) => (d.people[u.a].sex === 'F' || d.people[u.b].sex === 'M' ? [u.b, u.a] : [u.a, u.b]);
+
+// Relatives on one parent's side (0 = father's, 1 = mother's); missing parents are drawn first
+function addGrandparents(d, id, side) { return addParents(d, fatherMother(d, addParents(d, id))[side]); }
+function addUncleAunt(d, id, side, sex) { return addSibling(d, fatherMother(d, addParents(d, id))[side], sex); }
+function addHalfSibling(d, id, side, sex) {
+  const u = addParents(d, id), par = fatherMother(d, u)[side];
+  let other = unionsOf(d, par).filter((x) => x.id !== u.id).slice(-1)[0];
+  if (!other) { addPartner(d, par); other = unionsOf(d, par).slice(-1)[0]; }
+  return addChild(d, par, sex, other.id);
+}
+
+// Family steps from one person to another: up to the nearest shared ancestor, then down. Counts adoptive parents too.
+function bloodPath(d, from, to) {
+  const up = (id) => {
+    const m = new Map([[id, 0]]), todo = [id];
+    while (todo.length) { const x = todo.shift(), u = parentsOf(d, x); if (u) [u.a, u.b].forEach((q) => { if (!m.has(q)) { m.set(q, m.get(x) + 1); todo.push(q); } }); }
+    return m;
+  };
+  const A = up(from), B = up(to);
+  let best = null, shared = [];
+  A.forEach((n, x) => {
+    if (!B.has(x)) return;
+    const m = B.get(x), s = n + m;
+    if (!best || s < best.n + best.m) { best = { n, m }; shared = [x]; } else if (s === best.n + best.m && n === best.n) shared.push(x);
+  });
+  if (!best) return null;
+  const pu = parentsOf(d, from), sides = [];
+  if (best.n && pu) fatherMother(d, pu).forEach((p, i) => { const P = up(p); if (shared.some((x) => P.has(x) && P.get(x) === best.n - 1)) sides.push(i); });
+  return { ...best, side: sides.length === 1 ? sides[0] : -1, half: best.n > 0 && best.m > 0 && shared.length === 1 };
+}
+
+const REL = {
+  en: (b, sex, twin) => {
+    const s = (m, f, u) => (sex === 'M' ? m : sex === 'F' ? f : u), { n, m } = b;
+    const side = b.side < 0 ? '' : ['paternal ', 'maternal '][b.side], half = b.half ? 'half-' : '', great = (k) => 'great-'.repeat(Math.max(0, k));
+    if (!n) return m === 1 ? s('son', 'daughter', 'child') : great(m - 2) + s('grandson', 'granddaughter', 'grandchild');
+    if (!m) return n === 1 ? s('father', 'mother', 'parent') : side + great(n - 2) + s('grandfather', 'grandmother', 'grandparent');
+    if (n === 1 && m === 1) return twin ? s('twin brother', 'twin sister', 'twin') : (b.half ? side : '') + half + s('brother', 'sister', 'sibling');
+    if (n === 1) return half + great(m - 2) + s('nephew', 'niece', 'niece/nephew');
+    if (m === 1) return side + half + great(n - 2) + s('uncle', 'aunt', 'aunt/uncle');
+    const k = Math.min(n, m) - 1, r = Math.abs(n - m);
+    return `${side}${half}${['', '1st', '2nd', '3rd'][k] || k + 'th'} cousin${r ? ` ${['', 'once', 'twice'][r] || r + ' times'} removed` : ''}`;
+  },
+  th: (b, sex, twin) => {
+    const s = (m, f, u) => (sex === 'M' ? m : sex === 'F' ? f : u), { n, m } = b;
+    const side = b.side < 0 ? '' : ['ฝ่ายพ่อ', 'ฝ่ายแม่'][b.side], half = b.half ? (n === 1 && m === 1 ? ['ต่างแม่', 'ต่างพ่อ'][b.side] || '' : ' (ร่วมบรรพบุรุษคนเดียว)') : '';
+    if (!n) return m === 1 ? s('ลูกชาย', 'ลูกสาว', 'ลูก') : m === 2 ? s('หลานชาย', 'หลานสาว', 'หลาน') + ' (ลูกของลูก)' : 'เหลน/ผู้สืบสายรุ่นที่ ' + m;
+    if (!m) return n === 1 ? s('พ่อ', 'แม่', 'พ่อ/แม่') : n === 2 && b.side >= 0 ? s(['ปู่', 'ตา'][b.side], ['ย่า', 'ยาย'][b.side], ['ปู่/ย่า', 'ตา/ยาย'][b.side]) : n === 3 ? `ทวด${s('ชาย', 'หญิง', '')}${side}` : `บรรพบุรุษรุ่นที่ ${n} ${side}`.trim();
+    if (n === 1 && m === 1) return (twin ? s('แฝดชาย', 'แฝดหญิง', 'แฝด') : s('พี่/น้องชาย', 'พี่/น้องสาว', 'พี่/น้อง')) + half;
+    if (n === 1) return (m === 2 ? s('หลานชาย', 'หลานสาว', 'หลาน') + ' (ลูกของพี่น้อง)' : 'ลูกหลานของพี่น้อง') + half;
+    if (m === 1) return s('พี่/น้องชาย', 'พี่/น้องสาว', 'พี่/น้อง') + (n === 2 ? ['ของพ่อ', 'ของแม่'][b.side] || 'ของพ่อแม่' : n === 3 ? ['ของปู่/ย่า', 'ของตา/ยาย'][b.side] || 'ของปู่ย่าตายาย' : 'ของบรรพบุรุษ') + half;
+    return (n === 2 && m === 2 ? 'ลูกพี่ลูกน้อง' : `ญาติ (${REL.en({ ...b, side: -1, half: false }, sex)}) `) + side + half;
+  },
+};
+
+// How a person is related to the proband, in words; '' for the proband or when no short name fits
+function relationTo(d, id, lang) {
+  const me = d.proband, p = d.people[id], th = lang === 'th';
+  if (id === me) return '';
+  const name = (from, to) => { const b = bloodPath(d, from, to); return b && REL[lang](b, d.people[to].sex, d.people[to].twin && d.people[to].twin === d.people[from].twin); };
+  const mates = (x) => unionsOf(d, x).map((u) => partnerIn(u, x));
+  if (mates(me).includes(id)) { const b = name(me, id); return (th ? 'คู่' : 'partner') + (b ? `, ${b}` : ''); }
+  const blood = name(me, id);
+  if (blood) return blood;
+  const s = (m, f, u) => (p.sex === 'M' ? m : p.sex === 'F' ? f : u);
+  // married into the family: name the closest blood relative among the partners
+  const via = mates(id).map((q) => [q, bloodPath(d, me, q)]).filter((x) => x[1]).sort((x, y) => x[1].n + x[1].m - y[1].n - y[1].m)[0];
+  if (via) {
+    const { n, m } = via[1];
+    if (n === 1 && m === 0) return th ? s('พ่อเลี้ยง', 'แม่เลี้ยง', 'คู่ของพ่อ/แม่') : s('stepfather', 'stepmother', 'step-parent');
+    if (n === 0 && m === 1) return th ? s('ลูกเขย', 'ลูกสะใภ้', 'คู่ของลูก') : s('son-in-law', 'daughter-in-law', "child's partner");
+    return th ? `คู่ของ${name(me, via[0])}` : `partner of ${name(me, via[0])}`;
+  }
+  // the partner's own family
+  for (const q of mates(me)) { const r = name(q, id); if (r) return th ? `${r}ของคู่` : `partner's ${r}`; }
+  return th ? 'เกี่ยวข้องโดยการสมรส' : 'related by marriage';
+}
+
 /* ---------- Layout ---------- */
 const SYM = 40, GX = 100, LINE_H = 13;
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
