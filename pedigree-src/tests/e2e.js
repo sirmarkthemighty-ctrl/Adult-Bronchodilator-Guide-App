@@ -118,6 +118,79 @@ window.__pedigreeTests = async () => {
   }
   const homeCheck = (g) => { const v = lay(g); return v.homes.every((q) => Object.keys(v.pos).every((p) => inLoops(q.loops, v.pos[p].x, v.pos[p].y) === q.members.includes(p))); };
 
+  // symbols: conditions, carriers, older files
+  {
+    const g = newDoc('F'), id = 'c' + g.next++;
+    g.conditions.push({ id, name: 'Thal', code: '' }); g.people.p1.gene = 'carrier';
+    const o = parseDoc(JSON.stringify(g));
+    ok('older carrier record becomes a carrier of the only condition', o.people.p1.car[id] === 1 && o.people.p1.gene === '');
+    ok('carrier is written under the symbol', labelLines(o, o.people.p1, TEXT.en, true).join() === 'carrier: Thal');
+    ok('up to 8 conditions have their own part', [1, 2, 3, 4, 5, 6, 7, 8].every((n) => new Set(Array.from({ length: n }, (_, i) => sector(i, n, 20))).size === n));
+    ok('typed names are recognised in both languages', codeFor('CA breast') === 'breast' && codeFor('มะเร็งรังไข่') === 'ovary' && codeFor('gout') === '');
+  }
+
+  // donors and gestational carriers
+  {
+    const g = newDoc('F'), u = addParents(g, 'p1'), [fa, mo] = fatherMother(g, u), sis = (addParents(g, mo), addSibling(g, mo, 'F'));
+    const sp = setArt(g, 'p1', 'sperm', null); let v = lay(g);
+    ok('sperm donor: line from the donor and the mother, none from the couple', v.arts.length === 2 && v.arts.some((x) => x.kind === 'mother' && x.person === mo) && !v.couples.find((x) => x.id === u.id).kids);
+    ok('donor is the genetic parent', ancestors(g, 'p1').has(sp) && !ancestors(g, 'p1').has(fa) && relationTo(g, sp, 'en') === 'sperm donor' && v.pos[sp].y === v.pos[mo].y);
+    dropArt(g, 'p1', 'sperm');
+    ok('removing a donor removes the unlinked person', !g.people[sp] && !g.arts.length);
+    ok('an aunt can be the egg donor', setArt(g, 'p1', 'egg', sis) === sis && ancestors(g, 'p1').has(sis) && !ancestors(g, 'p1').has(mo) && artLetter(g, sis) === 'D');
+    const gc = setArt(g, 'p1', 'gest', null);
+    ok('a gestational carrier is not a genetic parent', artLetter(g, gc) === 'G' && !ancestors(g, 'p1').has(gc) && bloodDegree(g, 'p1', gc) === 0);
+    ok('refuses impossible donors', !setArt(g, 'p1', 'egg', 'p1') && !setArt(g, 'p1', 'egg', mo) && !setArt(g, 'p1', 'sperm', sis) && !setArt(g, mo, 'egg', 'p1'));
+    ok('donors: files and layout', !check(g) && JSON.stringify(parseDoc(JSON.stringify(g)).arts) === JSON.stringify(g.arts));
+    ok('refuses broken donor links', throws(() => { const b = cloneDoc(g); b.arts[0].person = 'p999'; parseDoc(JSON.stringify(b)); }));
+  }
+
+  // moving by hand
+  {
+    const g = buildFamily({ ...none, brothers: 2, sisters: 1 }), a = lay(g), row = a.rows[a.pos.p1.gen], far = row[row.length - 1], n = a.pos[far].x - a.pos.p1.x + 60;
+    g.people.p1.nudge = n; const b = lay(g);
+    ok('a moved person stays where they were put', Math.abs(b.pos.p1.x - a.pos.p1.x - n) <= 1, b.pos.p1.x - a.pos.p1.x);
+    ok('the others make room', !check(g), check(g));
+    const c = layout(g, {}, { id: 'p1', dx: 37 });
+    ok('while dragging only that person moves', Object.keys(c.pos).every((x) => c.pos[x].x === b.pos[x].x + (x === 'p1' ? 37 : 0)));
+  }
+
+  // shareable copy
+  {
+    const g = buildExample(), P = g.people, W = 'SECRETWORD';
+    Object.values(P).forEach((p) => Object.assign(p, { name: W, notes: W, eth: W, place: W, job: W, childless: 'choice', reason: W, birth: 'AMAB', smoke: 'now', drink: 'harm', carer: true }));
+    Object.values(g.unions).forEach((x) => Object.assign(x, { reason: W, year: W, endYear: W })); g.homes[0].name = W; Object.keys(g.meta).forEach((k) => { g.meta[k] = W; });
+    const kid = Object.keys(P)[1]; P[kid].age = '94'; P[kid].aff[g.conditions[0].id] = '92';
+    const before = JSON.stringify(g), z = shareDoc(g), text = JSON.stringify(z);
+    ok('shareable copy has no private text', !text.includes(W) && !z.ties.length && !z.homes.length && !/AMAB|"now"|"harm"|"carer":true/.test(text));
+    ok('shareable copy caps ages at 90+', z.people[kid].age === '90+' && z.people[kid].aff[g.conditions[0].id] === '90+' && z.people.p1.age === '38');
+    ok('the record itself is not changed', JSON.stringify(g) === before);
+  }
+
+  // published family-history criteria
+  {
+    const mk = (codes) => { const g = buildFamily({ ...none, brothers: 1, sisters: 1, pUncles: 1, mAunts: 1 }), c = {}; codes.forEach((k) => { const id = 'c' + g.next++; g.conditions.push({ id, name: '', code: k }); c[k] = id; }); const [fa, mo] = fatherMother(g, parentsOf(g, 'p1')), [gf, gm] = fatherMother(g, parentsOf(g, mo)), un = parentsOf(g, fa).children.find((x) => x !== fa), au = parentsOf(g, mo).children.find((x) => x !== mo); return { g, c, P: g.people, fa, mo, gf, gm, un, au }; };
+    const q = (g) => familyCriteria(g).hits.map((x) => x.rule + x.q).join();
+    let k = mk(['breast', 'ovary', 'bowel']);
+    ok('criteria: nothing recorded, nothing met', q(k.g) === '');
+    k.P.p1.aff[k.c.breast] = '30'; ok('criteria: the proband alone does not count for FHS-7', q(k.g) === '', q(k.g));
+    k.P[k.au].aff[k.c.breast] = '49'; ok('criteria: aunt with breast cancer at 49', q(k.g) === 'fhs5', q(k.g));
+    k.P[k.au].aff[k.c.breast] = '50'; ok('criteria: at 50 the age question is not met', q(k.g) === '', q(k.g));
+    k.P[k.au].aff[k.c.breast] = ''; ok('criteria: asks for a missing age', familyCriteria(k.g).ask.join() === k.au);
+    k.P[k.au].age = '45'; ok('criteria: age now under 50 is enough', q(k.g) === 'fhs5');
+    k.P[k.un].aff[k.c.breast] = '70'; ok('criteria: man with breast cancer, and two relatives', q(k.g) === 'fhs3,fhs5,fhs6,fhs7', q(k.g));
+    k = mk(['breast', 'ovary']); k.P[k.mo].aff[k.c.breast] = '70'; k.P[k.mo].aff[k.c.ovary] = '72'; ok('criteria: mother with both cancers', q(k.g) === 'fhs1,fhs4', q(k.g));
+    k = mk(['breast']); const hub = addPartner(k.g, 'p1'), hm = addParents(k.g, hub); k.P[hm.b].aff[k.c.breast] = '40'; ok("criteria: the partner's family does not count", q(k.g) === '');
+    k = mk(['bowel', 'endo']); k.P[k.gf].aff[k.c.bowel] = '60'; k.P[k.mo].aff[k.c.endo] = '48'; ok('criteria: two relatives are not Amsterdam II', !q(k.g).includes('lynch'));
+    k.P[k.au].aff[k.c.bowel] = '55'; ok('criteria: Amsterdam II', q(k.g).includes('lynch0'), q(k.g));
+    k.P[k.mo].aff[k.c.endo] = '52'; ok('criteria: Amsterdam II needs one before 50', !q(k.g).includes('lynch'));
+    k = mk(['bowel']); const kids = parentsOf(k.g, 'p1').children; kids.forEach((x) => { k.P[x].aff[k.c.bowel] = '40'; }); ok('criteria: Amsterdam II needs two generations', !q(k.g).includes('lynch'));
+    k = mk(['chd']); k.P[k.fa].aff[k.c.chd] = '55'; k.P[k.mo].aff[k.c.chd] = '65'; k.P[k.un].aff[k.c.chd] = '40'; ok('criteria: heart disease at 55 (male) or 65 (female) is not early', q(k.g) === '', q(k.g));
+    k.P[k.fa].aff[k.c.chd] = '54'; k.P[k.mo].aff[k.c.chd] = '64'; ok('criteria: early heart disease', familyCriteria(k.g).hits[0].who.length === 2);
+    ok('ages are read carefully', range('40s')[1] < 50 && range('6 mo')[1] === 0.5 && range('about 50') === null && range('<50')[1] < 50);
+    ok('example family opens and is valid', !throws(() => parseDoc(JSON.stringify(buildExample()))) && !check(buildExample()));
+  }
+
   // deletion
   d = buildFamily({ ...none, mAunts: 1 });
   const mum = parentsOf(d, d.proband).b, a = parentsOf(d, mum).children.find((c) => c !== mum);
@@ -128,7 +201,7 @@ window.__pedigreeTests = async () => {
   ok('no broken links after deletion', !throws(() => parseDoc(JSON.stringify(d))));
 
   // saved files
-  d.conditions.push({ id: 'c' + d.next++, name: 'Test' });
+  d.conditions.push({ id: 'c' + d.next++, name: 'Test', code: '' });
   d.people.p1.aff[d.conditions[0].id] = '45';
   ok('diagnosis label', labelLines(d, d.people.p1, TEXT.en, true).join() === 'dx Test 45 y', labelLines(d, d.people.p1, TEXT.en, true));
   Object.assign(d.people.p1, { eth: 'Thai', place: 'Bangkok', study: true });
@@ -148,7 +221,7 @@ window.__pedigreeTests = async () => {
     const f = newDoc(rnd(2) ? 'M' : 'F');
     for (let i = 0; i < 6 + rnd(22); i++) {
       const ids = Object.keys(f.people), p = ids[rnd(ids.length)], s = rnd(2) ? 'M' : 'F';
-      [() => addParents(f, p), () => addSibling(f, p, s), () => addSibling(f, p, s), () => addChild(f, p, s), () => addChild(f, p, s), () => addPartner(f, p), () => addTwin(f, p), () => linkPartners(f, p, ids[rnd(ids.length)]), () => moveSibling(f, p, 1), () => { if (rnd(3) === 0) removePerson(f, p); }][rnd(10)]();
+      [() => addParents(f, p), () => addSibling(f, p, s), () => addSibling(f, p, s), () => addChild(f, p, s), () => addChild(f, p, s), () => addPartner(f, p), () => addTwin(f, p), () => linkPartners(f, p, ids[rnd(ids.length)]), () => moveSibling(f, p, 1), () => setArt(f, p, ART[rnd(3)], rnd(2) ? null : ids[rnd(ids.length)]), () => { f.people[p].nudge = rnd(400) - 200; }, () => { if (rnd(3) === 0) removePerson(f, p); }][rnd(10)]();
     }
     const t0 = performance.now(), r = check(f);
     slow = Math.max(slow, performance.now() - t0);
@@ -167,7 +240,8 @@ window.__pedigreeTests = async () => {
   ok('120 random families keep every layout rule', !Object.keys(bad).length, JSON.stringify(bad));
   ok('layout is quick', slow < 400, slow);
 
-  ok('EN and TH have the same strings', Object.keys(TEXT.en).join() === Object.keys(TEXT.th).join());
+  const keys = (o) => (o && typeof o === 'object' ? Object.keys(o).map((k) => k + ':' + keys(o[k])).join() : typeof o);
+  ok('EN and TH have the same strings', keys(TEXT.en) === keys(TEXT.th));
   ok('Thai text wraps', wrapText('มะเร็งเต้านมและมะเร็งรังไข่ในครอบครัว').length > 1);
 
   // the screen
@@ -203,5 +277,17 @@ window.__pedigreeTests = async () => {
   for (const x of all('[data-t]')) { x.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await tick(); }
   $('[data-home-done]').click(); await tick();
   ok('household added by tapping', $('.canvas [data-home]') && $('#sheet').textContent.includes('Home 1'));
+  $('.canvas .line').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await tick();
+  ok('tapping a household edge opens it', $('[data-home-bar]'));
+  [...$('[data-home-bar]').querySelectorAll('button')].find((x) => x.textContent === 'Cancel').click(); await tick();
+  all('.canvas .line').find((x) => x.getAttribute('data-line')[0] === 'r').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await tick();
+  $('[data-set-tie=close]').click(); await tick();
+  ok('relationship changed by tapping its line', $('[data-line-panel]') && $('.canvas [data-tie=close]') && !$('.canvas [data-tie=conflict]'));
+  all('.canvas .line').find((x) => x.getAttribute('data-line')[0] === 'u').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await tick();
+  ok('partner line opens the partner details', $('[data-line-panel]').textContent.includes('Divorced'));
+  $('[data-tool=export]').click(); await tick();
+  ok('print preview shows the full record first', $('[data-preview]').textContent.includes('Home 1') && $('#sheet').textContent.includes('Home 1'));
+  [...$('[role=dialog]').querySelectorAll('button')].find((x) => x.textContent === 'Shareable').click(); await tick();
+  ok('shareable version is what gets printed', !$('[data-preview]').textContent.includes('Home 1') && !$('#sheet').textContent.includes('Home 1') && !$('#sheet [data-tie]'));
   return out;
 };
