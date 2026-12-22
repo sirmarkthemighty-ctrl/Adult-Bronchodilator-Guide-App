@@ -16,7 +16,7 @@ const ART = ['egg', 'sperm', 'gest'];
 
 const blankPerson = (id, sex) => ({
   id, sex, name: '', age: '', status: 'alive', aff: {}, gene: '', adopted: '', consultand: false,
-  count: 1, twin: '', zyg: '', notes: '', eth: '', place: '', study: false,
+  count: 1, twin: '', zyg: '', notes: '', eth: '', place: '', reviewed: false, // * in the 2022 standard: documented evaluation, records reviewed
   car: {}, birth: '', childless: '', reason: '', smoke: '', drink: '', job: '', carer: false, nudge: 0,
 });
 const cloneDoc = (d) => JSON.parse(JSON.stringify(d));
@@ -242,7 +242,9 @@ function parseDoc(text) {
     p.carer = !!s.carer;
     p.nudge = Number.isFinite(s.nudge) ? Math.max(-20000, Math.min(20000, Math.round(s.nudge))) : 0;
     p.consultand = !!s.consultand;
-    p.study = !!s.study;
+    p.reviewed = !!s.reviewed;
+    // older files used * for a study participant: keep that in words, never as reviewed records
+    if (s.study) p.notes = [p.notes, 'Study participant'].filter(Boolean).join('; ');
     p.count = Math.min(99, Math.max(1, parseInt(s.count, 10) || 1));
     if (s.twin) p.twin = note(s.twin);
     d.conditions.forEach((c) => { if (s.aff && s.aff[c.id] != null) p.aff[c.id] = str(s.aff[c.id]); else if (s.car && s.car[c.id]) p.car[c.id] = 1; });

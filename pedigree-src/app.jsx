@@ -48,7 +48,7 @@ const TEXT = {
     addRel: 'Add relative', parents: 'Parents', partner: 'Partner', brother: 'Brother', sister: 'Sister', son: 'Son', daughter: 'Daughter', twin: 'Twin', pregnancy: 'Pregnancy',
     childWith: 'Child with', sex: 'Sex', M: 'Male', F: 'Female', U: 'Unknown', status: 'Status',
     alive: 'Living', dead: 'Deceased', preg: 'Pregnancy', sb: 'Stillbirth', sab: 'Miscarriage', top: 'Termination', ect: 'Ectopic',
-    age: 'Age', ageDead: 'Age at death', ageGest: 'Gestation', agePh: '45 or 3 mo', gestPh: '12 wk', name: 'Initials or first name', eth: 'Ethnicity', place: 'Residence', study: 'Study participant', studyK: '* = willing to join the study', degree: 'Relationship', degreePh: 'e.g. 2nd cousins',
+    age: 'Age', ageDead: 'Age at death', ageGest: 'Gestation', agePh: '45 or 3 mo', gestPh: '12 wk', name: 'Initials or first name', eth: 'Ethnicity', place: 'Residence', reviewed: 'Records reviewed', reviewedK: 'Documented evaluation, records reviewed', degree: 'Relationship', degreePh: 'e.g. 2nd cousins',
     conditions: 'Affected by', addCond: 'Add condition', addCondPh: 'e.g. breast cancer', onset: 'Age at diagnosis', add: 'Add', maxCond: 'Up to 8 conditions per pedigree', removeCond: 'Remove condition from the pedigree',
     gene: 'Gene status', none: 'None', carrier: 'Carrier', presym: 'Presymptomatic', notes: 'Notes', notesPh: 'Cause of death, test result',
     more: 'More', role: 'Role', proband: 'Proband', makeProband: 'Set as proband', consultand: 'Consultand', adopted: 'Adoption', in: 'Adopted in', out: 'Adopted out', count: 'Number of people in this symbol',
@@ -84,7 +84,7 @@ const TEXT = {
     addRel: 'เพิ่มญาติ', parents: 'พ่อแม่', partner: 'คู่', brother: 'พี่/น้องชาย', sister: 'พี่/น้องสาว', son: 'ลูกชาย', daughter: 'ลูกสาว', twin: 'แฝด', pregnancy: 'ตั้งครรภ์',
     childWith: 'ลูกกับ', sex: 'เพศ', M: 'ชาย', F: 'หญิง', U: 'ไม่ทราบ', status: 'สถานะ',
     alive: 'มีชีวิต', dead: 'เสียชีวิต', preg: 'ตั้งครรภ์', sb: 'ตายคลอด', sab: 'แท้งเอง', top: 'ยุติการตั้งครรภ์', ect: 'ท้องนอกมดลูก',
-    age: 'อายุ', ageDead: 'อายุที่เสียชีวิต', ageGest: 'อายุครรภ์', agePh: '45, 3 เดือน', gestPh: '12 สัปดาห์', name: 'อักษรย่อหรือชื่อต้น', eth: 'เชื้อชาติ', place: 'ที่อยู่ (จังหวัด)', study: 'ร่วมงานวิจัย', studyK: '* = ยินดีร่วมงานวิจัย', degree: 'ความเกี่ยวข้อง', degreePh: 'เช่น 2nd cousins',
+    age: 'อายุ', ageDead: 'อายุที่เสียชีวิต', ageGest: 'อายุครรภ์', agePh: '45, 3 เดือน', gestPh: '12 สัปดาห์', name: 'อักษรย่อหรือชื่อต้น', eth: 'เชื้อชาติ', place: 'ที่อยู่ (จังหวัด)', reviewed: 'ตรวจสอบเวชระเบียนแล้ว', reviewedK: 'มีบันทึกการประเมิน ตรวจสอบเวชระเบียนแล้ว', degree: 'ความเกี่ยวข้อง', degreePh: 'เช่น 2nd cousins',
     conditions: 'เป็นโรค', addCond: 'เพิ่มโรค', addCondPh: 'เช่น มะเร็งเต้านม', onset: 'อายุที่วินิจฉัย', add: 'เพิ่ม', maxCond: 'ไม่เกิน 8 โรคต่อหนึ่งแผนผัง', removeCond: 'ลบโรคนี้ออกจากแผนผัง',
     gene: 'สถานะยีน', none: 'ไม่มี', carrier: 'พาหะ', presym: 'มียีน ยังไม่มีอาการ', notes: 'หมายเหตุ', notesPh: 'สาเหตุการเสียชีวิต ผลตรวจ',
     more: 'เพิ่มเติม', role: 'บทบาท', proband: 'Proband', makeProband: 'ตั้งเป็น proband', consultand: 'ผู้ขอคำปรึกษา', adopted: 'บุตรบุญธรรม', in: 'รับเข้ามา', out: 'ยกให้ผู้อื่น', count: 'จำนวนคนในสัญลักษณ์นี้',
@@ -186,6 +186,7 @@ const PersonSymbol = React.memo(function PersonSymbol({ p, conds, uid, ink, pape
       {inner && <text textAnchor="middle" y="5.5" fontSize="15" fontWeight="700" fill={covered ? paper : ink} stroke={covered ? 'none' : paper} strokeWidth="3" paintOrder="stroke">{inner}</text>}
       {(p.status === 'dead' || p.status === 'sb' || p.status === 'top' || p.status === 'ect') && <path className="mark" d={small ? 'M-19 17L19 -19' : `M${-r - 6} ${r + 6}L${r + 6} ${-r - 6}`} />}
       {p.adopted && <path className="mark" d={`M${-r - 1} ${-r - 5}H${-r - 7}V${r + 5}H${-r - 1}M${r + 1} ${-r - 5}H${r + 7}V${r + 5}H${r + 1}`} />}
+      {p.reviewed && <text className="mark" data-star x={r + (p.adopted ? 13 : 7)} y={r + 9} fontSize="19" fontWeight="700" fill={ink} stroke={paper} strokeWidth="3" paintOrder="stroke" textAnchor="middle">*</text>}
       {(proband || p.consultand) && (
         // the arrow comes from the lower left; it sits lower when a death line already ends there
         <g transform={p.status === 'dead' || p.status === 'sb' || p.adopted ? `translate(${-r - (p.adopted ? 9 : 1)},${r - 14})` : `translate(${-r + (p.sex === 'M' || small ? 0 : 4)},${r - (p.sex === 'M' ? 2 : 5)})`}>
@@ -308,7 +309,7 @@ function Drawing({ doc, lay, labels, t, ink, paper, uid, sel, onPick, onLine, da
         const p = doc.people[id], q = lay.pos[id];
         const act = onPick ? {
           role: 'button', tabIndex: 0, 'aria-pressed': picked(id), 'data-person': id,
-          'aria-label': [placeName(lay, id), t[p.sex], id === doc.proband ? t.proband : '', t[p.status], p.name, p.age, ...conds.filter((c) => c.id in p.aff).map((c) => c.name), ...conds.filter((c) => c.id in p.car).map((c) => `${t.carrierOf} ${c.name}`)].filter(Boolean).join(', '),
+          'aria-label': [placeName(lay, id), t[p.sex], id === doc.proband ? t.proband : '', t[p.status], p.name, p.age, p.reviewed ? t.reviewed : '', ...conds.filter((c) => c.id in p.aff).map((c) => c.name), ...conds.filter((c) => c.id in p.car).map((c) => `${t.carrierOf} ${c.name}`)].filter(Boolean).join(', '),
           onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(id); } },
         } : {};
         return (
@@ -317,7 +318,6 @@ function Drawing({ doc, lay, labels, t, ink, paper, uid, sel, onPick, onLine, da
             {onPick && <rect className="halo" x="-30" y="-30" width="60" height="60" rx="14" fill="none" stroke="#6366f1" strokeWidth="2.5" />}
             <PersonSymbol p={p} conds={conds} uid={`${uid}-${id}`} ink={ink} paper={paper} proband={id === doc.proband} letter={artLetter(doc, id)} />
             {p.childless && !unionsOf(doc, id).length && <path d={`M0 ${SYM / 2}V${SYM / 2 + 10}M-9 ${SYM / 2 + 10}H9${p.childless === 'infertile' ? `M-9 ${SYM / 2 + 14}H9` : ''}`} stroke={ink} strokeWidth="1.8" fill="none" />}
-            {p.study && <text x="24" y="-14" fontSize="18" fontWeight="700" fill={ink} textAnchor="middle" transform={p.status === 'dead' || p.adopted ? 'translate(9,6)' : undefined}>*</text>}
             {p.eth && !parentsOf(doc, id) && <text textAnchor="middle" y={-SYM / 2 - 10} fontSize="11" fill={ink}>{p.eth}</text>}
             <text textAnchor="middle" fill={ink} fontSize="11" stroke={paper} strokeWidth="3" strokeLinejoin="round" paintOrder="stroke" transform={p.childless && !unionsOf(doc, id).length ? `translate(0,${LINE_H})` : undefined}>
               <tspan x="0" y={SYM / 2 + 18} fontSize="10" fontWeight="700">{placeName(lay, id)}</tspan>
@@ -341,6 +341,7 @@ const marks = (doc, t) => {
     P.some((p) => p.gene === 'carrier' || Object.keys(p.car).length) && [<path d={hatch(9, 4.5)} />, t.carrierK],
     P.some((p) => p.gene === 'presym') && [<path d="M0 -9V9" strokeWidth="2.2" />, t.presymK],
     has('D') && [letter('D'), t.donorK], has('G') && [letter('G'), t.gestK],
+    P.some((p) => p.reviewed) && [<text y="10" fontSize="20" fontWeight="700" textAnchor="middle" fill="currentColor" stroke="none">*</text>, t.reviewedK, true],
   ].filter(Boolean);
 };
 
@@ -372,7 +373,7 @@ function Sheet({ doc, lay, labels, t, view }) {
       {headLines.map((s, i) => <text key={i} x="20" y={H0 + titleLines.length * 22 + i * 15 - 4} fontSize="11" fill="#334155">{s}</text>)}
       <g transform={`translate(${(W - lay.box.w) / 2 - lay.box.x},${top - lay.box.y})`}><Drawing doc={doc} lay={lay} labels={labels} t={t} ink="#0f172a" paper="#ffffff" uid="s" /></g>
       {legend.map(({ i, lines, y }) => <g key={i}><svg x="21" y={y - 11} width="14" height="14" viewBox="-7 -7 14 14"><path d={sector(i, doc.conditions.length, 7)} fill="#0f172a" />{doc.conditions.length > 4 && <path d={spokes(doc.conditions.length, 7)} stroke="#0f172a" strokeWidth=".6" />}</svg><rect x="21" y={y - 11} width="14" height="14" fill="none" stroke="#0f172a" strokeWidth="1.4" />{lines.map((x, k) => <text key={k} x="44" y={y + k * 15} fontSize="12" fill="#0f172a">{x}</text>)}</g>)}
-      {more.map(([pic, label], i) => { const y = tieAt + (kinds.length + (doc.homes.length ? 1 : 0) + i) * 20 - 4; return <g key={'m' + i} transform={`translate(28,${y})`}><g transform="scale(.75)" stroke="#0f172a" strokeWidth="1.6" fill="none">{pic}<rect x="-9" y="-9" width="18" height="18" /></g><text x="16" y="4" fontSize="12" fill="#0f172a">{label}</text></g>; })}
+      {more.map(([pic, label, bare], i) => { const y = tieAt + (kinds.length + (doc.homes.length ? 1 : 0) + i) * 20 - 4; return <g key={'m' + i} transform={`translate(28,${y})`}><g transform="scale(.75)" stroke="#0f172a" strokeWidth="1.6" fill="none">{pic}{!bare && <rect x="-9" y="-9" width="18" height="18" />}</g><text x="16" y="4" fontSize="12" fill="#0f172a">{label}</text></g>; })}
       {kinds.map((k, i) => <g key={k} transform={`translate(44,${tieAt + i * 20 - 4})`}><TieLine type={k} pts={TIE_SAMPLE} /><text x="32" y="4" fontSize="12" fill="#0f172a">{t[k]}</text></g>)}
       {doc.homes.length > 0 && <g transform={`translate(44,${tieAt + kinds.length * 20 - 4})`}><rect x="-22" y="-7" width="44" height="14" rx="5" fill="none" stroke={HOME_LINE()} strokeWidth="1.6" strokeDasharray="6 4" /><text x="32" y="4" fontSize="12" fill="#0f172a">{t.homeK}</text></g>}
     </svg>
@@ -470,7 +471,7 @@ function KeyModal({ t, dark, onClose }) {
     [P({ sex: 'F', car: { c1: 1 } }), t.carrier, [{ id: 'c1' }, { id: 'c2' }]], [P({ sex: 'F', gene: 'presym' }), t.presym], [P({ status: 'dead' }), t.dead], [P({ sex: 'U', count: 3 }), t.several],
     [P({ sex: 'U', status: 'preg' }), t.preg], [P({ sex: 'U', status: 'sb' }), t.sb + ' (SB)'], [P({ status: 'sab' }), t.sab + ' (SAB)'], [P({ status: 'top' }), t.top + ' (TOP)'],
     [P({ status: 'ect' }), t.ect + ' (ECT)'], [P({ adopted: 'in' }), t.adoptK], [P({ sex: 'F', aff: { c1: '' } }), t.probandK, one, true], [P({ sex: 'F', consultand: true }), t.consK],
-    [P({}), t.donorK, null, false, 'D'], [P({ sex: 'F' }), t.gestK, null, false, 'G'],
+    [P({}), t.donorK, null, false, 'D'], [P({ sex: 'F' }), t.gestK, null, false, 'G'], [P({ reviewed: true }), t.reviewedK],
   ];
   const line = (d, label) => [<svg viewBox="-40 -26 80 52" className="w-16 h-11 shrink-0" stroke="currentColor" strokeWidth="1.8" fill="none" aria-hidden="true">{d}</svg>, label];
   const pair = <><rect x="-38" y="-9" width="18" height="18" /><circle cx="29" r="9" /></>;
@@ -482,12 +483,12 @@ function KeyModal({ t, dark, onClose }) {
   return (
     <Modal title={t.key} t={t} onClose={onClose}>
       <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-slate-800">
-        {items.map(([p, label, conds, prob, letter], i) => <div key={i} className="flex items-center gap-2 text-[11px] leading-tight min-w-0"><svg viewBox="-50 -30 80 66" className="w-14 h-12 shrink-0" fontFamily={FONT} aria-hidden="true"><PersonSymbol p={p} conds={conds || []} uid={'key' + i} ink={ink} paper={paper} proband={prob} letter={letter} /></svg><span className="min-w-0">{label}</span></div>)}
+        {items.map(([p, label, conds, prob, letter], i) => <div key={i} className="flex items-center gap-2 text-[11px] leading-tight min-w-0"><svg viewBox="-50 -30 86 66" className="w-14 h-12 shrink-0" fontFamily={FONT} aria-hidden="true"><PersonSymbol p={p} conds={conds || []} uid={'key' + i} ink={ink} paper={paper} proband={prob} letter={letter} /></svg><span className="min-w-0">{label}</span></div>)}
         {lines.map(([svg, label], i) => <div key={'l' + i} className="flex items-center gap-1 text-[11px] leading-tight min-w-0">{svg}<span className="min-w-0">{label}</span></div>)}
         {TIES.map((k) => <div key={k} className="flex items-center gap-2 min-h-[28px] text-[11px] leading-tight min-w-0"><TieIcon type={k} dark={dark} /><span className="min-w-0">{t[k]}</span></div>)}
         <div className="flex items-center gap-2 min-h-[28px] text-[11px] leading-tight min-w-0"><svg viewBox="-26 -9 52 18" className="w-11 h-4 shrink-0" aria-hidden="true"><rect x="-24" y="-7" width="48" height="14" rx="5" fill="none" stroke={HOME_LINE(dark)} strokeWidth="1.8" strokeDasharray="6 4" /></svg><span className="min-w-0">{t.homeK}</span></div>
       </div>
-      <p className="text-[11px] text-slate-600">{t.numK}. {t.studyK}</p>
+      <p className="text-[11px] text-slate-600">{t.numK}</p>
       <p className="text-[11px] text-slate-600">{t.keySource} {REFS.map(([n, u]) => <React.Fragment key={u}><a className="text-indigo-600 underline" href={u} target="_blank" rel="noopener noreferrer">{n}</a>, </React.Fragment>)}<a className="text-indigo-600 underline" href={REF_URL} target="_blank" rel="noopener noreferrer">University of Iowa, How to Draw a Pedigree</a></p>
       <p className="text-[11px] text-slate-600">{t.disc}</p>
       <p className="text-[11px] text-slate-600">{t.privacy}</p>
@@ -716,7 +717,7 @@ function Panel({ t, lang, doc, lay, id, act, setField, setUnion, startLink, star
             {p.twin && <Seg label={t.zyg} value={p.zyg} options={[['mz', t.mz], ['dz', t.dz], ['', t.U]]} onChange={(v) => act((d) => Object.values(d.people).forEach((x) => { if (x.twin === p.twin) x.zyg = v; }))} />}
             <div role="group" aria-label={t.role}><Label>{t.role}</Label><div className="flex flex-wrap gap-1.5">
               <button disabled={id === doc.proband} onClick={() => act((d) => { d.proband = id; })} className={`${BTN} h-9 px-3`}>{t.makeProband}</button>
-              <button aria-pressed={p.study} onClick={() => setField(id, 'study', !p.study)} className={`h-9 px-3 rounded-lg border text-xs font-bold ${p.study ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`}>{t.study}</button>
+              <button data-reviewed aria-pressed={p.reviewed} onClick={() => setField(id, 'reviewed', !p.reviewed)} className={`h-9 px-3 rounded-lg border text-xs font-bold ${p.reviewed ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`}>{t.reviewed}</button>
               <button aria-pressed={p.consultand} onClick={() => setField(id, 'consultand', !p.consultand)} className={`h-9 px-3 rounded-lg border text-xs font-bold ${p.consultand ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`}>{t.consultand}</button>
             </div></div>
             <div role="group" aria-label={t.position}><Label>{t.position}</Label><p className="text-[11px] text-slate-600 mb-1.5">{t.posHint}</p><div className="flex gap-1.5">{[[-60, I.left, t.nudgeL], [60, I.right, t.nudgeR]].map(([n, ic, l]) => <button key={n} data-nudge={n} onClick={() => nudge(n)} className={`${BTN} h-9 px-3`}><Icon d={ic} className="w-3.5 h-3.5" />{l}</button>)}</div></div>
@@ -869,7 +870,7 @@ function Canvas({ doc, lay, labels, t, dark, sel, onPick, onClear, linking, onLa
         {W > 0 && <svg width={W} height={H} aria-label={t.canvas} role="group" className="block"><g transform={`translate(${v.x},${v.y}) scale(${v.k})`}><Drawing doc={doc} lay={move1} labels={labels} t={t} ink={dark ? '#e2e8f0' : '#0f172a'} paper={dark ? '#151f32' : '#ffffff'} uid="m" sel={sel} onPick={onPick} onLine={linking ? null : onPick} dark={dark} /></g>{loop && <path d={`M${loop.map((p) => p.join(' ')).join('L')}Z`} fill="#6366f1" fillOpacity=".1" stroke="#6366f1" strokeWidth="2" />}</svg>}
       </div>
       <div className="absolute right-3 bottom-3 flex flex-col gap-1.5">{!onLasso && <div className="md:hidden">{ctl(I.home, t.household, onHousehold)}</div>}<div className={`${sel ? 'hidden lg:flex' : 'flex'} flex-col gap-1.5`}>{ctl(I.plus, t.zoomIn, () => zoomAt(1.25, W / 2, H / 2, true))}{ctl(I.minus, t.zoomOut, () => zoomAt(0.8, W / 2, H / 2, true))}</div>{Object.values(doc.people).some((p) => p.nudge) && <div data-tidy>{ctl(I.tidy, t.tidy, onTidy)}</div>}{ctl(I.fit, t.fit, () => setView(null))}</div>
-      {(doc.conditions.length > 0 || doc.ties.length > 0 || marks(doc, t).length > 0) && !onLasso && !(sel && window.innerWidth < 1024) && (W < 800 && rows > 4 && !legOpen ? <button data-legend onClick={() => setLegOpen(true)} className={`${BTN} absolute left-3 bottom-3 h-9 px-3`}>{t.legend}</button> : <ul ref={legend} onClick={() => setLegOpen(false)} className={`${W < 800 && rows > 4 ? 'cursor-pointer' : 'pointer-events-none'} absolute left-3 bottom-3 max-w-[60%] space-y-1 bg-white rounded-lg border border-slate-200 px-2.5 py-2 text-slate-800`}>{doc.conditions.map((c, i) => <li key={c.id} className="flex items-center gap-2 text-[11px]"><Swatch i={i} n={doc.conditions.length} size={14} /><span className="min-w-0 break-words">{c.name}</span></li>)}{marks(doc, t).map(([pic, label], i) => <li key={'m' + i} className="flex items-center gap-2 text-[11px]"><svg viewBox="-10 -10 20 20" className="w-3.5 h-3.5 shrink-0" stroke="currentColor" strokeWidth="1.6" fill="none" aria-hidden="true">{pic}<rect x="-9" y="-9" width="18" height="18" /></svg><span className="min-w-0 break-words">{label}</span></li>)}{TIES.filter((k) => doc.ties.some((x) => x.type === k)).map((k) => <li key={k} className="hidden lg:flex items-center gap-2 text-[11px]"><TieIcon type={k} dark={dark} /><span className="min-w-0 break-words">{t[k]}</span></li>)}</ul>)}
+      {(doc.conditions.length > 0 || doc.ties.length > 0 || marks(doc, t).length > 0) && !onLasso && !(sel && window.innerWidth < 1024) && (W < 800 && rows > 4 && !legOpen ? <button data-legend onClick={() => setLegOpen(true)} className={`${BTN} absolute left-3 bottom-3 h-9 px-3`}>{t.legend}</button> : <ul ref={legend} onClick={() => setLegOpen(false)} className={`${W < 800 && rows > 4 ? 'cursor-pointer' : 'pointer-events-none'} absolute left-3 bottom-3 max-w-[60%] space-y-1 bg-white rounded-lg border border-slate-200 px-2.5 py-2 text-slate-800`}>{doc.conditions.map((c, i) => <li key={c.id} className="flex items-center gap-2 text-[11px]"><Swatch i={i} n={doc.conditions.length} size={14} /><span className="min-w-0 break-words">{c.name}</span></li>)}{marks(doc, t).map(([pic, label, bare], i) => <li key={'m' + i} className="flex items-center gap-2 text-[11px]"><svg viewBox="-10 -10 20 20" className="w-3.5 h-3.5 shrink-0" stroke="currentColor" strokeWidth="1.6" fill="none" aria-hidden="true">{pic}{!bare && <rect x="-9" y="-9" width="18" height="18" />}</svg><span className="min-w-0 break-words">{label}</span></li>)}{TIES.filter((k) => doc.ties.some((x) => x.type === k)).map((k) => <li key={k} className="hidden lg:flex items-center gap-2 text-[11px]"><TieIcon type={k} dark={dark} /><span className="min-w-0 break-words">{t[k]}</span></li>)}</ul>)}
     </div>
   );
 }
