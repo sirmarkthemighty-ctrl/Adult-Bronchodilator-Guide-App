@@ -16,3 +16,7 @@
 !/.gitattributes
 !/LICENSE
 !/NOTICE
+!/pedigree.html
+!/pedigree-src/
+!/.claude/build-pedigree.js
+!/.claude/test-pedigree.js
