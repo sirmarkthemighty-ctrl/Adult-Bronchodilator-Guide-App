@@ -98,6 +98,24 @@ window.__pedigreeTests = async () => {
     saveHome(d, d.homes[1].id, 'B', []);
     ok('empty household is removed', d.homes.length === 1);
   }
+  // movement: every frame between two drawings is valid, starts at the old one and ends at the new one
+  {
+    const area = (h) => h.f.reduce((n, v) => n + (v < 0), 0);
+    const g0 = buildFamily({ ...none, brothers: 1, sisters: 1, pUncles: 1 }), ids = Object.keys(g0.people), u0 = parentsOf(g0, 'p1');
+    saveHome(g0, 'x', '', ['p1']);
+    const g1 = cloneDoc(g0); saveHome(g1, g1.homes[0].id, '', ['p1', u0.a, u0.b]);
+    const A = lay(g0), B = lay(g1), frames = [0, 0.1, 0.25, 0.4, 0.5, 0.6, 0.75, 0.9, 1].map((p) => area(mixLayout(g1, A, B, p).homes[0]));
+    ok('household outline starts from the old shape', Math.abs(frames[0] - area(A.homes[0])) <= 2, frames);
+    ok('household outline only grows while people are added', frames.every((n, i) => !i || n >= frames[i - 1]) && frames[8] === area(B.homes[0]), frames);
+    const step = Math.max(...Array.from({ length: 42 }, (_, i) => area(mixLayout(g1, A, B, (i + 1) / 42).homes[0]) - area(mixLayout(g1, A, B, i / 42).homes[0])));
+    ok('household outline never jumps', step < (frames[8] - frames[0]) * 0.2, `${step} of ${frames[8] - frames[0]}`);
+    const back = [0, 0.3, 0.6, 1].map((p) => area(mixLayout(g0, B, A, p).homes[0]));
+    ok('household outline draws back when people are removed', back.every((n, i) => !i || n <= back[i - 1]) && back[3] === area(A.homes[0]), back);
+    const g2 = cloneDoc(g1); g2.homes = []; addGrandparents(g2, u0.a, 0); addTwin(g2, 'p1'); setTie(g2, 'p1', u0.a, 'conflict'); removePerson(g2, ids.find((x) => u0.children.includes(x) && x !== 'p1'));
+    const C = lay(g2), half = mixLayout(g2, B, C, 0.4), again = mixLayout(g2, half, C, 0.4);
+    ok('people, lines and outlines move together, also when interrupted', [half, again].every((m) => Object.keys(g2.people).every((x) => isFinite(m.pos[x].x + m.pos[x].y)) && m.couples.length === Object.keys(g2.unions).length && !/NaN|undefined/.test(JSON.stringify([m.couples, m.ties, m.y, m.homes.map((h) => h.loops)]))));
+    ok('a closed household shrinks away', half.homes.length === 1 && half.homes[0].gone && area(half.homes[0]) < area(B.homes[0]) && mixLayout(g2, B, C, 1).homes.length === 0);
+  }
   const homeCheck = (g) => { const v = lay(g); return v.homes.every((q) => Object.keys(v.pos).every((p) => inLoops(q.loops, v.pos[p].x, v.pos[p].y) === q.members.includes(p))); };
 
   // deletion
