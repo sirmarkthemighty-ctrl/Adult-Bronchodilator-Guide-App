@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Bedside UI base (see bronchodilator-src/BEDSIDE-UI.md) */
+html, body { margin: 0; height: 100%; background: #f1f5f9; }
+html.dark, html.dark body { background: #0b1220; color-scheme: dark; }
+#root { height: 100%; }
+.app { height: 100vh; height: 100dvh; }
+
+:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+html.dark :focus-visible { outline-color: #a5b4fc; }
+.shadow-sm { box-shadow: 0 0 2px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.14); }
+button, input, select, textarea, summary { transition: color .15s ease, background-color .15s ease, border-color .15s ease, filter .1s ease; }
+button:active:not(:disabled) { filter: brightness(.93); }
+button:disabled { opacity: .4; cursor: not-allowed; }
+.hide-scrollbar { scrollbar-width: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+
+@keyframes dlg-fade { from { opacity: 0; } }
+[role="dialog"], .toast { animation: dlg-fade .18s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  [role="dialog"], .toast { animation: none; }
+  button, input, select, textarea, summary { transition: none; }
+}
+
+/* Drawing area */
+.canvas { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.canvas .person { cursor: pointer; outline: none; }
+.canvas.linking .person { cursor: crosshair; }
+.canvas .person .halo { opacity: 0; }
+.canvas .person:hover .halo { opacity: .5; }
+.canvas .person:focus-visible .halo, .canvas .person.sel .halo { opacity: 1; }
+
+/* The printed sheet is a separate, always-light copy of the drawing */
+#sheet { position: absolute; left: -99999px; top: 0; width: 1000px; }
+@page { size: A4 landscape; margin: 10mm; }
+@media print {
+  html, body, html.dark, html.dark body { background: #fff !important; height: auto; }
+  .app { display: none !important; }
+  #sheet { position: static; width: auto; }
+  #sheet svg { display: block; width: 100%; height: auto; max-height: 185mm; }
+}
