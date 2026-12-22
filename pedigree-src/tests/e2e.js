@@ -76,6 +76,30 @@ window.__pedigreeTests = async () => {
   ok('relatives by side: layout rules', !check(d), check(d));
   ok('everyone has a relationship in both languages', Object.keys(d.people).every((x) => x === 'p1' || (rel(x) && rel(x, 'th') && !/undefined|null/.test(rel(x) + rel(x, 'th')))));
 
+  // genogram: relationship lines and households
+  d = buildFamily({ ...none, brothers: 2, pUncles: 1, mAunts: 1 });
+  {
+    const [f, m] = fatherMother(d, parentsOf(d, 'p1')), bro1 = parentsOf(d, 'p1').children[1], gm = fatherMother(d, parentsOf(d, m))[1];
+    setTie(d, 'p1', m, 'conflict'); setTie(d, m, 'p1', 'close'); setTie(d, f, m, 'conflict'); setTie(d, gm, 'p1', 'cutoff');
+    ok('one relationship line per pair', d.ties.length === 3 && d.ties.some((x) => x.type === 'close'));
+    ok('no relationship with oneself', !setTie(d, f, f, 'close'));
+    l = lay(d);
+    ok('relationship lines are drawn', l.ties.every((x) => x.pts.length > 10 && x.pts.flat().every(isFinite)));
+    const pq = l.ties.find((x) => x.type === 'conflict'), mid = pq.pts[pq.pts.length >> 1];
+    ok('line between partners is clear of the partner line', Math.abs(mid[1] - l.pos[f].y) > 20, mid);
+    saveHome(d, null, '', ['p1', m, gm]); saveHome(d, null, 'B', [f]);
+    ok('two households', d.homes.length === 2);
+    ok('households: files', JSON.stringify(parseDoc(JSON.stringify(d)).homes) === JSON.stringify(d.homes) && parseDoc(JSON.stringify(d)).ties.length === 3);
+    ok('refuses unknown household members', throws(() => { const b = cloneDoc(d); b.homes[0].members.push('p999'); parseDoc(JSON.stringify(b)); }));
+    const old = cloneDoc(d); delete old.ties; delete old.homes; delete parentsOf(old, 'p1').status; parentsOf(old, 'p1').sep = true;
+    const now = parseDoc(JSON.stringify(old));
+    ok('older saved files still open', parentsOf(now, 'p1').status === 'sep' && now.homes.length === 0);
+    removePerson(d, bro1);
+    saveHome(d, d.homes[1].id, 'B', []);
+    ok('empty household is removed', d.homes.length === 1);
+  }
+  const homeCheck = (g) => { const v = lay(g); return v.homes.every((q) => Object.keys(v.pos).every((p) => inLoops(q.loops, v.pos[p].x, v.pos[p].y) === q.members.includes(p))); };
+
   // deletion
   d = buildFamily({ ...none, mAunts: 1 });
   const mum = parentsOf(d, d.proband).b, a = parentsOf(d, mum).children.find((c) => c !== mum);
@@ -111,6 +135,14 @@ window.__pedigreeTests = async () => {
     const t0 = performance.now(), r = check(f);
     slow = Math.max(slow, performance.now() - t0);
     if (r) bad[r] = (bad[r] || 0) + 1;
+    // households picked at random: members inside, everyone else outside
+    const all0 = Object.keys(f.people);
+    if (k % 3 === 0) {
+      saveHome(f, null, '', all0.filter(() => rnd(3) === 0).concat(f.proband).filter((x, i, a) => a.indexOf(x) === i));
+      if (all0.length > 1) setTie(f, all0[0], all0[rnd(all0.length - 1) + 1], TIES[rnd(TIES.length)]);
+      if (!homeCheck(f)) bad.household = (bad.household || 0) + 1;
+      if (lay(f).ties.some((x) => x.pts.length < 5)) bad.tie = (bad.tie || 0) + 1;
+    }
     if (Object.keys(f.people).some((x) => x !== f.proband && ['en', 'th'].some((l) => { const w = relationTo(f, x, l); return !w || /undefined|null|NaN/.test(w); }))) bad.relationship = (bad.relationship || 0) + 1;
     if (throws(() => parseDoc(JSON.stringify(f)))) bad.reopen = (bad.reopen || 0) + 1;
   }
@@ -144,5 +176,14 @@ window.__pedigreeTests = async () => {
   ok('undo', all('[data-person]').length === 9);
   $('[data-tool=redo]').click(); await tick();
   ok('redo', all('[data-person]').length === 11);
+  $('[data-tie-type=conflict]').click(); await tick();
+  const other = all('[data-person]').find((x) => !x.classList.contains('sel'));
+  other.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await tick();
+  ok('relationship added from the panel', $('[data-tie-row]') && $('.canvas [data-tie=conflict]') && $('#sheet').textContent.includes('Conflict'));
+  $('[data-new-home]').click(); await tick();
+  all('[data-person]').slice(0, 2).forEach((x) => x.setAttribute('data-t', '1'));
+  for (const x of all('[data-t]')) { x.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await tick(); }
+  $('[data-home-done]').click(); await tick();
+  ok('household added by tapping', $('.canvas [data-home]') && $('#sheet').textContent.includes('Home 1'));
   return out;
 };

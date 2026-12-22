@@ -9,6 +9,7 @@ const I = {
   save: 'M12 3v12|M7 10l5 5 5-5|M5 21h14', image: 'M3 5h18v14H3z|M3 16l5-5 4 4 3-3 6 6', print: 'M6 9V3h12v6|M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2|M6 14h12v7H6z',
   info: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20|M12 16v-4|M12 8h.01', edit: 'M12 20h9|M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', file: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z|M14 2v6h6',
   sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8|M12 2v2|M12 20v2|M4.9 4.9l1.4 1.4|M17.7 17.7l1.4 1.4|M2 12h2|M20 12h2|M6.3 17.7l-1.4 1.4|M19.1 4.9l-1.4 1.4', moon: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z',
+  home: 'M3 11l9-8 9 8|M5 9.5V21h14V9.5|M10 21v-6h4v6',
   left: 'M15 18l-6-6 6-6', right: 'M9 18l6-6-6-6', trash: 'M3 6h18|M8 6V4h8v2|M19 6l-1 14H6L5 6', link: 'M9 12h6|M8 7H7a5 5 0 0 0 0 10h1|M16 7h1a5 5 0 0 1 0 10h-1',
 };
 
@@ -51,7 +52,7 @@ const TEXT = {
     gene: 'Gene status', none: 'None', carrier: 'Carrier', presym: 'Presymptomatic', notes: 'Notes', notesPh: 'Cause of death, test result',
     more: 'More', role: 'Role', proband: 'Proband', makeProband: 'Set as proband', consultand: 'Consultand', adopted: 'Adoption', in: 'Adopted in', out: 'Adopted out', count: 'Number of people in this symbol',
     order: 'Birth order', earlier: 'Move left', later: 'Move right', zyg: 'Twin type', mz: 'Identical', dz: 'Fraternal',
-    withP: 'Partner', sep: 'Separated', consang: 'Consanguineous', childless: 'No children', choice: 'By choice', infertile: 'Infertile', linkP: 'Link to a person already drawn',
+    withP: 'Partner', pStatus: 'Partner status', together: 'Married', cohab: 'Living together', sep: 'Separated', div: 'Divorced', ties: 'Relationship with another person', tieHint: { any: 'Tap the person they have this relationship with:', abuse: 'Tap the person who is harmed by' }, close: 'Close', fused: 'Very close', distant: 'Distant', conflict: 'Conflict', closeConflict: 'Close but in conflict', cutoff: 'Cut off', abuse: 'Abuse', abuseBy: 'Abuse by this person', by: 'by', tieDel: 'Remove relationship', household: 'Household', homes: 'Lives in', newHome: 'New household', homeHint: 'Circle the people in this home, or tap each one', homeName: 'Household name', homeN: (n) => `Home ${n}`, chosen: (n) => `${n} selected`, homeK: 'People living in the same home', consang: 'Consanguineous', childless: 'No children', choice: 'By choice', infertile: 'Infertile', linkP: 'Link to a person already drawn',
     clear: 'Clear details', del: 'Delete', delMore: (n) => `Delete (${n} people)`, removed: (n) => (n === 1 ? 'Deleted 1 person' : `Deleted ${n} people`), linkBad: 'These two cannot be linked as partners',
     quick: 'New pedigree', quickSub: 'Enter the family size. You can change everything later.', patient: 'Patient (proband)', brothers: 'Brothers', sisters: 'Sisters', sons: 'Sons', daughters: 'Daughters',
     gp: 'Include grandparents', pUncles: "Father's brothers", pAunts: "Father's sisters", mUncles: "Mother's brothers", mAunts: "Mother's sisters", create: 'Draw pedigree', replace: 'This replaces the current drawing. You can undo it.',
@@ -59,7 +60,7 @@ const TEXT = {
     bad: 'This file is not a pedigree saved from this tool', opened: 'Pedigree opened', saved: 'File saved', imgFail: 'The image could not be made. Use Print instead.', png: 'PNG image', svg: 'SVG (editable)',
     privacy: 'Nothing is uploaded. The drawing stays in this browser tab until you close it, so save a file to keep it.',
     disc: 'Drawing aid for healthcare professionals. Check the pedigree against the history before using it.',
-    keySource: 'Symbols follow common pedigree conventions. Reference:', couple: 'Partners', sepL: 'Separated', consL: 'Consanguineous', twinsMz: 'Identical twins', twinsDz: 'Fraternal twins', unkTwin: 'Twins, type unknown', affected: 'Affected', several: 'Several people', probandK: 'Proband (P): first affected person to seek care', consK: 'Consultand: person asking for advice', adoptK: 'Adopted (dashed line = adopted in)', numK: 'Roman numeral = generation, number = person',
+    keySource: 'Symbols follow common pedigree conventions. Reference:', couple: 'Married or partners', consL: 'Consanguineous', twinsMz: 'Identical twins', twinsDz: 'Fraternal twins', unkTwin: 'Twins, type unknown', affected: 'Affected', several: 'Several people', probandK: 'Proband (P): first affected person to seek care', consK: 'Consultand: person asking for advice', adoptK: 'Adopted (dashed line = adopted in)', numK: 'Roman numeral = generation, number = person',
     kin: { '1,1': 'siblings', '1,2': 'uncle/aunt and niece/nephew', '2,2': '1st cousins', '2,3': '1st cousins once removed', '3,3': '2nd cousins', '3,4': '2nd cousins once removed', '4,4': '3rd cousins' }, related: 'related',
     dxAt: 'dx', yr: 'y', dAt: 'd.',
   },
@@ -75,7 +76,7 @@ const TEXT = {
     gene: 'สถานะยีน', none: 'ไม่มี', carrier: 'พาหะ', presym: 'มียีน ยังไม่มีอาการ', notes: 'หมายเหตุ', notesPh: 'สาเหตุการเสียชีวิต ผลตรวจ',
     more: 'เพิ่มเติม', role: 'บทบาท', proband: 'Proband', makeProband: 'ตั้งเป็น proband', consultand: 'ผู้ขอคำปรึกษา', adopted: 'บุตรบุญธรรม', in: 'รับเข้ามา', out: 'ยกให้ผู้อื่น', count: 'จำนวนคนในสัญลักษณ์นี้',
     order: 'ลำดับการเกิด', earlier: 'เลื่อนซ้าย', later: 'เลื่อนขวา', zyg: 'ชนิดแฝด', mz: 'แฝดเหมือน', dz: 'แฝดต่างไข่',
-    withP: 'คู่', sep: 'แยกทาง', consang: 'แต่งงานในเครือญาติ', childless: 'ไม่มีบุตร', choice: 'โดยตั้งใจ', infertile: 'มีบุตรยาก', linkP: 'เชื่อมกับคนที่อยู่ในแผนผังแล้ว',
+    withP: 'คู่', pStatus: 'สถานะคู่', together: 'แต่งงาน', cohab: 'อยู่กินด้วยกัน', sep: 'แยกกันอยู่', div: 'หย่า', ties: 'ความสัมพันธ์กับบุคคลอื่น', tieHint: { any: 'แตะคนที่มีความสัมพันธ์นี้กับ', abuse: 'แตะผู้ที่ถูกกระทำโดย' }, close: 'ใกล้ชิด', fused: 'ใกล้ชิดมาก', distant: 'ห่างเหิน', conflict: 'ขัดแย้ง', closeConflict: 'ใกล้ชิดแต่ขัดแย้ง', cutoff: 'ตัดขาด', abuse: 'ทำร้าย', abuseBy: 'คนนี้เป็นผู้ทำร้าย', by: 'โดย', tieDel: 'ลบความสัมพันธ์', household: 'ครัวเรือน', homes: 'อาศัยอยู่ใน', newHome: 'เพิ่มครัวเรือน', homeHint: 'วาดวงรอบคนที่อยู่บ้านเดียวกัน หรือแตะทีละคน', homeName: 'ชื่อครัวเรือน', homeN: (n) => `บ้าน ${n}`, chosen: (n) => `เลือก ${n} คน`, homeK: 'คนที่อยู่บ้านเดียวกัน', consang: 'แต่งงานในเครือญาติ', childless: 'ไม่มีบุตร', choice: 'โดยตั้งใจ', infertile: 'มีบุตรยาก', linkP: 'เชื่อมกับคนที่อยู่ในแผนผังแล้ว',
     clear: 'ล้างข้อมูล', del: 'ลบ', delMore: (n) => `ลบ (${n} คน)`, removed: (n) => `ลบแล้ว ${n} คน`, linkBad: 'เชื่อมสองคนนี้เป็นคู่กันไม่ได้',
     quick: 'สร้างพงศาวลีใหม่', quickSub: 'ใส่จำนวนคนในครอบครัว แก้ไขภายหลังได้ทั้งหมด', patient: 'ผู้ป่วย (proband)', brothers: 'พี่/น้องชาย', sisters: 'พี่/น้องสาว', sons: 'ลูกชาย', daughters: 'ลูกสาว',
     gp: 'รวมปู่ย่าตายาย', pUncles: 'พี่/น้องชายของพ่อ', pAunts: 'พี่/น้องสาวของพ่อ', mUncles: 'พี่/น้องชายของแม่', mAunts: 'พี่/น้องสาวของแม่', create: 'วาดพงศาวลี', replace: 'แผนผังปัจจุบันจะถูกแทนที่ กดเลิกทำได้',
@@ -83,7 +84,7 @@ const TEXT = {
     bad: 'ไฟล์นี้ไม่ใช่พงศาวลีที่บันทึกจากเครื่องมือนี้', opened: 'เปิดพงศาวลีแล้ว', saved: 'บันทึกไฟล์แล้ว', imgFail: 'สร้างรูปภาพไม่สำเร็จ ให้ใช้การพิมพ์แทน', png: 'รูปภาพ PNG', svg: 'SVG (แก้ไขได้)',
     privacy: 'ไม่มีการส่งข้อมูลออก แผนผังอยู่ในแท็บนี้จนกว่าจะปิด ให้บันทึกไฟล์หากต้องการเก็บไว้',
     disc: 'เครื่องมือช่วยวาดสำหรับบุคลากรทางการแพทย์ ตรวจสอบกับประวัติก่อนนำไปใช้',
-    keySource: 'สัญลักษณ์ตามหลักการเขียนพงศาวลีทั่วไป อ้างอิง:', couple: 'คู่', sepL: 'แยกทาง', consL: 'แต่งงานในเครือญาติ', twinsMz: 'แฝดเหมือน', twinsDz: 'แฝดต่างไข่', unkTwin: 'แฝด ไม่ทราบชนิด', affected: 'เป็นโรค', several: 'หลายคน', probandK: 'Proband (P): ผู้ป่วยคนแรกที่มารับการรักษา', consK: 'ผู้ขอคำปรึกษา (consultand)', adoptK: 'บุตรบุญธรรม (เส้นประ = รับเข้ามา)', numK: 'เลขโรมัน = รุ่น, ตัวเลข = บุคคล',
+    keySource: 'สัญลักษณ์ตามหลักการเขียนพงศาวลีทั่วไป อ้างอิง:', couple: 'คู่', consL: 'แต่งงานในเครือญาติ', twinsMz: 'แฝดเหมือน', twinsDz: 'แฝดต่างไข่', unkTwin: 'แฝด ไม่ทราบชนิด', affected: 'เป็นโรค', several: 'หลายคน', probandK: 'Proband (P): ผู้ป่วยคนแรกที่มารับการรักษา', consK: 'ผู้ขอคำปรึกษา (consultand)', adoptK: 'บุตรบุญธรรม (เส้นประ = รับเข้ามา)', numK: 'เลขโรมัน = รุ่น, ตัวเลข = บุคคล',
     kin: { '1,1': 'พี่น้อง', '1,2': 'ลุงป้าน้าอากับหลาน', '2,2': 'ลูกพี่ลูกน้อง (1st cousins)', '2,3': '1st cousins once removed', '3,3': '2nd cousins', '3,4': '2nd cousins once removed', '4,4': '3rd cousins' }, related: 'เป็นญาติกัน',
     dxAt: 'วินิจฉัย', yr: 'ปี', dAt: 'เสียชีวิต',
   },
@@ -151,22 +152,60 @@ function PersonSymbol({ p, conds, uid, ink, paper, proband }) {
   );
 }
 
+const TIE_COLOR = (type, dark) => (type === 'close' || type === 'fused' ? (dark ? '#34d399' : '#047857') : type === 'distant' || type === 'cutoff' ? (dark ? '#fbbf24' : '#b45309') : dark ? '#fb7185' : '#be123c');
+// Each relationship has its own pattern as well as a colour, so it still reads on a black-and-white print
+function TieLine({ type, pts, dark }) {
+  if (pts.length < 3) return null;
+  const n = pts.length, nor = (i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
+  const off = (i, o) => { const [x, y] = nor(i); return `${(pts[i][0] + x * o).toFixed(1)} ${(pts[i][1] + y * o).toFixed(1)}`; };
+  const line = (o, i0 = 0, i1 = n) => { let d = ''; for (let i = i0; i < i1; i++) d += (i === i0 ? 'M' : 'L') + off(i, o); return d; };
+  const zig = (amp, end = n) => { let d = 'M' + off(0, 0), s = 1; for (let i = 2; i < end - 2; i += 3) { d += 'L' + off(i, amp * s); s = -s; } return d + 'L' + off(end - 1, 0); };
+  const c = TIE_COLOR(type, dark), h = n >> 1;
+  const d = {
+    close: () => line(-2.2) + line(2.2), fused: () => line(-4) + line(0) + line(4), distant: () => line(0), conflict: () => zig(4.5), closeConflict: () => line(-6) + line(6) + zig(4),
+    cutoff: () => `${line(0, 0, h - 2)}${line(0, h + 3)}M${off(h - 3, -7)}L${off(h - 3, 7)}M${off(h + 3, -7)}L${off(h + 3, 7)}`, abuse: () => zig(4.5, Math.max(6, n - 4)),
+  }[type]();
+  return (
+    <g fill="none" stroke={c} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" data-tie={type}>
+      <path d={d} strokeDasharray={type === 'distant' ? '1 6' : undefined} strokeWidth={type === 'distant' ? 2.6 : 1.8} />
+      {type === 'abuse' && <path d={`M${off(n - 1, 0)}L${off(Math.max(0, n - 6), 6)}L${off(Math.max(0, n - 6), -6)}Z`} fill={c} />}
+    </g>
+  );
+}
+const TIE_SAMPLE = Array.from({ length: 24 }, (_, i) => [i * 2 - 23, 0]);
+const TieIcon = ({ type, dark }) => <svg viewBox="-26 -9 52 18" className="w-11 h-4 shrink-0" aria-hidden="true"><TieLine type={type} pts={TIE_SAMPLE} dark={dark} /></svg>;
+const HOME_LINE = (dark) => (dark ? '#94a3b8' : '#475569');
+
+function Home({ m, t, i, dark, paper, name }) {
+  if (!m.loops.length) return null;
+  const d = m.loops.map((l) => { const mid = l.map((p, k) => { const q = l[(k + 1) % l.length]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }); return `M${mid[l.length - 1].map((v) => v.toFixed(1)).join(' ')}` + l.map((p, k) => `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mid[k][0].toFixed(1)} ${mid[k][1].toFixed(1)}`).join('') + 'Z'; }).join('');
+  const all = m.loops.flat(), top = Math.min(...all.map((p) => p[1])), x = Math.min(...all.filter((p) => p[1] < top + 2).map((p) => p[0]));
+  return (
+    <g data-home={m.id}>
+      {!name && <path d={d} fill={HOME_LINE(dark)} fillOpacity=".08" fillRule="evenodd" stroke={HOME_LINE(dark)} strokeWidth="1.8" strokeDasharray="7 5" />}
+      {name && <text x={x + 2} y={top - 5} fontSize="11" fontWeight="700" fill={HOME_LINE(dark)} stroke={paper} strokeWidth="3" paintOrder="stroke">{m.name || t.homeN(i + 1)}</text>}
+    </g>
+  );
+}
+
 function Couple({ c, doc, lay, ink, t }) {
   const r = SYM / 2, out = [];
-  const lines = (d) => out.push(<path key={'l' + out.length} d={d} />);
+  const dash = c.u.status === 'cohab' ? '6 5' : undefined;
+  const lines = (d, dashed) => out.push(<path key={'l' + out.length} d={d} strokeDasharray={dashed ? dash : undefined} />);
   const { l, r: rt } = c;
   if (c.liftY != null) {
-    const go = (o) => lines(`M${l.x + 7} ${l.y - r + 2}V${c.liftY + o}H${rt.x - 7}V${rt.y - r + 2}`);
+    const go = (o) => lines(`M${l.x + 7} ${l.y - r + 2}V${c.liftY + o}H${rt.x - 7}V${rt.y - r + 2}`, true);
     go(0); if (c.consang) out.push(<path key="c2" d={`M${l.x + 7} ${c.liftY - 4}H${rt.x - 7}`} />);
   } else if (l.y === rt.y) {
-    (c.consang ? [-2.5, 2.5] : [0]).forEach((o) => lines(`M${l.x + r - 1} ${l.y + o}H${rt.x - r + 1}`));
+    (c.consang ? [-2.5, 2.5] : [0]).forEach((o) => lines(`M${l.x + r - 1} ${l.y + o}H${rt.x - r + 1}`, true));
   } else {
     // partners from different generations
     const len = Math.hypot(rt.x - l.x, rt.y - l.y) || 1, ux = (rt.x - l.x) / len, uy = (rt.y - l.y) / len;
-    (c.consang ? [-2.5, 2.5] : [0]).forEach((o) => lines(`M${l.x + ux * r - uy * o} ${l.y + uy * r + ux * o}L${rt.x - ux * r - uy * o} ${rt.y - uy * r + ux * o}`));
+    (c.consang ? [-2.5, 2.5] : [0]).forEach((o) => lines(`M${l.x + ux * r - uy * o} ${l.y + uy * r + ux * o}L${rt.x - ux * r - uy * o} ${rt.y - uy * r + ux * o}`, true));
   }
   const my = c.from, k = c.kids;
-  if (c.u.sep) { const sx = (c.dx + rt.x - (c.liftY != null ? 7 : r)) / 2; lines(`M${sx - 6} ${my + 8}L${sx} ${my - 8}M${sx} ${my + 8}L${sx + 6} ${my - 8}`); }
+  // genogram marks: one stroke = separated, two = divorced
+  if (c.u.status === 'sep' || c.u.status === 'div') { const sx = (c.dx + rt.x - (c.liftY != null ? 7 : r)) / 2; lines(c.u.status === 'sep' ? `M${sx - 3} ${my + 8}L${sx + 3} ${my - 8}` : `M${sx - 6} ${my + 8}L${sx} ${my - 8}M${sx} ${my + 8}L${sx + 6} ${my - 8}`); }
   if (c.u.childless && !k) {
     const e = my + 34;
     lines(`M${c.dx} ${my}V${e}M${c.dx - 7} ${e + 4}L${c.dx + 5} ${e - 6}M${c.dx - 5} ${e + 8}L${c.dx + 7} ${e - 2}`);
@@ -199,21 +238,24 @@ function Couple({ c, doc, lay, ink, t }) {
   );
 }
 
-function Drawing({ doc, lay, labels, t, ink, paper, uid, sel, onPick }) {
+function Drawing({ doc, lay, labels, t, ink, paper, uid, sel, onPick, dark }) {
   const conds = doc.conditions;
+  const picked = (id) => (sel instanceof Set ? sel.has(id) : sel === id);
   return (
     <g fontFamily={FONT}>
+      {lay.homes.map((m, i) => <Home key={m.id} m={m} t={t} i={i} dark={dark} paper={paper} />)}
       {lay.y.map((y, g) => <text key={g} x={lay.box.x + 8} y={y + 5} fontSize="14" fontWeight="600" fill={ink}>{ROMAN[g] || g + 1}</text>)}
       {lay.couples.map((c) => <Couple key={c.id} c={c} doc={doc} lay={lay} ink={ink} t={t} />)}
+      {lay.ties.map((m) => <TieLine key={m.id} type={m.type} pts={m.pts} dark={dark} />)}
       {lay.rows.flat().map((id) => {
         const p = doc.people[id], q = lay.pos[id];
         const act = onPick ? {
-          role: 'button', tabIndex: 0, 'data-person': id,
+          role: 'button', tabIndex: 0, 'aria-pressed': picked(id), 'data-person': id,
           'aria-label': [placeName(lay, id), t[p.sex], id === doc.proband ? t.proband : '', t[p.status], p.name, p.age, ...conds.filter((c) => c.id in p.aff).map((c) => c.name)].filter(Boolean).join(', '),
           onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(id); } },
         } : {};
         return (
-          <g key={id} transform={`translate(${q.x},${q.y})`} className={onPick ? `person${sel === id ? ' sel' : ''}` : undefined} {...act}>
+          <g key={id} transform={`translate(${q.x},${q.y})`} className={onPick ? `person${picked(id) ? ' sel' : ''}` : undefined} {...act}>
             {onPick && <rect x="-32" y="-30" width="64" height="74" fill="transparent" />}
             {onPick && <rect className="halo" x="-30" y="-30" width="60" height="60" rx="14" fill="none" stroke="#6366f1" strokeWidth="2.5" />}
             <PersonSymbol p={p} conds={conds} uid={`${uid}-${id}`} ink={ink} paper={paper} proband={id === doc.proband} />
@@ -226,6 +268,7 @@ function Drawing({ doc, lay, labels, t, ink, paper, uid, sel, onPick }) {
           </g>
         );
       })}
+      {lay.homes.map((m, i) => <Home key={m.id} name m={m} t={t} i={i} dark={dark} paper={paper} />)}
     </g>
   );
 }
@@ -245,6 +288,8 @@ function Sheet({ doc, lay, labels, t }) {
   let ly = top + lay.box.h + 24;
   const legend = [];
   doc.conditions.forEach((c, i) => { const lines = wrapText(c.name, Math.floor(W / 6.8)); legend.push({ i, lines, y: ly }); ly += lines.length * 15 + 6; });
+  const kinds = TIES.filter((k) => doc.ties.some((x) => x.type === k)), tieAt = ly;
+  ly += kinds.length * 20 + (doc.homes.length ? 20 : 0);
   const H = ly + 10;
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} fontFamily={FONT}>
@@ -256,6 +301,8 @@ function Sheet({ doc, lay, labels, t }) {
         const [x, yy, w, h] = sector(i, doc.conditions.length, 7);
         return <g key={i} transform={`translate(28,${y - 4})`}><rect x={x} y={yy} width={w} height={h} fill="#0f172a" /><rect x="-7" y="-7" width="14" height="14" fill="none" stroke="#0f172a" strokeWidth="1.4" />{lines.map((s, k) => <text key={k} x="16" y={4 + k * 15} fontSize="12" fill="#0f172a">{s}</text>)}</g>;
       })}
+      {kinds.map((k, i) => <g key={k} transform={`translate(44,${tieAt + i * 20 - 4})`}><TieLine type={k} pts={TIE_SAMPLE} /><text x="32" y="4" fontSize="12" fill="#0f172a">{t[k]}</text></g>)}
+      {doc.homes.length > 0 && <g transform={`translate(44,${tieAt + kinds.length * 20 - 4})`}><rect x="-22" y="-7" width="44" height="14" rx="5" fill="none" stroke={HOME_LINE()} strokeWidth="1.6" strokeDasharray="6 4" /><text x="32" y="4" fontSize="12" fill="#0f172a">{t.homeK}</text></g>}
     </svg>
   );
 }
@@ -330,7 +377,7 @@ function QuickStart({ t, hasWork, onCreate, onClose }) {
   );
 }
 
-function KeyModal({ t, onClose }) {
+function KeyModal({ t, dark, onClose }) {
   const P = (o) => ({ ...blankPerson('k', 'M'), ...o });
   const one = [{ id: 'c1' }], ink = 'currentColor', paper = 'transparent';
   const items = [
@@ -343,7 +390,7 @@ function KeyModal({ t, onClose }) {
   const pair = <><rect x="-38" y="-9" width="18" height="18" /><circle cx="29" r="9" /></>;
   const tw = <><rect x="-27" y="6" width="16" height="16" /><rect x="11" y="6" width="16" height="16" /><path d="M0 -24V-16L-19 6M0 -16L19 6" /></>;
   const lines = [
-    line(<>{pair}<path d="M-20 0H20" /></>, t.couple), line(<>{pair}<path d="M-20 0H20M-5 7L1 -7M1 7L7 -7" /></>, t.sepL),
+    line(<>{pair}<path d="M-20 0H20" /></>, t.couple), line(<>{pair}<path d="M-20 0H20" strokeDasharray="5 4" /></>, t.cohab), line(<>{pair}<path d="M-20 0H20M-3 7L3 -7" /></>, t.sep), line(<>{pair}<path d="M-20 0H20M-5 7L1 -7M1 7L7 -7" /></>, t.div),
     line(<>{pair}<path d="M-20 -2.5H20M-20 2.5H20" /></>, t.consL), line(<><rect x="-38" y="-20" width="16" height="16" /><circle cx="30" cy="-12" r="8" /><path d="M-22 -12H22M0 -12V14M-7 18L5 8M-5 22L7 12" /><text x="11" y="23" fontSize="12" fill="currentColor" stroke="none">c</text></>, t.childK), line(<>{tw}<path d="M-10 -5H10" /></>, t.twinsMz), line(tw, t.twinsDz), line(<>{tw}<text y="2" textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor" stroke="none">?</text></>, t.unkTwin),
   ];
   return (
@@ -351,6 +398,8 @@ function KeyModal({ t, onClose }) {
       <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-slate-800">
         {items.map(([p, label, conds, prob], i) => <div key={i} className="flex items-center gap-2 text-[11px] leading-tight min-w-0"><svg viewBox="-50 -30 80 66" className="w-14 h-12 shrink-0" fontFamily={FONT} aria-hidden="true"><PersonSymbol p={p} conds={conds || []} uid={'key' + i} ink={ink} paper={paper} proband={prob} /></svg><span className="min-w-0">{label}</span></div>)}
         {lines.map(([svg, label], i) => <div key={'l' + i} className="flex items-center gap-1 text-[11px] leading-tight min-w-0">{svg}<span className="min-w-0">{label}</span></div>)}
+        {TIES.map((k) => <div key={k} className="flex items-center gap-2 min-h-[28px] text-[11px] leading-tight min-w-0"><TieIcon type={k} dark={dark} /><span className="min-w-0">{t[k]}</span></div>)}
+        <div className="flex items-center gap-2 min-h-[28px] text-[11px] leading-tight min-w-0"><svg viewBox="-26 -9 52 18" className="w-11 h-4 shrink-0" aria-hidden="true"><rect x="-24" y="-7" width="48" height="14" rx="5" fill="none" stroke={HOME_LINE(dark)} strokeWidth="1.8" strokeDasharray="6 4" /></svg><span className="min-w-0">{t.homeK}</span></div>
       </div>
       <p className="text-[11px] text-slate-600">{t.numK}. {t.studyK}</p>
       <p className="text-[11px] text-slate-600">{t.keySource} <a className="text-indigo-600 underline" href={REF_URL} target="_blank" rel="noopener noreferrer">University of Iowa, How to Draw a Pedigree</a></p>
@@ -374,7 +423,7 @@ function DetailsModal({ t, doc, setMeta, showNames, setShowNames, showRel, setSh
 }
 
 /* ---------- Person panel ---------- */
-function Panel({ t, lang, doc, lay, id, act, setField, setUnion, startLink, onClose }) {
+function Panel({ t, lang, doc, lay, id, act, setField, setUnion, startLink, startTie, editHome, dark, onClose }) {
   const p = doc.people[id], pu = parentsOf(doc, id), us = unionsOf(doc, id);
   const [uid, setUid] = useState('');
   const [cond, setCond] = useState('');
@@ -469,13 +518,32 @@ function Panel({ t, lang, doc, lay, id, act, setField, setUnion, startLink, onCl
             <div>
               <Label>{t.withP} {placeName(lay, partnerIn(u, id))}{kinship(doc, u.a, u.b) ? ` · ${t.kin[kinship(doc, u.a, u.b).join(',')] || t.related}` : ''}</Label>
               <div className="flex flex-wrap gap-1.5">
-                {[['sep', u.sep, () => setUnion(u.id, 'sep', !u.sep)], ['consang', isConsang(doc, u), () => setUnion(u.id, 'consang', isConsang(doc, u) ? 'no' : 'yes')]].map(([k, on, go]) => <button key={k} aria-pressed={on} onClick={go} className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-semibold ${on ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`}>{t[k]}</button>)}
+                {[['consang', isConsang(doc, u), () => setUnion(u.id, 'consang', isConsang(doc, u) ? 'no' : 'yes')]].map(([k, on, go]) => <button key={k} aria-pressed={on} onClick={go} className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-semibold ${on ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`}>{t[k]}</button>)}
               </div>
             </div>
+            <Seg label={t.pStatus} value={u.status} options={UNION_STATUS.map((s) => [s, t[s || 'together']])} onChange={(v) => setUnion(u.id, 'status', v)} />
             {isConsang(doc, u) && !kinship(doc, u.a, u.b) && <Input label={t.degree} placeholder={t.degreePh} value={u.degree} onChange={(v) => act((d) => { d.unions[u.id].degree = v; }, u.id + '.degree')} maxLength={40} />}
             {!u.children.length && <Seg label={t.childless} value={u.childless} options={[['', t.none], ['choice', t.choice], ['infertile', t.infertile]]} onChange={(v) => setUnion(u.id, 'childless', v)} />}
           </div>
         ))}
+
+        <div role="group" aria-label={t.ties} className="border-t border-slate-200 pt-3">
+          <Label>{t.ties}</Label>
+          {doc.ties.filter((x) => x.a === id || x.b === id).map((x) => { const o = x.a === id ? x.b : x.a, r = relationTo(doc, o, lang); return (
+            <div key={x.id} data-tie-row className="flex items-center gap-2 text-xs text-slate-700 min-h-[36px]"><TieIcon type={x.type} dark={dark} /><span className="flex-1 min-w-0"><b>{placeName(lay, o)}</b>{r && ` ${r}`} · {t[x.type]}{x.type === 'abuse' ? ` ${t.by} ${placeName(lay, x.a)}` : ''}</span>
+              <button aria-label={`${t.tieDel}: ${placeName(lay, o)}`} title={t.tieDel} onClick={() => act((d) => { setTie(d, x.a, x.b, ''); })} className="w-8 h-9 shrink-0 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"><Icon d={I.x} className="w-3.5 h-3.5" /></button></div>
+          ); })}
+          <div className="grid grid-cols-2 gap-1.5">{TIES.map((k) => <button key={k} data-tie-type={k} onClick={() => startTie(k)} className="flex items-center gap-1.5 min-h-[38px] px-2 rounded-lg border text-left text-[11px] font-semibold leading-tight bg-white border-slate-200 text-slate-700 hover:bg-slate-50"><TieIcon type={k} dark={dark} /><span className="min-w-0">{k === 'abuse' ? t.abuseBy : t[k]}</span></button>)}</div>
+        </div>
+        <div role="group" aria-label={t.homes} className="border-t border-slate-200 pt-3">
+          <Label>{t.homes}</Label>
+          <div className="flex flex-wrap gap-1.5">
+            {doc.homes.map((m, i) => { const inn = m.members.includes(id), nm = m.name || t.homeN(i + 1); return (
+              <span key={m.id} className="inline-flex max-w-full"><button aria-pressed={inn} onClick={() => act((d) => { saveHome(d, m.id, m.name, inn ? m.members.filter((x) => x !== id) : [...m.members, id]); })} className={`min-h-[34px] px-2.5 rounded-l-lg border text-xs font-semibold break-words min-w-0 ${inn ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`}>{nm}</button><button onClick={() => editHome(m.id)} aria-label={`${t.homeName}: ${nm}`} title={t.homeName} className="w-9 rounded-r-lg border border-l-0 flex items-center justify-center shrink-0 bg-white border-slate-200 text-slate-700 hover:bg-slate-50"><Icon d={I.edit} className="w-3.5 h-3.5" /></button></span>
+            ); })}
+            <button data-new-home onClick={() => editHome(null)} className={`${BTN} min-h-[34px] px-2.5`}><Icon d={I.home} className="w-3.5 h-3.5" />{t.newHome}</button>
+          </div>
+        </div>
 
         <details className="border-t border-slate-200 pt-3">
           <summary className="text-xs font-bold text-slate-700 cursor-pointer">{t.more}</summary>
@@ -504,10 +572,11 @@ function Panel({ t, lang, doc, lay, id, act, setField, setUnion, startLink, onCl
 }
 
 /* ---------- Canvas with pan and zoom ---------- */
-function Canvas({ doc, lay, labels, t, dark, sel, onPick, onClear, linking }) {
+function Canvas({ doc, lay, labels, t, dark, sel, onPick, onClear, linking, onLasso, onHousehold }) {
   const wrap = useRef(null), ptr = useRef(new Map()), drag = useRef(null);
   const [size, setSize] = useState([0, 0]);
   const [view, setView] = useState(null); // null = fitted; otherwise {k, x, y} set by the user
+  const [loop, setLoop] = useState(null);
   const { box } = lay;
   useEffect(() => {
     const ro = new ResizeObserver(([e]) => setSize([e.contentRect.width, e.contentRect.height]));
@@ -516,12 +585,14 @@ function Canvas({ doc, lay, labels, t, dark, sel, onPick, onClear, linking }) {
   }, []);
   const [W, H] = size;
   const fitted = useMemo(() => {
-    const pad = 12, k0 = Math.min((W - pad * 2) / box.w, (H - pad * 2) / box.h, 1.4);
+    // on a wide screen the drawing starts to the right of the relationship legend
+    const side = W > 800 && doc.ties.length ? 176 : 0, WW = W - side;
+    const pad = 12, k0 = Math.min((WW - pad * 2) / box.w, (H - pad * 2) / box.h, 1.4);
     // big families stay readable: stop shrinking and keep the selected person (or the proband) in view
     const k = Math.max(k0, 0.55), c = lay.pos[sel] || lay.pos[doc.proband];
     const axis = (len, b0, bl, at) => (bl * k <= len ? (len - bl * k) / 2 - b0 * k : Math.min(pad - b0 * k, Math.max(len - pad - (b0 + bl) * k, len / 2 - at * k)));
-    return { k, x: axis(W, box.x, box.w, c.x), y: axis(H, box.y, box.h, c.y) };
-  }, [W, H, box.x, box.y, box.w, box.h, sel, lay]);
+    return { k, x: side + axis(WW, box.x, box.w, c.x), y: axis(H, box.y, box.h, c.y) };
+  }, [W, H, box.x, box.y, box.w, box.h, sel, lay, doc]);
   const v = view || fitted, cur = useRef(v);
   cur.current = v;
   const zoomAt = useCallback((f, px, py) => { const c = cur.current, k = Math.min(4, Math.max(0.1, c.k * f)), r = k / c.k; setView({ k, x: px - (px - c.x) * r, y: py - (py - c.y) * r }); }, []);
@@ -553,13 +624,23 @@ function Canvas({ doc, lay, labels, t, dark, sel, onPick, onClear, linking }) {
     ptr.current.set(e.pointerId, [e.clientX, e.clientY]);
     const g = e.target.closest('[data-person]');
     if (ptr.current.size === 1) drag.current = { x: e.clientX, y: e.clientY, moved: false, hit: g && g.getAttribute('data-person') };
-    else if (drag.current) drag.current.moved = true;
+    else if (drag.current) { drag.current.moved = true; drag.current.loop = null; setLoop(null); }
     wrap.current.setPointerCapture(e.pointerId);
   };
   const move = (e) => {
     const old = ptr.current.get(e.pointerId), dr = drag.current;
     if (!old || !dr) return;
     const now = [e.clientX, e.clientY];
+    if (onLasso && ptr.current.size === 1 && (dr.loop || !dr.moved)) {
+      // household mode: one finger draws a circle, two fingers still zoom
+      if (!dr.loop && Math.hypot(now[0] - dr.x, now[1] - dr.y) <= 6) return;
+      const b = wrap.current.getBoundingClientRect();
+      dr.loop = [...(dr.loop || [[dr.x - b.left, dr.y - b.top]]), [now[0] - b.left, now[1] - b.top]];
+      dr.moved = true;
+      setLoop(dr.loop);
+      ptr.current.set(e.pointerId, now);
+      return;
+    }
     if (ptr.current.size === 2) {
       const other = [...ptr.current.entries()].find(([i]) => i !== e.pointerId)[1], b = wrap.current.getBoundingClientRect();
       const dist = (a) => Math.hypot(a[0] - other[0], a[1] - other[1]) || 1;
@@ -575,16 +656,18 @@ function Canvas({ doc, lay, labels, t, dark, sel, onPick, onClear, linking }) {
     if (!ptr.current.delete(e.pointerId) || ptr.current.size) return;
     const dr = drag.current;
     drag.current = null;
+    setLoop(null);
+    if (e.type === 'pointerup' && dr && dr.loop && onLasso) { const c = cur.current; onLasso(Object.keys(lay.pos).filter((p) => inLoops([dr.loop], lay.pos[p].x * c.k + c.x, lay.pos[p].y * c.k + c.y))); return; }
     if (e.type === 'pointerup' && dr && !dr.moved) { if (dr.hit) onPick(dr.hit); else onClear(); }
   };
   const ctl = (ic, label, go) => <button onClick={go} aria-label={label} title={label} className={`${BTN} w-9 h-9`}><Icon d={ic} /></button>;
   return (
     <div className="relative flex-1 min-h-0 min-w-0">
       <div ref={wrap} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} className={`canvas absolute inset-0 overflow-hidden bg-white ${linking ? 'linking' : ''}`}>
-        {W > 0 && <svg width={W} height={H} aria-label={t.canvas} role="group" className="block"><g transform={`translate(${v.x},${v.y}) scale(${v.k})`}><Drawing doc={doc} lay={lay} labels={labels} t={t} ink={dark ? '#e2e8f0' : '#0f172a'} paper={dark ? '#151f32' : '#ffffff'} uid="m" sel={sel} onPick={onPick} /></g></svg>}
+        {W > 0 && <svg width={W} height={H} aria-label={t.canvas} role="group" className="block"><g transform={`translate(${v.x},${v.y}) scale(${v.k})`}><Drawing doc={doc} lay={lay} labels={labels} t={t} ink={dark ? '#e2e8f0' : '#0f172a'} paper={dark ? '#151f32' : '#ffffff'} uid="m" sel={sel} onPick={onPick} dark={dark} /></g>{loop && <path d={`M${loop.map((p) => p.join(' ')).join('L')}Z`} fill="#6366f1" fillOpacity=".1" stroke="#6366f1" strokeWidth="2" />}</svg>}
       </div>
-      <div className="absolute right-3 bottom-3 flex flex-col gap-1.5"><div className={`${sel ? 'hidden lg:flex' : 'flex'} flex-col gap-1.5`}>{ctl(I.plus, t.zoomIn, () => zoomAt(1.25, W / 2, H / 2))}{ctl(I.minus, t.zoomOut, () => zoomAt(0.8, W / 2, H / 2))}</div>{ctl(I.fit, t.fit, () => setView(null))}</div>
-      {doc.conditions.length > 0 && <ul className={`${sel ? 'hidden lg:block' : ''} absolute left-3 bottom-3 max-w-[60%] space-y-1 bg-white rounded-lg border border-slate-200 px-2.5 py-2 pointer-events-none text-slate-800`}>{doc.conditions.map((c, i) => <li key={c.id} className="flex items-center gap-2 text-[11px]"><Swatch i={i} n={doc.conditions.length} size={14} /><span className="min-w-0 break-words">{c.name}</span></li>)}</ul>}
+      <div className="absolute right-3 bottom-3 flex flex-col gap-1.5">{!onLasso && <div className="md:hidden">{ctl(I.home, t.household, onHousehold)}</div>}<div className={`${sel ? 'hidden lg:flex' : 'flex'} flex-col gap-1.5`}>{ctl(I.plus, t.zoomIn, () => zoomAt(1.25, W / 2, H / 2))}{ctl(I.minus, t.zoomOut, () => zoomAt(0.8, W / 2, H / 2))}</div>{ctl(I.fit, t.fit, () => setView(null))}</div>
+      {(doc.conditions.length > 0 || doc.ties.length > 0) && !onLasso && <ul className={`${sel || !doc.conditions.length ? 'hidden lg:block' : ''} absolute left-3 bottom-3 max-w-[60%] space-y-1 bg-white rounded-lg border border-slate-200 px-2.5 py-2 pointer-events-none text-slate-800`}>{doc.conditions.map((c, i) => <li key={c.id} className="flex items-center gap-2 text-[11px]"><Swatch i={i} n={doc.conditions.length} size={14} /><span className="min-w-0 break-words">{c.name}</span></li>)}{TIES.filter((k) => doc.ties.some((x) => x.type === k)).map((k) => <li key={k} className="hidden lg:flex items-center gap-2 text-[11px]"><TieIcon type={k} dark={dark} /><span className="min-w-0 break-words">{t[k]}</span></li>)}</ul>}
     </div>
   );
 }
@@ -607,6 +690,7 @@ function App() {
   const [sel, setSel] = useState(null);
   const [dlg, setDlg] = useState(saved ? null : 'new');
   const [link, setLink] = useState(null);
+  const [home, setHome] = useState(null); // household being drawn: {id, name, members}
   const [toast, setToast] = useState(null);
   const [menu, setMenu] = useState(false);
   const file = useRef(null), dirty = useRef(false), live = useRef(h);
@@ -628,9 +712,9 @@ function App() {
     if (msg) say(msg);
     return true;
   };
-  const load = (d) => { act(() => {}); live.current = { ...live.current, doc: refit(d) }; setH(live.current); setLink(null); };
-  const undo = () => { const c = live.current; if (c.past.length) { dirty.current = true; setToast(null); setLink(null); setH({ past: c.past.slice(0, -1), doc: c.past[c.past.length - 1], next: [c.doc, ...c.next], tag: null }); } };
-  const redo = () => { const c = live.current; if (c.next.length) { dirty.current = true; setLink(null); setH({ past: [...c.past, c.doc], doc: c.next[0], next: c.next.slice(1), tag: null }); } };
+  const load = (d) => { act(() => {}); live.current = { ...live.current, doc: refit(d) }; setH(live.current); setLink(null); setHome(null); };
+  const undo = () => { const c = live.current; if (c.past.length) { dirty.current = true; setToast(null); setLink(null); setHome(null); setH({ past: c.past.slice(0, -1), doc: c.past[c.past.length - 1], next: [c.doc, ...c.next], tag: null }); } };
+  const redo = () => { const c = live.current; if (c.next.length) { dirty.current = true; setLink(null); setHome(null); setH({ past: [...c.past, c.doc], doc: c.next[0], next: c.next.slice(1), tag: null }); } };
   const setField = (id, k, v) => act((d) => { d.people[id][k] = v; if (k === 'status' && TRIANGLE[v]) d.people[id].count = 1; }, ['age', 'name', 'notes', 'eth', 'place'].includes(k) ? `${id}.${k}` : null);
   const setUnion = (id, k, v) => act((d) => { d.unions[id][k] = v; });
 
@@ -641,7 +725,7 @@ function App() {
     const key = (e) => {
       if (dlg) return;
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
-      if (e.key === 'Escape') { if (menu) setMenu(false); else if (link) setLink(null); else setSel(null); return; }
+      if (e.key === 'Escape') { if (menu) setMenu(false); else if (home) setHome(null); else if (link) setLink(null); else setSel(null); return; }
       if (typing || !(e.ctrlKey || e.metaKey)) return;
       const k = e.key.toLowerCase();
       if (k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
@@ -653,12 +737,16 @@ function App() {
 
   const labels = useMemo(() => Object.fromEntries(Object.values(doc.people).map((p) => [p.id, labelLines(doc, p, t, showNames, showRel && lang)])), [doc, t, showNames, showRel, lang]);
   // Typing changes labels, not positions, but line counts move the rows
-  const lay = useMemo(() => layout(doc, labels), [doc, labels]);
+  const shown = useMemo(() => { if (!home) return doc; const d = { ...doc, homes: doc.homes.map((m) => ({ ...m })) }; saveHome(d, home.id, home.name, [...home.members]); return d; }, [doc, home]);
+  const lay = useMemo(() => layout(shown, labels), [shown, labels]);
+  const editHome = (id) => { const m = doc.homes.find((x) => x.id === id); setLink(null); setHome({ id, name: m ? m.name : '', members: new Set(m ? m.members : []) }); };
+  const endHome = (members) => { act((d) => { saveHome(d, home.id, home.name.trim(), members); }); setHome(null); };
 
   const pick = (id) => {
+    if (home) { const m = new Set(home.members); if (!m.delete(id)) m.add(id); setHome({ ...home, members: m }); return; }
     if (!link) { setSel(id); return; }
-    if (id === link) return;
-    if (!act((d) => linkPartners(d, link, id) && link)) say(t.linkBad);
+    if (id === link.from) return;
+    if (!act((d) => (link.type ? setTie(d, link.from, id, link.type) : linkPartners(d, link.from, id)) && link.from)) say(t.linkBad);
     setLink(null);
   };
   const toggleTheme = () => { const n = !dark; setDark(n); document.documentElement.classList.toggle('dark', n); store('localStorage', 'bdg-theme', n ? 'dark' : 'light'); };
@@ -710,21 +798,29 @@ function App() {
           </div>
           {tool('print', I.print, () => window.print())}
           {tool('details', I.edit, () => setDlg('details'))}
+          <span className="hidden md:block">{tool('household', I.home, () => editHome(null))}</span>
           <span className="flex-1" />
           <button onClick={undo} disabled={!h.past.length} aria-label={t.undo} title={`${t.undo} (Ctrl+Z)`} data-tool="undo" className={`${BTN} h-9 w-9`}><Icon d={I.undo} /></button>
           <button onClick={redo} disabled={!h.next.length} aria-label={t.redo} title={`${t.redo} (Ctrl+Y)`} data-tool="redo" className={`${BTN} h-9 w-9`}><Icon d={I.redo} /></button>
           <input ref={file} type="file" accept=".json,application/json" className="hidden" onChange={openFile} aria-hidden="true" tabIndex={-1} />
         </div>
         <main className="flex-1 min-h-0 flex flex-col lg:flex-row border-t border-slate-200 relative">
-          <Canvas doc={doc} lay={lay} labels={labels} t={t} dark={dark} sel={picked} onPick={pick} onClear={() => { if (!link) setSel(null); }} linking={!!link} />
-          {(link || !picked) && !toast && <div className="absolute top-3 left-0 right-0 flex justify-center pointer-events-none px-3"><p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-full px-3 py-1.5 flex items-center gap-2" role="status">{link ? <>{t.linkHint} {placeName(lay, link)}<button className="pointer-events-auto font-bold text-indigo-600 underline" onClick={() => setLink(null)}>{t.cancel}</button></> : t.hint}</p></div>}
+          <Canvas doc={doc} lay={lay} labels={labels} t={t} dark={dark} sel={home ? home.members : picked} onPick={pick} onClear={() => { if (!link && !home) setSel(null); }} linking={!!link || !!home} onHousehold={() => editHome(null)} onLasso={home ? (ids) => setHome({ ...home, members: new Set([...home.members, ...ids]) }) : null} />
+          {(link || home || !picked) && !toast && <div className="absolute top-3 left-0 right-0 flex justify-center pointer-events-none px-3"><p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-full px-3 py-1.5 flex items-center gap-2" role="status">{home ? t.homeHint : link ? <>{link.type ? t.tieHint[link.type] || `${t[link.type]}: ${t.tieHint.any}` : t.linkHint} {placeName(lay, link.from)}<button className="pointer-events-auto font-bold text-indigo-600 underline" onClick={() => setLink(null)}>{t.cancel}</button></> : t.hint}</p></div>}
           {toast && <div className="toast absolute top-3 left-0 right-0 flex justify-center pointer-events-none px-3 z-20"><p role="status" className="text-xs font-semibold text-slate-800 bg-white border border-slate-300 shadow-sm rounded-full px-4 py-2">{toast.text}</p></div>}
-          {picked && !link && <Panel t={t} lang={lang} doc={doc} lay={lay} id={picked} act={act} setField={setField} setUnion={setUnion} startLink={() => setLink(picked)} onClose={() => setSel(null)} />}
+          {home && (
+            <form data-home-bar onSubmit={(e) => { e.preventDefault(); endHome([...home.members]); }} className="shrink-0 lg:w-80 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 p-4 space-y-3">
+              <div className="flex items-baseline justify-between"><h2 className="text-lg font-extrabold text-slate-800">{t.household}</h2><span className="text-xs text-slate-600" aria-live="polite">{t.chosen(home.members.size)}</span></div>
+              <Input label={t.homeName} placeholder={t.homeN(home.id ? doc.homes.findIndex((m) => m.id === home.id) + 1 : doc.homes.length + 1)} value={home.name} maxLength={40} onChange={(v) => setHome({ ...home, name: v })} />
+              <div className="flex flex-wrap gap-1.5"><button data-home-done disabled={!home.members.size} className={PRIMARY}>{t.done}</button><button type="button" onClick={() => setHome(null)} className={`${BTN} h-10 px-3`}>{t.cancel}</button>{home.id && <button type="button" onClick={() => endHome([])} className="inline-flex items-center gap-1.5 h-10 px-3 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold"><Icon d={I.trash} className="w-3.5 h-3.5" />{t.del}</button>}</div>
+            </form>
+          )}
+          {picked && !link && !home && <Panel t={t} lang={lang} doc={doc} lay={lay} id={picked} act={act} setField={setField} setUnion={setUnion} startLink={() => setLink({ from: picked })} startTie={(type) => setLink({ from: picked, type })} editHome={editHome} dark={dark} onClose={() => setSel(null)} />}
         </main>
       </div>
       <div id="sheet" aria-hidden="true"><Sheet doc={doc} lay={lay} labels={labels} t={t} /></div>
       {dlg === 'new' && <QuickStart t={t} hasWork={Object.keys(doc.people).length > 1} onClose={() => setDlg(null)} onCreate={(q) => { const d = buildFamily(q); d.meta.date = today(); load(d); setSel(d.proband); setDlg(null); }} />}
-      {dlg === 'key' && <KeyModal t={t} onClose={() => setDlg(null)} />}
+      {dlg === 'key' && <KeyModal t={t} dark={dark} onClose={() => setDlg(null)} />}
       {dlg === 'details' && <DetailsModal t={t} doc={doc} setMeta={(k, v) => act((d) => { d.meta[k] = v; }, 'meta.' + k)} showNames={showNames} setShowNames={setShowNames} showRel={showRel} setShowRel={(v) => { setShowRel(v); store('localStorage', 'ped-show-rel', v ? '1' : '0'); }} onClose={() => setDlg(null)} />}
     </>
   );
