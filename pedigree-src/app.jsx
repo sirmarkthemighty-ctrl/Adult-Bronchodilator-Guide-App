@@ -64,7 +64,7 @@ const TEXT = {
     keySource: 'Symbols follow the NSGC pedigree standard (2022, corrected 2025). Relationship lines and households are genogram marks. References:', couple: 'Married or partners', consL: 'Consanguineous', twinsMz: 'Identical twins', twinsDz: 'Fraternal twins', unkTwin: 'Twins, type unknown', affected: 'Affected', several: 'Several people', probandK: 'Proband (P): first affected person to seek care', consK: 'Consultand: person asking for advice', adoptK: 'Adopted (dashed line = adopted in)', numK: 'Roman numeral = generation, number = person',
     kin: { '1,1': 'siblings', '1,2': 'uncle/aunt and niece/nephew', '2,2': '1st cousins', '2,3': '1st cousins once removed', '3,3': '2nd cousins', '3,4': '2nd cousins once removed', '4,4': '3rd cousins' }, related: 'related',
     dxAt: 'dx', yr: 'y', dAt: 'd.',
-    legend: 'Legend', export: 'Print / image', review: 'Criteria', guide: 'Short guide', example: 'See an example', exampleT: 'Made-up family', version: 'Version', full: 'Full record', shareable: 'Shareable',
+    crash: 'Something went wrong', crashDo: 'Your drawing is kept in this tab. Reload to continue; the last change may be missing.', reload: 'Reload', legend: 'Legend', export: 'Print / image', review: 'Criteria', guide: 'Short guide', example: 'See an example', exampleT: 'Made-up family', version: 'Version', full: 'Full record', shareable: 'Shareable',
     shareHides: 'Leaves out names, notes, residence, ethnicity, sex at birth, occupation, smoking, alcohol, caregiver, reasons and years, relationship lines, households and the sheet heading. Ages from 90 are shown as 90+.', shareWarn: 'This is not full anonymisation: a family can still be recognised from its shape, ages or a rare disease. Check the preview first.', fullWarn: 'Includes everything entered, such as names, abuse and conflict.', paper: 'Paper', onePage: 'One page', manyPages: (n) => `${n} pages, larger`, pageOf: (a, b, r, c) => `Page ${a} of ${b} (row ${r}, column ${c})`, preview: 'Preview',
     carrierOf: 'carrier:', carrierK: 'Lines = carrier', affectedK: 'Solid = affected', presymK: 'Upright line = gene found, no symptoms yet', common: 'Common conditions', birthSex: 'Sex assigned at birth, if different', AMAB: 'Male (AMAB)', AFAB: 'Female (AFAB)', UAAB: 'Unassigned (UAAB)', noKids: 'No children', reason: 'Reason', reasonPh: 'e.g. vasectomy',
     social: 'Social history', smoke: 'Smoking', drink: 'Alcohol', never: 'Never', ex: 'Ex-smoker', now: 'Smoker', no: 'None', yes: 'Drinks', harm: 'Harmful use', notRec: 'Not recorded', job: 'Occupation', carer: 'Main caregiver', year: 'Year married or together', endYear: 'Year separated or divorced', m_: 'm.', sep_: 'sep.', div_: 'div.',
@@ -100,7 +100,7 @@ const TEXT = {
     keySource: 'สัญลักษณ์ตามมาตรฐาน NSGC (2022 แก้ไข 2025) เส้นความสัมพันธ์และครัวเรือนเป็นสัญลักษณ์ genogram อ้างอิง:', couple: 'คู่', consL: 'แต่งงานในเครือญาติ', twinsMz: 'แฝดเหมือน', twinsDz: 'แฝดต่างไข่', unkTwin: 'แฝด ไม่ทราบชนิด', affected: 'เป็นโรค', several: 'หลายคน', probandK: 'Proband (P): ผู้ป่วยคนแรกที่มารับการรักษา', consK: 'ผู้ขอคำปรึกษา (consultand)', adoptK: 'บุตรบุญธรรม (เส้นประ = รับเข้ามา)', numK: 'เลขโรมัน = รุ่น, ตัวเลข = บุคคล',
     kin: { '1,1': 'พี่น้อง', '1,2': 'ลุงป้าน้าอากับหลาน', '2,2': 'ลูกพี่ลูกน้อง (1st cousins)', '2,3': '1st cousins once removed', '3,3': '2nd cousins', '3,4': '2nd cousins once removed', '4,4': '3rd cousins' }, related: 'เป็นญาติกัน',
     dxAt: 'วินิจฉัย', yr: 'ปี', dAt: 'เสียชีวิต',
-    legend: 'คำอธิบาย', export: 'พิมพ์/รูปภาพ', review: 'เกณฑ์', guide: 'วิธีใช้ย่อ', example: 'ดูตัวอย่าง', exampleT: 'ครอบครัวสมมติ', version: 'รูปแบบ', full: 'ข้อมูลครบ', shareable: 'สำหรับเผยแพร่',
+    crash: 'เกิดข้อผิดพลาด', crashDo: 'แผนผังยังอยู่ในแท็บนี้ โหลดใหม่เพื่อทำต่อ การแก้ไขล่าสุดอาจหายไป', reload: 'โหลดใหม่', legend: 'คำอธิบาย', export: 'พิมพ์/รูปภาพ', review: 'เกณฑ์', guide: 'วิธีใช้ย่อ', example: 'ดูตัวอย่าง', exampleT: 'ครอบครัวสมมติ', version: 'รูปแบบ', full: 'ข้อมูลครบ', shareable: 'สำหรับเผยแพร่',
     shareHides: 'ตัดชื่อ หมายเหตุ ที่อยู่ เชื้อชาติ เพศกำเนิด อาชีพ บุหรี่ แอลกอฮอล์ ผู้ดูแล เหตุผลและปี เส้นความสัมพันธ์ ครัวเรือน และหัวกระดาษออก อายุตั้งแต่ 90 ปีแสดงเป็น 90+', shareWarn: 'ไม่ใช่การทำให้ระบุตัวตนไม่ได้โดยสมบูรณ์ ครอบครัวอาจยังถูกจำได้จากโครงสร้าง อายุ หรือโรคหายาก ตรวจตัวอย่างก่อนทุกครั้ง', fullWarn: 'มีข้อมูลทั้งหมดที่กรอก เช่น ชื่อ การทำร้าย และความขัดแย้ง', paper: 'กระดาษ', onePage: 'หน้าเดียว', manyPages: (n) => `${n} หน้า ขนาดใหญ่ขึ้น`, pageOf: (a, b, r, c) => `หน้า ${a} จาก ${b} (แถว ${r} คอลัมน์ ${c})`, preview: 'ตัวอย่าง',
     carrierOf: 'พาหะ', carrierK: 'ลายเส้น = พาหะ', affectedK: 'ทึบ = เป็นโรค', presymK: 'เส้นตั้ง = พบยีน ยังไม่มีอาการ', common: 'โรคที่พบบ่อย', birthSex: 'เพศกำเนิด หากต่างจากปัจจุบัน', AMAB: 'ชาย (AMAB)', AFAB: 'หญิง (AFAB)', UAAB: 'ไม่ได้ระบุ (UAAB)', noKids: 'ไม่มีบุตร', reason: 'เหตุผล', reasonPh: 'เช่น ทำหมันชาย',
     social: 'ประวัติทางสังคม', smoke: 'บุหรี่', drink: 'แอลกอฮอล์', never: 'ไม่เคยสูบ', ex: 'เคยสูบ เลิกแล้ว', now: 'สูบบุหรี่', no: 'ไม่ดื่ม', yes: 'ดื่ม', harm: 'ดื่มแบบอันตราย', notRec: 'ไม่ได้บันทึก', job: 'อาชีพ', carer: 'ผู้ดูแลหลัก', year: 'ปีที่แต่งงานหรืออยู่ด้วยกัน', endYear: 'ปีที่แยกหรือหย่า', m_: 'แต่ง', sep_: 'แยก', div_: 'หย่า',
@@ -208,7 +208,8 @@ const Hit = ({ id, d, label, on, onPick }) => (
 function TieLine({ type, pts, dark }) {
   if (pts.length < 3) return null;
   const n = pts.length, nor = (i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
-  const off = (i, o) => { const [x, y] = nor(i); return `${(pts[i][0] + x * o).toFixed(1)} ${(pts[i][1] + y * o).toFixed(1)}`; };
+  // a line that is still drawing itself has only a few points: stay inside it
+  const off = (at, o) => { const i = Math.max(0, Math.min(n - 1, at)), [x, y] = nor(i); return `${(pts[i][0] + x * o).toFixed(1)} ${(pts[i][1] + y * o).toFixed(1)}`; };
   const line = (o, i0 = 0, i1 = n) => { let d = ''; for (let i = i0; i < i1; i++) d += (i === i0 ? 'M' : 'L') + off(i, o); return d; };
   const zig = (amp, end = n) => { let d = 'M' + off(0, 0), s = 1; for (let i = 2; i < end - 2; i += 3) { d += 'L' + off(i, amp * s); s = -s; } return d + 'L' + off(end - 1, 0); };
   const c = TIE_COLOR(type, dark), h = n >> 1;
@@ -1038,4 +1039,14 @@ function App() {
     </>
   );
 }
-ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+// If something goes wrong, say so instead of leaving a blank page. The drawing is kept in this tab.
+class Guard extends React.Component {
+  constructor(props) { super(props); this.state = { bad: false }; }
+  static getDerivedStateFromError() { return { bad: true }; }
+  render() {
+    if (!this.state.bad) return this.props.children;
+    const t = TEXT[store('localStorage', 'ped-lang') === 'th' ? 'th' : 'en'];
+    return <div role="alert" className="app flex flex-col items-center justify-center gap-3 p-6 bg-slate-100 text-center"><p className="text-base font-bold text-slate-800">{t.crash}</p><p className="text-sm text-slate-600">{t.crashDo}</p><button className={PRIMARY} onClick={() => window.location.reload()}>{t.reload}</button></div>;
+  }
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Guard><App /></Guard>);
