@@ -14,6 +14,15 @@ Read the disclaimer inside the app.
 - `.claude/build-bronchodilator.js`: builds the app from the source.
 - `.claude/test-bronchodilator.js`: runs the regression tests and UI audits in headless Microsoft Edge.
 
+## Pedigree drawing tool
+
+`pedigree.html` is a second, separate app: a pedigree (family tree) drawing tool for clinicians, English / Thai, offline,
+in the same Bedside UI style. Source in `pedigree-src/`; build and test with:
+
+```bash
+node .claude/build-pedigree.js --test
+```
+
 ## Build and test
 
 Requires Node.js. The build installs its own tools on first run.
