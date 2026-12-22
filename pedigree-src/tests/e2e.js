@@ -129,6 +129,20 @@ window.__pedigreeTests = async () => {
     ok('typed names are recognised in both languages', codeFor('CA breast') === 'breast' && codeFor('มะเร็งรังไข่') === 'ovary' && codeFor('gout') === '');
   }
 
+  // every relationship line can be drawn at every length, as it is while it draws itself
+  {
+    const bad = [];
+    TIES.forEach((type) => { for (let n = 0; n <= 40; n++) { try { const el = TieLine({ type, pts: Array.from({ length: n }, (_, i) => [i * 2, i]) }); if (n > 2 && /NaN|undefined/.test(JSON.stringify(el.props.children))) bad.push(type + n); } catch (e) { bad.push(`${type}${n}!`); } } });
+    ok('every relationship line draws at every length', !bad.length, bad.join());
+  }
+
+  {
+    const g = buildFamily(none), [f] = fatherMother(g, parentsOf(g, 'p1')), gf = fatherMother(g, parentsOf(g, f))[0], L = Object.fromEntries(Object.keys(g.people).map((x) => [x, ['60 y', 'dx Diabetes']]));
+    setTie(g, 'p1', gf, 'abuse');
+    const v = layout(g, L), [x, y] = v.ties[0].pts.slice(-1)[0], q = v.pos[gf];
+    ok('an arrowhead stays clear of the text under a symbol', !(Math.abs(x - q.x) < 40 && y > q.y && y < q.y + 20 + 18 + 2 * LINE_H), [x - q.x, y - q.y]);
+  }
+
   // donors and gestational carriers
   {
     const g = newDoc('F'), u = addParents(g, 'p1'), [fa, mo] = fatherMother(g, u), sis = (addParents(g, mo), addSibling(g, mo, 'F'));
@@ -272,6 +286,14 @@ window.__pedigreeTests = async () => {
   const other = all('[data-person]').find((x) => !x.classList.contains('sel'));
   other.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await tick();
   ok('relationship added from the panel', $('[data-tie-row]') && $('.canvas [data-tie=conflict]') && $('#sheet').textContent.includes('Conflict'));
+  for (const k of TIES) {
+    all('[data-person]').find((x) => x.classList.contains('sel')) || all('[data-person]')[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await tick();
+    const who = all('[data-person]').filter((x) => !x.classList.contains('sel'))[TIES.indexOf(k) + 1];
+    $(`[data-tie-type=${k}]`).click(); await tick();
+    who.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await tick(); await tick();
+    ok(`adding "${k}" on screen`, $(`.canvas [data-tie=${k}]`));
+    if (!$('.canvas')) return out;
+  }
   $('[data-new-home]').click(); await tick();
   all('[data-person]').slice(0, 2).forEach((x) => x.setAttribute('data-t', '1'));
   for (const x of all('[data-t]')) { x.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await tick(); }
@@ -280,9 +302,9 @@ window.__pedigreeTests = async () => {
   $('.canvas .line').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await tick();
   ok('tapping a household edge opens it', $('[data-home-bar]'));
   [...$('[data-home-bar]').querySelectorAll('button')].find((x) => x.textContent === 'Cancel').click(); await tick();
-  all('.canvas .line').find((x) => x.getAttribute('data-line')[0] === 'r').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await tick();
+  all('.canvas .line').find((x) => x.getAttribute('data-line')[0] === 'r' && x.getAttribute('aria-label').startsWith('Conflict')).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await tick();
   $('[data-set-tie=close]').click(); await tick();
-  ok('relationship changed by tapping its line', $('[data-line-panel]') && $('.canvas [data-tie=close]') && !$('.canvas [data-tie=conflict]'));
+  ok('relationship changed by tapping its line', $('[data-line-panel]') && $('[data-set-tie=close]').getAttribute('aria-pressed') === 'true');
   all('.canvas .line').find((x) => x.getAttribute('data-line')[0] === 'u').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await tick();
   ok('partner line opens the partner details', $('[data-line-panel]').textContent.includes('Divorced'));
   $('[data-tool=export]').click(); await tick();
