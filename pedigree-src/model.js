@@ -1,7 +1,8 @@
 // Pedigree data model and automatic layout. No DOM and no React here: tests call these functions directly.
 //
-// doc = { v, proband, next, people: {id: person}, unions: {id: union}, conditions: [{id, name}], meta }
-// union = { id, a, b, children: [ids in birth order], sep, consang: 'auto'|'yes'|'no', childless: ''|'choice'|'infertile',
+// doc = { v, proband, next, people: {id: person}, unions: {id: union}, conditions: [{id, name}], meta,
+//         ties: [{id, a, b, type}], homes: [{id, name, members: [ids]}] }
+// union = { id, a, b, children: [ids in birth order], status: ''|'cohab'|'sep'|'div', consang: 'auto'|'yes'|'no', childless: ''|'choice'|'infertile',
 //   degree: relationship text when the common ancestor is not drawn }
 
 const STATUSES = ['alive', 'dead', 'preg', 'sb', 'sab', 'top', 'ect'];
@@ -14,7 +15,7 @@ const blankPerson = (id, sex) => ({
 });
 const cloneDoc = (d) => JSON.parse(JSON.stringify(d));
 const newDoc = (sex = 'F') => ({
-  v: 1, proband: 'p1', next: 2, people: { p1: blankPerson('p1', sex) }, unions: {}, conditions: [],
+  v: 1, proband: 'p1', next: 2, people: { p1: blankPerson('p1', sex) }, unions: {}, conditions: [], ties: [], homes: [],
   meta: { title: '', informant: '', recorder: '', date: '' },
 });
 
@@ -22,7 +23,7 @@ const newDoc = (sex = 'F') => ({
 const mkPerson = (d, sex) => { const id = 'p' + d.next++; d.people[id] = blankPerson(id, sex); return id; };
 const mkUnion = (d, a, b, children = []) => {
   const id = 'u' + d.next++;
-  d.unions[id] = { id, a, b, children, sep: false, consang: 'auto', degree: '', childless: '' };
+  d.unions[id] = { id, a, b, children, status: '', consang: 'auto', degree: '', childless: '' };
   return d.unions[id];
 };
 const parentsOf = (d, id) => Object.values(d.unions).find((u) => u.children.includes(id)) || null;
@@ -110,6 +111,9 @@ function removePerson(d, id) {
     if (gone.has(u.a) || gone.has(u.b)) delete d.unions[u.id];
     else u.children = u.children.filter((c) => !gone.has(c));
   });
+  d.ties = d.ties.filter((x) => !gone.has(x.a) && !gone.has(x.b));
+  d.homes.forEach((x) => { x.members = x.members.filter((m) => !gone.has(m)); });
+  d.homes = d.homes.filter((x) => x.members.length);
   const twins = {};
   Object.values(d.people).forEach((p) => { if (p.twin) twins[p.twin] = (twins[p.twin] || 0) + 1; });
   Object.values(d.people).forEach((p) => { if (p.twin && twins[p.twin] < 2) { p.twin = ''; p.zyg = ''; } });
@@ -185,7 +189,17 @@ function parseDoc(text) {
     const s = r.unions[id], has = (x) => Object.prototype.hasOwnProperty.call(d.people, x);
     if (!has(s.a) || !has(s.b) || s.a === s.b || !Array.isArray(s.children) || !s.children.every(has)) throw new Error('broken link');
     s.children.forEach((c) => { if (childSeen.has(c)) throw new Error('two sets of parents'); childSeen.add(c); });
-    d.unions[id] = { id, a: s.a, b: s.b, children: s.children.slice(), sep: !!s.sep, consang: pick(s.consang, ['auto', 'yes', 'no'], 'auto'), degree: str(s.degree), childless: pick(s.childless, ['choice', 'infertile'], '') };
+    d.unions[id] = { id, a: s.a, b: s.b, children: s.children.slice(), status: pick(s.status, UNION_STATUS, s.sep ? 'sep' : ''), consang: pick(s.consang, ['auto', 'yes', 'no'], 'auto'), degree: str(s.degree), childless: pick(s.childless, ['choice', 'infertile'], '') };
+  });
+  const known = (x) => Object.prototype.hasOwnProperty.call(d.people, x);
+  const extraId = (x, k) => { const m = new RegExp(`^${k}(\\d+)$`).exec(str(x)); if (!m) throw new Error('bad id'); max = Math.max(max, +m[1]); return x; };
+  (Array.isArray(r.ties) ? r.ties : []).forEach((s) => {
+    if (!s || !known(s.a) || !known(s.b) || s.a === s.b || !TIES.includes(s.type)) throw new Error('broken link');
+    d.ties.push({ id: extraId(s.id, 'r'), a: s.a, b: s.b, type: s.type });
+  });
+  (Array.isArray(r.homes) ? r.homes : []).forEach((s) => {
+    if (!s || !Array.isArray(s.members) || !s.members.length || !s.members.every(known)) throw new Error('broken link');
+    d.homes.push({ id: extraId(s.id, 'h'), name: str(s.name), members: [...new Set(s.members)] });
   });
   // nobody may be their own ancestor
   const state = {};
@@ -204,6 +218,86 @@ function parseDoc(text) {
   const lost = removalSet(d, null);
   if (lost.length) throw new Error('unlinked people');
   return d;
+}
+
+/* ---------- Relationships ---------- */
+const fatherMother = (d, u) => (d.people[u.a].sex === 'F' || d.people[u.b].sex === 'M' ? [u.b, u.a] : [u.a, u.b]);
+
+// Relatives on one parent's side (0 = father's, 1 = mother's); missing parents are drawn first
+function addGrandparents(d, id, side) { return addParents(d, fatherMother(d, addParents(d, id))[side]); }
+function addUncleAunt(d, id, side, sex) { return addSibling(d, fatherMother(d, addParents(d, id))[side], sex); }
+function addHalfSibling(d, id, side, sex) {
+  const u = addParents(d, id), par = fatherMother(d, u)[side];
+  let other = unionsOf(d, par).filter((x) => x.id !== u.id).slice(-1)[0];
+  if (!other) { addPartner(d, par); other = unionsOf(d, par).slice(-1)[0]; }
+  return addChild(d, par, sex, other.id);
+}
+
+// Family steps from one person to another: up to the nearest shared ancestor, then down. Counts adoptive parents too.
+function bloodPath(d, from, to) {
+  const up = (id) => {
+    const m = new Map([[id, 0]]), todo = [id];
+    while (todo.length) { const x = todo.shift(), u = parentsOf(d, x); if (u) [u.a, u.b].forEach((q) => { if (!m.has(q)) { m.set(q, m.get(x) + 1); todo.push(q); } }); }
+    return m;
+  };
+  const A = up(from), B = up(to);
+  let best = null, shared = [];
+  A.forEach((n, x) => {
+    if (!B.has(x)) return;
+    const m = B.get(x), s = n + m;
+    if (!best || s < best.n + best.m) { best = { n, m }; shared = [x]; } else if (s === best.n + best.m && n === best.n) shared.push(x);
+  });
+  if (!best) return null;
+  const pu = parentsOf(d, from), sides = [];
+  if (best.n && pu) fatherMother(d, pu).forEach((p, i) => { const P = up(p); if (shared.some((x) => P.has(x) && P.get(x) === best.n - 1)) sides.push(i); });
+  return { ...best, side: sides.length === 1 ? sides[0] : -1, half: best.n > 0 && best.m > 0 && shared.length === 1 };
+}
+
+const REL = {
+  en: (b, sex, twin) => {
+    const s = (m, f, u) => (sex === 'M' ? m : sex === 'F' ? f : u), { n, m } = b;
+    const side = b.side < 0 ? '' : ['paternal ', 'maternal '][b.side], half = b.half ? 'half-' : '', great = (k) => 'great-'.repeat(Math.max(0, k));
+    if (!n) return m === 1 ? s('son', 'daughter', 'child') : great(m - 2) + s('grandson', 'granddaughter', 'grandchild');
+    if (!m) return n === 1 ? s('father', 'mother', 'parent') : side + great(n - 2) + s('grandfather', 'grandmother', 'grandparent');
+    if (n === 1 && m === 1) return twin ? s('twin brother', 'twin sister', 'twin') : (b.half ? side : '') + half + s('brother', 'sister', 'sibling');
+    if (n === 1) return half + great(m - 2) + s('nephew', 'niece', 'niece/nephew');
+    if (m === 1) return side + half + great(n - 2) + s('uncle', 'aunt', 'aunt/uncle');
+    const k = Math.min(n, m) - 1, r = Math.abs(n - m);
+    return `${side}${half}${['', '1st', '2nd', '3rd'][k] || k + 'th'} cousin${r ? ` ${['', 'once', 'twice'][r] || r + ' times'} removed` : ''}`;
+  },
+  th: (b, sex, twin) => {
+    const s = (m, f, u) => (sex === 'M' ? m : sex === 'F' ? f : u), { n, m } = b;
+    const side = b.side < 0 ? '' : ['ฝ่ายพ่อ', 'ฝ่ายแม่'][b.side], half = b.half ? (n === 1 && m === 1 ? ['ต่างแม่', 'ต่างพ่อ'][b.side] || '' : ' (ร่วมบรรพบุรุษคนเดียว)') : '';
+    if (!n) return m === 1 ? s('ลูกชาย', 'ลูกสาว', 'ลูก') : m === 2 ? s('หลานชาย', 'หลานสาว', 'หลาน') + ' (ลูกของลูก)' : 'เหลน/ผู้สืบสายรุ่นที่ ' + m;
+    if (!m) return n === 1 ? s('พ่อ', 'แม่', 'พ่อ/แม่') : n === 2 && b.side >= 0 ? s(['ปู่', 'ตา'][b.side], ['ย่า', 'ยาย'][b.side], ['ปู่/ย่า', 'ตา/ยาย'][b.side]) : n === 3 ? `ทวด${s('ชาย', 'หญิง', '')}${side}` : `บรรพบุรุษรุ่นที่ ${n} ${side}`.trim();
+    if (n === 1 && m === 1) return (twin ? s('แฝดชาย', 'แฝดหญิง', 'แฝด') : s('พี่/น้องชาย', 'พี่/น้องสาว', 'พี่/น้อง')) + half;
+    if (n === 1) return (m === 2 ? s('หลานชาย', 'หลานสาว', 'หลาน') + ' (ลูกของพี่น้อง)' : 'ลูกหลานของพี่น้อง') + half;
+    if (m === 1) return s('พี่/น้องชาย', 'พี่/น้องสาว', 'พี่/น้อง') + (n === 2 ? ['ของพ่อ', 'ของแม่'][b.side] || 'ของพ่อแม่' : n === 3 ? ['ของปู่/ย่า', 'ของตา/ยาย'][b.side] || 'ของปู่ย่าตายาย' : 'ของบรรพบุรุษ') + half;
+    return (n === 2 && m === 2 ? 'ลูกพี่ลูกน้อง' : `ญาติ (${REL.en({ ...b, side: -1, half: false }, sex)}) `) + side + half;
+  },
+};
+
+// How a person is related to the proband, in words; '' for the proband or when no short name fits
+function relationTo(d, id, lang) {
+  const me = d.proband, p = d.people[id], th = lang === 'th';
+  if (id === me) return '';
+  const name = (from, to) => { const b = bloodPath(d, from, to); return b && REL[lang](b, d.people[to].sex, d.people[to].twin && d.people[to].twin === d.people[from].twin); };
+  const mates = (x) => unionsOf(d, x).map((u) => partnerIn(u, x));
+  if (mates(me).includes(id)) { const b = name(me, id); return (th ? 'คู่' : 'partner') + (b ? `, ${b}` : ''); }
+  const blood = name(me, id);
+  if (blood) return blood;
+  const s = (m, f, u) => (p.sex === 'M' ? m : p.sex === 'F' ? f : u);
+  // married into the family: name the closest blood relative among the partners
+  const via = mates(id).map((q) => [q, bloodPath(d, me, q)]).filter((x) => x[1]).sort((x, y) => x[1].n + x[1].m - y[1].n - y[1].m)[0];
+  if (via) {
+    const { n, m } = via[1];
+    if (n === 1 && m === 0) return th ? s('พ่อเลี้ยง', 'แม่เลี้ยง', 'คู่ของพ่อ/แม่') : s('stepfather', 'stepmother', 'step-parent');
+    if (n === 0 && m === 1) return th ? s('ลูกเขย', 'ลูกสะใภ้', 'คู่ของลูก') : s('son-in-law', 'daughter-in-law', "child's partner");
+    return th ? `คู่ของ${name(me, via[0])}` : `partner of ${name(me, via[0])}`;
+  }
+  // the partner's own family
+  for (const q of mates(me)) { const r = name(q, id); if (r) return th ? `${r}ของคู่` : `partner's ${r}`; }
+  return th ? 'เกี่ยวข้องโดยการสมรส' : 'related by marriage';
 }
 
 /* ---------- Layout ---------- */
@@ -409,11 +503,179 @@ function layout(d, labels) {
   });
   const maxX = Math.max(...Object.values(x));
   const lastText = Math.max(0, ...rows[rows.length - 1].map((p) => (labels[p] || []).length));
-  return {
-    pos, rows, y, couples,
-    box: { x: -GX / 2 - 34, y: y[0] - SYM / 2 - 34 - lanes(liftRows, 0) * 10, w: maxX + GX + 40, h: y[y.length - 1] - y[0] + SYM + 52 + 14 + lastText * LINE_H + lanes(liftRows, 0) * 10 },
-  };
+  const homes = d.homes.map((m, i) => ({ ...m, loops: homeOutline(pos, labels, m.members, i) }));
+  const ties = tieRoutes(d, pos, labels);
+  const box = { x: -GX / 2 - 34, y: y[0] - SYM / 2 - 34 - lanes(liftRows, 0) * 10, w: maxX + GX + 40, h: y[y.length - 1] - y[0] + SYM + 52 + 14 + lastText * LINE_H + lanes(liftRows, 0) * 10 };
+  // make room for outlines and curves that reach past the symbols
+  const far = [...homes.flatMap((m) => m.loops.flat().map(([a, b]) => [a, b - 14])), ...ties.flatMap((m) => m.pts)];
+  far.forEach(([a, b]) => {
+    const l = a - 8, t = b - 8;
+    if (l < box.x + 34) { box.w += box.x + 34 - l; box.x = l - 34; } // keeps the generation numbers clear
+    if (t < box.y) { box.h += box.y - t; box.y = t; }
+    box.w = Math.max(box.w, a + 8 - box.x); box.h = Math.max(box.h, b + 28 - box.y);
+  });
+  return { pos, rows, y, couples, homes, ties, box };
 }
+/* ---------- Genogram: relationship lines and households ---------- */
+const TIES = ['close', 'fused', 'distant', 'conflict', 'closeConflict', 'cutoff', 'abuse'];
+const UNION_STATUS = ['', 'cohab', 'sep', 'div'];
+
+// One relationship line per pair: setting another type replaces it. Direction (a to b) only matters for abuse.
+function setTie(d, a, b, type) {
+  if (a === b || !d.people[a] || !d.people[b]) return false;
+  d.ties = d.ties.filter((x) => !(x.a === a && x.b === b) && !(x.a === b && x.b === a));
+  if (type) d.ties.push({ id: 'r' + d.next++, a, b, type });
+  return true;
+}
+function saveHome(d, id, name, members) {
+  const list = members.filter((m) => d.people[m]), at = d.homes.findIndex((x) => x.id === id);
+  if (!list.length) { if (at >= 0) d.homes.splice(at, 1); return; }
+  const v = { id: at >= 0 ? id : 'h' + d.next++, name, members: list };
+  if (at >= 0) d.homes[at] = v; else d.homes.push(v);
+}
+
+// The space a person takes up: symbol plus the text under it
+const personBox = (q, lines, w) => ({ x0: q.x - w, x1: q.x + w, y0: q.y - 29, y1: q.y + SYM / 2 + 21 + lines * LINE_H });
+const boxDist = (b, x, y) => {
+  const dx = Math.max(b.x0 - x, x - b.x1), dy = Math.max(b.y0 - y, y - b.y1);
+  return dx > 0 && dy > 0 ? Math.hypot(dx, dy) : Math.max(dx, dy);
+};
+const boxesMeet = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+
+// Outline around the members of one household. People who live elsewhere always stay outside it:
+// members far apart are joined by a corridor that goes around them. Returns closed loops of points.
+function homeOutline(pos, labels, members, nth = 0) {
+  const G = 8, R = 5 + (nth % 3) * 4, TUBE = 8, OUT = 4;
+  const len = (p) => (labels[p] || []).length, ids = Object.keys(pos), inside = new Set(members);
+  const mem = members.map((p) => personBox(pos[p], len(p), 42));
+  const non = ids.filter((p) => !inside.has(p)).map((p) => personBox(pos[p], len(p), 30));
+  const xs = ids.map((p) => pos[p].x), ys = ids.map((p) => pos[p].y);
+  const X0 = Math.min(...xs) - 88, Y0 = Math.min(...ys) - 80, X1 = Math.max(...xs) + 88, Y1 = Math.max(...ids.map((p) => personBox(pos[p], len(p), 0).y1)) + 48;
+  const nx = Math.ceil((X1 - X0) / G) + 1, ny = Math.ceil((Y1 - Y0) / G) + 1;
+  // members with nobody else between them share one plain box
+  const parts = mem.slice(), group = mem.map((_, i) => i);
+  const find = (i) => { while (group[i] !== i) i = group[i]; return i; };
+  for (let i = 0; i < mem.length; i++) for (let j = 0; j < i; j++) {
+    const a = mem[i], b = mem[j], u = { x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), y0: Math.min(a.y0, b.y0), y1: Math.max(a.y1, b.y1) };
+    if (!non.some((n) => boxesMeet(n, u))) { parts.push(u); group[find(i)] = find(j); }
+  }
+  // corridors between the groups that are left
+  const cell = (x, y) => Math.round((y - Y0) / G) * nx + Math.round((x - X0) / G);
+  const at = (c) => [X0 + (c % nx) * G, Y0 + Math.floor(c / nx) * G];
+  const tube = [];
+  const groups = [...new Set(mem.map((_, i) => find(i)))];
+  if (groups.length > 1) {
+    const free = new Uint8Array(nx * ny);
+    for (let c = 0; c < nx * ny; c++) { const [x, y] = at(c); free[c] = non.every((n) => boxDist(n, x, y) >= OUT + TUBE) ? 1 : 0; }
+    const cells = (g) => mem.map((b, i) => (find(i) === g ? cell((b.x0 + b.x1) / 2, b.y0 + 29) : -1)).filter((c) => c >= 0);
+    let joined = cells(groups[0]);
+    const todo = new Set(groups.slice(1)), goal = new Map();
+    todo.forEach((g) => cells(g).forEach((c) => goal.set(c, g)));
+    while (todo.size) {
+      const prev = new Int32Array(nx * ny).fill(-2), q = joined.slice();
+      q.forEach((c) => { prev[c] = -1; });
+      let hit = -1;
+      for (let h = 0; h < q.length && hit < 0; h++) {
+        const c = q[h], cx = c % nx, cy = Math.floor(c / nx);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+          const ex = cx + dx, ey = cy + dy, e = ey * nx + ex;
+          if (ex < 1 || ey < 1 || ex >= nx - 1 || ey >= ny - 1 || prev[e] !== -2 || !free[e]) continue;
+          prev[e] = c; q.push(e);
+          if (goal.has(e) && todo.has(goal.get(e))) { hit = e; break; }
+        }
+      }
+      if (hit < 0) break;
+      for (let c = hit; c >= 0; c = prev[c]) { tube.push([...at(c), ...at(prev[c] >= 0 ? prev[c] : c)]); joined.push(c); }
+      joined = joined.concat(cells(goal.get(hit)));
+      todo.delete(goal.get(hit));
+    }
+  }
+  // signed distance to the outline on the grid, then trace where it crosses zero
+  const f = new Float64Array(nx * ny);
+  for (let c = 0; c < nx * ny; c++) {
+    const [x, y] = at(c);
+    let v = Infinity;
+    for (const b of parts) v = Math.min(v, boxDist(b, x, y) - R);
+    for (const [ax, ay, bx, by] of tube) {
+      if (Math.abs(ax - x) > 40 || Math.abs(ay - y) > 40) continue;
+      const ux = bx - ax, uy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy || 1)));
+      v = Math.min(v, Math.hypot(ax + ux * t - x, ay + uy * t - y) - TUBE);
+    }
+    for (const b of non) v = Math.max(v, OUT - boxDist(b, x, y));
+    f[c] = v || 1e-9;
+  }
+  const next = new Map(), pt = new Map();
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const c = [j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i], s = c.map((k) => f[k] < 0);
+    if (s[0] === s[1] && s[1] === s[2] && s[2] === s[3]) continue;
+    // edges are named by their upper-left grid point: even = horizontal, odd = vertical
+    const edge = [c[0] * 2, c[1] * 2 + 1, c[3] * 2, c[0] * 2 + 1];
+    for (let k = 0; k < 4; k++) {
+      if (!s[k] || s[(k + 1) % 4]) continue; // leaves the inside here
+      let e = (k + 3) % 4;
+      while (s[e]) e = (e + 3) % 4;          // where this inside run began
+      next.set(edge[k], edge[e]);
+      const a = c[k], b = c[(k + 1) % 4], t = f[a] / (f[a] - f[b]), A = at(a), B = at(b);
+      pt.set(edge[k], [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]);
+    }
+  }
+  const loops = [], seen = new Set();
+  next.forEach((_, start) => {
+    if (seen.has(start)) return;
+    const loop = [];
+    for (let e = start; e !== undefined && !seen.has(e); e = next.get(e)) { seen.add(e); loop.push(pt.get(e)); }
+    if (loop.length > 3) loops.push(loop);
+  });
+  return loops;
+}
+const inLoops = (loops, x, y) => {
+  let odd = false;
+  loops.forEach((l) => l.forEach(([ax, ay], i) => { const [bx, by] = l[(i + 1) % l.length]; if ((ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) odd = !odd; }));
+  return odd;
+};
+
+// Relationship lines: a gentle curve from person to person, bent as needed to miss everyone else.
+// Returns points 2 px apart, from the edge of one symbol to the edge of the other.
+function tieRoutes(d, pos, labels) {
+  const mids = [];
+  return d.ties.map((tie) => {
+    const a = pos[tie.a], b = pos[tie.b], L = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    let nx = (b.y - a.y) / L, ny = -(b.x - a.x) / L;
+    if (ny > 0) { nx = -nx; ny = -ny; } // positive bend = upwards
+    const partners = unionsOf(d, tie.a).some((u) => partnerIn(u, tie.a) === tie.b);
+    const others = Object.keys(pos).filter((p) => p !== tie.a && p !== tie.b);
+    let best = null;
+    [0, 18, -18, 34, -34, 55, -55, 80, -80, 115, -115, 160, -160].forEach((bow) => {
+      const cx = (a.x + b.x) / 2 + nx * bow * 2, cy = (a.y + b.y) / 2 + ny * bow * 2;
+      const pts = [];
+      for (let i = 0; i <= 60; i++) {
+        const t = i / 60, u = 1 - t, x = u * u * a.x + 2 * u * t * cx + t * t * b.x, y = u * u * a.y + 2 * u * t * cy + t * t * b.y;
+        if ([a, b].some((q) => Math.abs(x - q.x) < 24 && Math.abs(y - q.y) < 24)) continue;
+        pts.push([x, y]);
+      }
+      if (pts.length < 4) return;
+      let cost = Math.abs(bow) * 0.2 + (bow < 0 ? 3 : 0);
+      if (partners && a.y === b.y && Math.abs(bow) < 30) cost += 1000; // the partner line is already there
+      others.forEach((p) => { const q = pos[p], bx = personBox(q, (labels[p] || []).length, 40); pts.forEach(([x, y]) => { if (Math.abs(x - q.x) < 27 && Math.abs(y - q.y) < 27) cost += 40; else if (boxDist(bx, x, y) < 0) cost += 2; }); });
+      const m = pts[pts.length >> 1];
+      mids.forEach((o) => { if (Math.hypot(o[0] - m[0], o[1] - m[1]) < 14) cost += 60; });
+      if (!best || cost < best.cost) best = { cost, pts, m };
+    });
+    if (!best) return { ...tie, pts: [] };
+    mids.push(best.m);
+    const out = [best.pts[0]];
+    let left = 2;
+    for (let i = 1; i < best.pts.length; i++) {
+      let [px, py] = best.pts[i - 1];
+      const [qx, qy] = best.pts[i];
+      let s = Math.hypot(qx - px, qy - py);
+      while (s >= left) { px += ((qx - px) * left) / s; py += ((qy - py) * left) / s; s -= left; out.push([px, py]); left = 2; }
+      left -= s;
+    }
+    return { ...tie, pts: out };
+  });
+}
+
 const placeName = (lay, id) => (lay.pos[id] ? `${ROMAN[lay.pos[id].gen] || lay.pos[id].gen + 1}-${lay.pos[id].num}` : '');
 
 // Wrap label text to the space under a symbol. Thai has no spaces, so break at word boundaries from the browser.
