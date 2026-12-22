@@ -17,7 +17,8 @@ Read the disclaimer inside the app.
 ## Pedigree drawing tool
 
 `pedigree.html` is a second, separate app: a pedigree (family tree) drawing tool for clinicians, English / Thai, offline,
-in the same Bedside UI style. Source in `pedigree-src/`; build and test with:
+in the same Bedside UI style. Symbols follow the NSGC standard (Bennett 2022, corrected 2025). The family-history
+criteria (FHS-7, Amsterdam II, AHA/ACC 2018 early heart disease) and their sources are in `pedigree-src/model.js`. Source in `pedigree-src/`; build and test with:
 
 ```bash
 node .claude/build-pedigree.js --test

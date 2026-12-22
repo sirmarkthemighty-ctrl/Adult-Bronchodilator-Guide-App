@@ -1,29 +1,35 @@
 // Pedigree data model and automatic layout. No DOM and no React here: tests call these functions directly.
 //
 // doc = { v, proband, next, people: {id: person}, unions: {id: union}, conditions: [{id, name}], meta,
-//         ties: [{id, a, b, type}], homes: [{id, name, members: [ids]}] }
+//         ties: [{id, a, b, type}], homes: [{id, name, members: [ids]}],
+//         arts: [{id, kind: 'egg'|'sperm'|'gest', person, child}] }   (egg or sperm donor, gestational carrier)
+// condition = { id, name, code } where code names a common condition from DX_CODES ('' = typed in)
+// person.aff = {condition: age at diagnosis}, person.car = {condition: 1} for carriers, person.nudge = px moved by hand
 // union = { id, a, b, children: [ids in birth order], status: ''|'cohab'|'sep'|'div', consang: 'auto'|'yes'|'no', childless: ''|'choice'|'infertile',
 //   degree: relationship text when the common ancestor is not drawn }
 
 const STATUSES = ['alive', 'dead', 'preg', 'sb', 'sab', 'top', 'ect'];
 const TRIANGLE = { sab: 1, top: 1, ect: 1 };
-const MAX_CONDITIONS = 4;
+const MAX_CONDITIONS = 8;
+const DX_CODES = ['dm', 'htn', 'chd', 'stroke', 'lipid', 'thal', 'asthma', 'breast', 'ovary', 'bowel', 'endo', 'lynchx'];
+const ART = ['egg', 'sperm', 'gest'];
 
 const blankPerson = (id, sex) => ({
   id, sex, name: '', age: '', status: 'alive', aff: {}, gene: '', adopted: '', consultand: false,
   count: 1, twin: '', zyg: '', notes: '', eth: '', place: '', study: false,
+  car: {}, birth: '', childless: '', reason: '', smoke: '', drink: '', job: '', carer: false, nudge: 0,
 });
 const cloneDoc = (d) => JSON.parse(JSON.stringify(d));
 const newDoc = (sex = 'F') => ({
-  v: 1, proband: 'p1', next: 2, people: { p1: blankPerson('p1', sex) }, unions: {}, conditions: [], ties: [], homes: [],
-  meta: { title: '', informant: '', recorder: '', date: '' },
+  v: 1, proband: 'p1', next: 2, people: { p1: blankPerson('p1', sex) }, unions: {}, conditions: [], ties: [], homes: [], arts: [],
+  meta: { title: '', why: '', informant: '', recorder: '', date: '' },
 });
 
 // The add functions change the doc they are given; callers pass a clone.
 const mkPerson = (d, sex) => { const id = 'p' + d.next++; d.people[id] = blankPerson(id, sex); return id; };
 const mkUnion = (d, a, b, children = []) => {
   const id = 'u' + d.next++;
-  d.unions[id] = { id, a, b, children, status: '', consang: 'auto', degree: '', childless: '' };
+  d.unions[id] = { id, a, b, children, status: '', consang: 'auto', degree: '', childless: '', reason: '', year: '', endYear: '' };
   return d.unions[id];
 };
 const parentsOf = (d, id) => Object.values(d.unions).find((u) => u.children.includes(id)) || null;
@@ -76,6 +82,43 @@ function linkPartners(d, a, b) {
   mkUnion(d, a, b);
   return true;
 }
+/* Assisted reproduction */
+const artOf = (d, child, kind) => { const x = d.arts.find((y) => y.child === child && y.kind === kind); return x ? x.person : null; };
+const artLetter = (d, id) => { const k = d.arts.filter((x) => x.person === id).map((x) => x.kind); return k.some((x) => x !== 'gest') ? 'D' : k.length ? 'G' : ''; };
+// With donor sperm the line of descent comes from the mother alone (NSGC 2022, figure 5)
+const viaMother = (d, c) => !!artOf(d, c, 'sperm') && !(artOf(d, c, 'egg') && artOf(d, c, 'gest')) && !d.people[c].twin;
+const barKids = (d, u) => u.children.filter((c) => !viaMother(d, c));
+// Everyone above a person, by parents or by donation
+function above(d, id) {
+  const out = new Set(), todo = [id];
+  while (todo.length) {
+    const x = todo.pop(), u = parentsOf(d, x);
+    [...(u ? [u.a, u.b] : []), ...d.arts.filter((y) => y.child === x).map((y) => y.person)].forEach((q) => { if (!out.has(q)) { out.add(q); todo.push(q); } });
+  }
+  return out;
+}
+// person: someone already drawn, or null for a new person. Twins share the donor. Returns the donor's id, or false.
+function setArt(d, child, kind, person) {
+  const kids = d.people[child].twin ? Object.keys(d.people).filter((x) => d.people[x].twin === d.people[child].twin) : [child];
+  const u = addParents(d, child);
+  if (person) {
+    const sex = sexOf(d.people[person]);
+    if (kids.includes(person) || u.a === person || u.b === person || sex === (kind === 'sperm' ? 'F' : 'M') || above(d, person).has(child)) return false;
+  }
+  const q = person || mkPerson(d, kind === 'sperm' ? 'M' : 'F');
+  kids.forEach((c) => { d.arts = d.arts.filter((x) => !(x.child === c && x.kind === kind)); d.arts.push({ id: 'a' + d.next++, kind, person: q, child: c }); });
+  sweepLost(d);
+  return q;
+}
+function dropArt(d, child, kind) {
+  const q = artOf(d, child, kind), t = d.people[child].twin;
+  d.arts = d.arts.filter((x) => !(x.kind === kind && x.person === q && (x.child === child || (t && d.people[x.child].twin === t))));
+  sweepLost(d);
+}
+// removes people who no longer have any link to the proband
+function sweepLost(d) { const lost = removalSet(d, null); if (lost.length) removePerson(d, lost[0]); }
+const sexOf = (p) => ({ AMAB: 'M', AFAB: 'F', UAAB: 'U' }[p.birth] || p.sex);
+
 function moveSibling(d, id, dir) {
   const u = parentsOf(d, id);
   if (!u) return;
@@ -101,6 +144,7 @@ function removalSet(d, id) {
       const all = [u.a, u.b, ...u.children].filter((y) => y !== id);
       if (all.includes(x)) all.forEach((y) => { if (!seen.has(y)) { seen.add(y); todo.push(y); } });
     });
+    d.arts.forEach((m) => { const y = m.person === x ? m.child : m.child === x ? m.person : null; if (y && y !== id && !seen.has(y)) { seen.add(y); todo.push(y); } });
   }
   return Object.keys(d.people).filter((x) => !seen.has(x));
 }
@@ -112,6 +156,7 @@ function removePerson(d, id) {
     else u.children = u.children.filter((c) => !gone.has(c));
   });
   d.ties = d.ties.filter((x) => !gone.has(x.a) && !gone.has(x.b));
+  d.arts = d.arts.filter((x) => !gone.has(x.person) && !gone.has(x.child));
   d.homes.forEach((x) => { x.members = x.members.filter((m) => !gone.has(m)); });
   d.homes = d.homes.filter((x) => x.members.length);
   const twins = {};
@@ -120,13 +165,19 @@ function removePerson(d, id) {
   return gone.size;
 }
 
+// Genetic parents: none known when adopted in; a donor takes the place of the parent they donated for
+function bioParents(d, id) {
+  const u = parentsOf(d, id);
+  if (d.people[id].adopted === 'in') return [];
+  const [f, m] = u ? fatherMother(d, u) : [null, null];
+  return [artOf(d, id, 'sperm') || f, artOf(d, id, 'egg') || m].filter(Boolean);
+}
 // Biological ancestors with the number of steps up (the person is 0). Adopted-in children have no known ones.
 function ancestors(d, id) {
   const out = new Map([[id, 0]]), todo = [id];
   while (todo.length) {
-    const x = todo.shift(), u = parentsOf(d, x);
-    if (!u || d.people[x].adopted === 'in') continue;
-    [u.a, u.b].forEach((q) => { if (!out.has(q)) { out.set(q, out.get(x) + 1); todo.push(q); } });
+    const x = todo.shift();
+    bioParents(d, x).forEach((q) => { if (!out.has(q)) { out.set(q, out.get(x) + 1); todo.push(q); } });
   }
   return out;
 }
@@ -136,6 +187,14 @@ function kinship(d, a, b) {
   let best = null;
   A.forEach((n, x) => { if (B.has(x)) { const m = B.get(x); if (!best || n + m < best[0] + best[1]) best = [Math.min(n, m), Math.max(n, m)]; } });
   return best;
+}
+// Genetic closeness: 0 = not related as drawn, 1 = first degree, 2 = any other blood relative
+function bloodDegree(d, a, b) {
+  const A = ancestors(d, a), B = ancestors(d, b);
+  let best = Infinity, shared = 0, up = 0;
+  A.forEach((n, x) => { if (!B.has(x)) return; const s = n + B.get(x); if (s < best) { best = s; shared = 1; up = n; } else if (s === best) shared++; });
+  if (best === Infinity) return 0;
+  return best === 1 || (best === 2 && up === 1 && shared === 2) ? 1 : 2;
 }
 const isConsang = (d, u) => u.consang === 'yes' || (u.consang !== 'no' && !!kinship(d, u.a, u.b));
 
@@ -167,20 +226,28 @@ function parseDoc(text) {
   d.people = {}; d.proband = r.proband;
   let max = 1;
   const note = (id) => { if (!okId(id)) throw new Error('bad id'); max = Math.max(max, +id.slice(1)); return id; };
-  d.conditions = (Array.isArray(r.conditions) ? r.conditions : []).slice(0, MAX_CONDITIONS).map((c) => { const id = str(c.id); const m = /^c(\d+)$/.exec(id); if (!m) throw new Error('bad id'); max = Math.max(max, +m[1]); return { id, name: str(c.name) }; });
+  d.conditions = (Array.isArray(r.conditions) ? r.conditions : []).slice(0, MAX_CONDITIONS).map((c) => { const id = str(c.id); const m = /^c(\d+)$/.exec(id); if (!m) throw new Error('bad id'); max = Math.max(max, +m[1]); return { id, name: str(c.name), code: pick(c.code, DX_CODES, '') }; });
   Object.keys(r.people).forEach((id) => {
     note(id);
     const s = r.people[id] || {}, p = blankPerson(id, pick(s.sex, ['M', 'F', 'U'], 'U'));
-    ['name', 'age', 'notes', 'eth', 'place'].forEach((k) => { p[k] = str(s[k]); });
+    ['name', 'age', 'notes', 'eth', 'place', 'reason', 'job'].forEach((k) => { p[k] = str(s[k]); });
     p.status = pick(s.status, STATUSES, 'alive');
     p.gene = pick(s.gene, ['carrier', 'presym'], '');
     p.adopted = pick(s.adopted, ['in', 'out'], '');
     p.zyg = pick(s.zyg, ['mz', 'dz'], '');
+    p.birth = pick(s.birth, ['AMAB', 'AFAB', 'UAAB'], '');
+    p.childless = pick(s.childless, ['choice', 'infertile'], '');
+    p.smoke = pick(s.smoke, ['never', 'ex', 'now'], '');
+    p.drink = pick(s.drink, ['no', 'yes', 'harm'], '');
+    p.carer = !!s.carer;
+    p.nudge = Number.isFinite(s.nudge) ? Math.max(-20000, Math.min(20000, Math.round(s.nudge))) : 0;
     p.consultand = !!s.consultand;
     p.study = !!s.study;
     p.count = Math.min(99, Math.max(1, parseInt(s.count, 10) || 1));
     if (s.twin) p.twin = note(s.twin);
-    d.conditions.forEach((c) => { if (s.aff && s.aff[c.id] != null) p.aff[c.id] = str(s.aff[c.id]); });
+    d.conditions.forEach((c) => { if (s.aff && s.aff[c.id] != null) p.aff[c.id] = str(s.aff[c.id]); else if (s.car && s.car[c.id]) p.car[c.id] = 1; });
+    // files from before carriers were recorded per condition
+    if (p.gene === 'carrier' && d.conditions.length === 1 && !(d.conditions[0].id in p.aff)) { p.car[d.conditions[0].id] = 1; p.gene = ''; }
     d.people[id] = p;
   });
   const childSeen = new Set();
@@ -189,13 +256,17 @@ function parseDoc(text) {
     const s = r.unions[id], has = (x) => Object.prototype.hasOwnProperty.call(d.people, x);
     if (!has(s.a) || !has(s.b) || s.a === s.b || !Array.isArray(s.children) || !s.children.every(has)) throw new Error('broken link');
     s.children.forEach((c) => { if (childSeen.has(c)) throw new Error('two sets of parents'); childSeen.add(c); });
-    d.unions[id] = { id, a: s.a, b: s.b, children: s.children.slice(), status: pick(s.status, UNION_STATUS, s.sep ? 'sep' : ''), consang: pick(s.consang, ['auto', 'yes', 'no'], 'auto'), degree: str(s.degree), childless: pick(s.childless, ['choice', 'infertile'], '') };
+    d.unions[id] = { id, a: s.a, b: s.b, children: s.children.slice(), status: pick(s.status, UNION_STATUS, s.sep ? 'sep' : ''), consang: pick(s.consang, ['auto', 'yes', 'no'], 'auto'), degree: str(s.degree), childless: pick(s.childless, ['choice', 'infertile'], ''), reason: str(s.reason), year: str(s.year), endYear: str(s.endYear) };
   });
   const known = (x) => Object.prototype.hasOwnProperty.call(d.people, x);
   const extraId = (x, k) => { const m = new RegExp(`^${k}(\\d+)$`).exec(str(x)); if (!m) throw new Error('bad id'); max = Math.max(max, +m[1]); return x; };
   (Array.isArray(r.ties) ? r.ties : []).forEach((s) => {
     if (!s || !known(s.a) || !known(s.b) || s.a === s.b || !TIES.includes(s.type)) throw new Error('broken link');
     d.ties.push({ id: extraId(s.id, 'r'), a: s.a, b: s.b, type: s.type });
+  });
+  (Array.isArray(r.arts) ? r.arts : []).forEach((s) => {
+    if (!s || !known(s.person) || !known(s.child) || s.person === s.child || !ART.includes(s.kind) || artOf(d, s.child, s.kind) || !parentsOf(d, s.child)) throw new Error('broken link');
+    d.arts.push({ id: extraId(s.id, 'a'), kind: s.kind, person: s.person, child: s.child });
   });
   (Array.isArray(r.homes) ? r.homes : []).forEach((s) => {
     if (!s || !Array.isArray(s.members) || !s.members.length || !s.members.every(known)) throw new Error('broken link');
@@ -209,6 +280,7 @@ function parseDoc(text) {
     state[x] = 1;
     const u = parentsOf(d, x);
     if (u) { walk(u.a); walk(u.b); }
+    d.arts.forEach((y) => { if (y.child === x) walk(y.person); });
     state[x] = 2;
   };
   Object.keys(d.people).forEach(walk);
@@ -277,6 +349,8 @@ const REL = {
   },
 };
 
+const REL_ART = { en: { egg: 'egg donor', sperm: 'sperm donor', gest: 'gestational carrier' }, th: { egg: 'ผู้บริจาคไข่', sperm: 'ผู้บริจาคอสุจิ', gest: 'ผู้ตั้งครรภ์แทน' } };
+
 // How a person is related to the proband, in words; '' for the proband or when no short name fits
 function relationTo(d, id, lang) {
   const me = d.proband, p = d.people[id], th = lang === 'th';
@@ -295,8 +369,11 @@ function relationTo(d, id, lang) {
     if (n === 0 && m === 1) return th ? s('ลูกเขย', 'ลูกสะใภ้', 'คู่ของลูก') : s('son-in-law', 'daughter-in-law', "child's partner");
     return th ? `คู่ของ${name(me, via[0])}` : `partner of ${name(me, via[0])}`;
   }
+  // donors and gestational carriers, then their own relatives
+  for (const x of d.arts) if (x.person === id) { const c = x.child === me ? '' : name(me, x.child) || ''; const w = REL_ART[lang][x.kind]; return th ? w + (c && `ของ${c}`) : w + (c && ` of ${c}`); }
   // the partner's own family
   for (const q of mates(me)) { const r = name(q, id); if (r) return th ? `${r}ของคู่` : `partner's ${r}`; }
+  for (const x of d.arts) { const w = name(x.person, id); if (w) return th ? `${w}ของ${REL_ART.th[x.kind]}` : `${REL_ART.en[x.kind]}'s ${w}`; }
   return th ? 'เกี่ยวข้องโดยการสมรส' : 'related by marriage';
 }
 
@@ -313,18 +390,24 @@ function generations(d) {
       if (u.a === x || u.b === x) { put(partnerIn(u, x), gen[x]); u.children.forEach((c) => put(c, gen[x] + 1)); }
       if (u.children.includes(x)) { put(u.a, gen[x] - 1); put(u.b, gen[x] - 1); u.children.forEach((c) => put(c, gen[x])); }
     });
+    d.arts.forEach((m) => { if (m.child === x) put(m.person, gen[x] - 1); if (m.person === x) put(m.child, gen[x] + 1); });
   }
   // Partners from different generations: children go below the later one, and partners without drawn parents follow
   for (let i = 0, moved = true; moved && i < 200; i++) {
     moved = false;
     us.forEach((u) => {
       const g = Math.max(gen[u.a], gen[u.b]);
-      [u.a, u.b].forEach((p) => { if (gen[p] < g && !parentsOf(d, p) && unionsOf(d, p).length === 1) { gen[p] = g; moved = true; } });
+      [u.a, u.b].forEach((p) => { if (gen[p] < g && !parentsOf(d, p) && unionsOf(d, p).length === 1 && !d.arts.some((m) => m.person === p)) { gen[p] = g; moved = true; } });
       u.children.forEach((c) => { if (gen[c] < g + 1) { gen[c] = g + 1; moved = true; } });
     });
+    d.arts.forEach((m) => {
+      if (gen[m.child] < gen[m.person] + 1) { gen[m.child] = gen[m.person] + 1; moved = true; }
+      if (gen[m.person] < gen[m.child] - 1 && !parentsOf(d, m.person) && !unionsOf(d, m.person).length && d.arts.every((n) => n.person !== m.person || gen[n.child] >= gen[m.child])) { gen[m.person] = gen[m.child] - 1; moved = true; }
+    });
   }
-  const min = Math.min(...Object.values(gen));
-  Object.keys(gen).forEach((k) => { gen[k] -= min; });
+  // number from the top, without empty generations (a donor can leave a gap)
+  const used = [...new Set(Object.values(gen))].sort((a, b) => a - b);
+  Object.keys(gen).forEach((k) => { gen[k] = used.indexOf(gen[k]); });
   return gen;
 }
 
@@ -363,6 +446,8 @@ function ordering(d, gen) {
     row.forEach((x) => { unionsOf(d, x).forEach((u) => { if (!used.includes(u)) used.push(u); }); });
     row.forEach((x) => { push(x); const pu = parentsOf(d, x); if (pu && !done.has(pu.id)) queue.push(pu); });
     used.sort((m, n) => (row.indexOf(m.a) + row.indexOf(m.b)) - (row.indexOf(n.a) + row.indexOf(n.b)));
+    // donors stand beside the couple
+    used.forEach((u) => u.children.forEach((c) => d.arts.forEach((m) => { if (m.child === c && !placed.has(m.person)) cluster(m.person); })));
     used.forEach(kids);
   };
   const kids = (u) => {
@@ -435,29 +520,72 @@ function positions(d, rows) {
   return x;
 }
 
+// The automatic positions only depend on who is related to whom, so they are kept while details are edited
+let kept = { key: '' };
+function autoPlaces(d) {
+  const key = JSON.stringify([d.proband, Object.values(d.people).map((p) => [p.id, p.sex, p.twin]), Object.values(d.unions).map((u) => [u.id, u.a, u.b, u.children]), d.arts]);
+  if (kept.key !== key) { const gen = generations(d), rows = ordering(d, gen).map((r) => r || []); kept = { key, gen, rows, x: positions(d, rows) }; }
+  return kept;
+}
+// Someone moved by hand stays where they were put; the others in the row make room
+function withNudges(d, rows, x) {
+  if (!Object.values(d.people).some((p) => p.nudge)) return { rows, x: { ...x } };
+  const out = {};
+  const moved = rows.map((r) => {
+    if (!r.some((p) => d.people[p].nudge)) { r.forEach((p) => { out[p] = x[p]; }); return r; }
+    const want = (p) => x[p] + (d.people[p].nudge || 0), row = r.slice().sort((a, b) => want(a) - want(b) || r.indexOf(a) - r.indexOf(b)), bl = [];
+    row.forEach((p, i) => {
+      const w = d.people[p].nudge ? 1000 : 1;
+      bl.push({ s: (want(p) - i * GX) * w, w, n: 1 });
+      while (bl.length > 1 && bl[bl.length - 2].s / bl[bl.length - 2].w > bl[bl.length - 1].s / bl[bl.length - 1].w) { const b = bl.pop(), a = bl[bl.length - 1]; a.s += b.s; a.w += b.w; a.n += b.n; }
+    });
+    let i = 0;
+    bl.forEach((b) => { const at = Math.round(b.s / b.w); for (let k = 0; k < b.n; k++, i++) out[row[i]] = at + i * GX; });
+    return row;
+  });
+  return { rows: moved, x: out };
+}
+
 // Partner and sibling lines for a set of positions (also used for every frame of a movement)
 function buildCouples(d, pos, geo) {
   return Object.values(d.unions).map((u) => {
     const [l, r] = pos[u.a].x <= pos[u.b].x ? [pos[u.a], pos[u.b]] : [pos[u.b], pos[u.a]], g = geo[u.id];
     const liftY = g.lift == null ? null : l.y - g.lift, dx = (l.x + r.x) / 2 + g.dx;
     const c = { id: u.id, u, l, r, liftY, dx, from: liftY != null ? liftY : (l.y + r.y) / 2, consang: isConsang(d, u), kin: kinship(d, u.a, u.b), kids: null, o: Math.min(...[l, r].map((q) => (q.o === undefined ? 1 : q.o))) };
-    if (u.children.length) {
+    const kids = barKids(d, u);
+    if (kids.length) {
       const groups = [];
-      u.children.forEach((k) => {
+      kids.forEach((k) => {
         const t = d.people[k].twin, z = t && groups.find((q) => q.twin === t);
         if (z) z.ids.push(k); else groups.push({ twin: t, ids: [k], zyg: d.people[k].zyg });
       });
       groups.forEach((q) => { q.x = q.ids.reduce((s, k) => s + pos[k].x, 0) / q.ids.length; });
       const ends = [dx, ...groups.map((q) => q.x)];
-      c.kids = { barY: pos[u.children[0]].y + g.bar, groups, lo: Math.min(...ends), hi: Math.max(...ends) };
+      c.kids = { barY: pos[kids[0]].y + g.bar, groups, lo: Math.min(...ends), hi: Math.max(...ends) };
     }
     return c;
   });
 }
 
+// Lines from donors and gestational carriers (and from the mother when donor sperm was used) to the child:
+// down beside the person, along above the children, then to the child
+const artList = (d) => d.arts.flatMap((m) => [m, ...(m.kind === 'sperm' && viaMother(d, m.child) ? [{ id: 'm' + m.child, kind: 'mother', person: fatherMother(d, parentsOf(d, m.child))[1], child: m.child }] : [])]);
+function buildArts(d, pos, geo) {
+  return artList(d).map((m) => {
+    const a = pos[m.person], c = pos[m.child], r = SYM / 2;
+    const taken = (s) => unionsOf(d, m.person).some((u) => { const q = pos[partnerIn(u, m.person)]; return Math.abs(q.y - a.y) < 1 && (q.x - a.x) * s > 0 && Math.abs(q.x - a.x) < GX * 1.5; });
+    let s = c.x >= a.x ? 1 : -1;
+    if (taken(s) && !taken(-s)) s = -s;
+    const x = a.x + s * 44, y = c.y + geo[m.id].run, e = x > c.x + 1 ? 13 : x < c.x - 1 ? -13 : 0;
+    return { ...m, pts: [[a.x + s * (r - 1), a.y], [x, a.y], [x, y], [c.x + e, y], [c.x, c.y - (TRIANGLE[d.people[m.child].status] ? r * 0.7 : r) + 1]], o: Math.min(a.o === undefined ? 1 : a.o, c.o === undefined ? 1 : c.o) };
+  });
+}
+
+// grab = {id, dx} while someone is being dragged: only they move, the others make room when they are let go.
 // labels: {id: [lines]}; returns positions, numbers and line routes ready to draw
-function layout(d, labels) {
-  const gen = generations(d), rows = ordering(d, gen).map((r) => r || []), x = positions(d, rows);
+function layout(d, labels, grab) {
+  const auto = autoPlaces(d), gen = auto.gen, { rows, x } = withNudges(d, auto.rows, auto.x);
+  if (grab) x[grab.id] += grab.dx;
   const us = Object.values(d.unions);
   const col = {}; rows.forEach((r) => r.forEach((p, i) => { col[p] = i; }));
 
@@ -479,21 +607,25 @@ function layout(d, labels) {
   };
   // each sibship bar in a row gets its own height when it would touch another one
   const barRows = {};
-  us.filter((u) => u.children.length).forEach((u) => {
-    const byGen = {};
-    u.children.forEach((c) => { (byGen[gen[c]] = byGen[gen[c]] || []).push(c); });
+  us.filter((u) => barKids(d, u).length).forEach((u) => {
+    const byGen = {}, list = barKids(d, u);
+    list.forEach((c) => { (byGen[gen[c]] = byGen[gen[c]] || []).push(c); });
     const g = Math.min(...Object.keys(byGen).map(Number));
-    const v = [...u.children.map((c) => x[c]), dropX(u)];
+    const v = [...list.map((c) => x[c]), dropX(u)];
     bars[u.id] = { g, lo: Math.min(...v), hi: Math.max(...v) };
     bars[u.id].lane = laneFor(barRows[g] = barRows[g] || [], bars[u.id].lo, bars[u.id].hi);
   });
   const lanes = (m, g) => Math.max(0, ...(m[g] || []).map((b) => b.n + 1));
 
+  const arts = artList(d), artRows = {}, artLane = {};
+  arts.forEach((m) => { const g = gen[m.child]; artLane[m.id] = (artRows[g] = (artRows[g] || 0) + 1) - 1; });
+  const artRoom = (g) => (artRows[g] ? 8 + artRows[g] * 8 : 0);
+
   const y = [];
   rows.forEach((r, g) => {
     if (!g) { y[0] = lanes(liftRows, 0) * 10; return; }
     const text = Math.max(0, ...rows[g - 1].map((p) => (labels[p] || []).length));
-    y[g] = y[g - 1] + SYM + 24 + text * LINE_H + 40 + Math.max(0, lanes(barRows, g) - 1) * 10 + lanes(liftRows, g) * 10;
+    y[g] = y[g - 1] + SYM + 24 + text * LINE_H + 40 + Math.max(0, lanes(barRows, g) - 1) * 10 + lanes(liftRows, g) * 10 + artRoom(g);
   });
   const topOf = (g) => y[g] - SYM / 2 - 28 - lanes(liftRows, g) * 10;
 
@@ -510,15 +642,16 @@ function layout(d, labels) {
     geo[u.id] = {
       dx: dropX(u) - (l.x + r.x) / 2,
       lift: lifted[u.id] ? SYM / 2 + 12 + liftLane[u.id] * 10 : null,
-      bar: u.children.length ? topOf(bars[u.id].g) - bars[u.id].lane * 10 - pos[u.children[0]].y : null,
+      bar: bars[u.id] ? topOf(bars[u.id].g) - bars[u.id].lane * 10 - pos[barKids(d, u)[0]].y : null,
     };
   });
+  arts.forEach((m) => { const g = gen[m.child]; geo[m.id] = { run: topOf(g) - Math.max(0, lanes(barRows, g) - 1) * 10 - 8 - artLane[m.id] * 8 - pos[m.child].y }; });
   const couples = buildCouples(d, pos, geo);
-  const maxX = Math.max(...Object.values(x));
+  const maxX = Math.max(...Object.values(x)), minX = Math.min(...Object.values(x));
   const lastText = Math.max(0, ...rows[rows.length - 1].map((p) => (labels[p] || []).length));
   const homes = d.homes.map((m, i) => ({ ...m, n: i, ...homeOutline(pos, labels, m.members, i) }));
   const ties = tieRoutes(d, pos, labels);
-  const box = { x: -GX / 2 - 34, y: y[0] - SYM / 2 - 34 - lanes(liftRows, 0) * 10, w: maxX + GX + 40, h: y[y.length - 1] - y[0] + SYM + 52 + 14 + lastText * LINE_H + lanes(liftRows, 0) * 10 };
+  const box = { x: minX - GX / 2 - 34, y: y[0] - SYM / 2 - 34 - lanes(liftRows, 0) * 10, w: maxX - minX + GX + 40, h: y[y.length - 1] - y[0] + SYM + 52 + 14 + lastText * LINE_H + lanes(liftRows, 0) * 10 };
   // make room for outlines and curves that reach past the symbols
   const far = [...homes.flatMap((m) => m.loops.flat().map(([a, b]) => [a, b - 14])), ...ties.flatMap((m) => m.pts)];
   far.forEach(([a, b]) => {
@@ -528,7 +661,7 @@ function layout(d, labels) {
     box.w = Math.max(box.w, a + 8 - box.x); box.h = Math.max(box.h, b + 28 - box.y);
   });
   const sig = JSON.stringify([pos, geo, d.ties, d.homes.map((m) => [m.id, m.members, m.name])]);
-  return { pos, rows, y, geo, couples, homes, ties, box, sig };
+  return { pos, rows, y, geo, couples, arts: buildArts(d, pos, geo), homes, ties, box, sig, auto: auto.x };
 }
 /* ---------- Genogram: relationship lines and households ---------- */
 const CELL = 8; // grid size of the household outlines
@@ -737,7 +870,7 @@ function mixLayout(d, a, b, p) {
   const q = easeInOut(Math.min(1, p * 2)), pos = {};
   const mean = (ids) => { const v = ids.map((x) => a.pos[x]).filter(Boolean); return v.length ? { x: v.reduce((s, z) => s + z.x, 0) / v.length, y: v.reduce((s, z) => s + z.y, 0) / v.length } : null; };
   // someone new comes out of the relatives they were added to
-  const origin = (id) => { const u = parentsOf(d, id); return (u && (mean([u.a, u.b]) || mean(u.children))) || unionsOf(d, id).map((x) => mean([partnerIn(x, id)]) || mean(x.children)).find(Boolean) || b.pos[id]; };
+  const origin = (id) => { const u = parentsOf(d, id); return (u && (mean([u.a, u.b]) || mean(u.children))) || unionsOf(d, id).map((x) => mean([partnerIn(x, id)]) || mean(x.children)).find(Boolean) || mean(d.arts.filter((m) => m.person === id).map((m) => m.child)) || b.pos[id]; };
   Object.keys(b.pos).forEach((id) => {
     const t = b.pos[id], s = a.pos[id] || { ...origin(id), o: 0 }, o = s.o === undefined ? 1 : s.o;
     pos[id] = { ...t, x: lerp(s.x, t.x, q), y: lerp(s.y, t.y, q), o: lerp(o, 1, q) };
@@ -745,7 +878,7 @@ function mixLayout(d, a, b, p) {
   const geo = {};
   Object.keys(b.geo).forEach((id) => {
     const t = b.geo[id], s = a.geo[id] || t;
-    geo[id] = {}; ['dx', 'lift', 'bar'].forEach((k) => { geo[id][k] = t[k] == null || s[k] == null ? t[k] : lerp(s[k], t[k], q); });
+    geo[id] = {}; ['dx', 'lift', 'bar', 'run'].forEach((k) => { geo[id][k] = t[k] == null || s[k] == null ? t[k] : lerp(s[k], t[k], q); });
   });
   const ties = b.ties.map((t) => {
     const s = a.ties.find((x) => x.id === t.id || (x.a === t.a && x.b === t.b) || (x.a === t.b && x.b === t.a)), n = t.pts.length;
@@ -755,7 +888,95 @@ function mixLayout(d, a, b, p) {
   });
   const e = (1 - Math.cos(Math.PI * p)) / 2, homes = b.homes.map((h) => mixHome(a.homes.find((x) => x.id === h.id), h, e, b.pos));
   a.homes.forEach((h) => { if (!b.homes.some((x) => x.id === h.id)) homes.push(mixHome(h, null, e, b.pos)); });
-  return { ...b, pos, geo, ties, homes, y: b.rows.map((r) => pos[r[0]].y), couples: buildCouples(d, pos, geo) };
+  return { ...b, pos, geo, ties, homes, y: b.rows.map((r) => pos[r[0]].y), couples: buildCouples(d, pos, geo), arts: buildArts(d, pos, geo) };
+}
+
+/* ---------- A version to share ---------- */
+const range = (text) => {
+  const s = String(text || '').trim().toLowerCase(), num = /^([<>])?\s*(\d{1,3}(?:\.\d+)?)\s*(s|y|yr|yrs|year|years|yo|ปี|m|mo|mos|month|months|เดือน|w|wk|wks|week|weeks|สัปดาห์|d|day|days|วัน)?$/.exec(s);
+  if (!num) return null;
+  const v = +num[2] / (/^(m|เ)/.test(num[3] || '') ? 12 : /^(w|ส)/.test(num[3] || '') ? 52 : /^(d|ว)/.test(num[3] || '') ? 365 : 1);
+  return num[1] === '<' ? [0, v - 0.01] : num[1] === '>' ? [v, 200] : num[3] === 's' ? [v, v + 9.99] : [v, v];
+};
+// Leaves out what could identify or harm someone. Not full anonymisation: the family itself can still be recognised.
+function shareDoc(d) {
+  const s = cloneDoc(d), cap = (a) => { const n = range(a); return n && n[1] >= 90 ? '90+' : a; };
+  Object.values(s.people).forEach((p) => {
+    Object.assign(p, { name: '', notes: '', eth: '', place: '', job: '', reason: '', birth: '', smoke: '', drink: '', carer: false, age: p.status === 'alive' || p.status === 'dead' ? cap(p.age) : p.age });
+    Object.keys(p.aff).forEach((c) => { p.aff[c] = cap(p.aff[c]); });
+  });
+  Object.values(s.unions).forEach((u) => { u.reason = ''; u.year = ''; u.endYear = ''; });
+  s.ties = []; s.homes = [];
+  Object.keys(s.meta).forEach((k) => { s.meta[k] = ''; });
+  return s;
+}
+
+/* ---------- Family-history criteria ----------
+   fhs    FHS-7, Ashton-Prolla 2009, doi 10.1186/1471-2407-9-283: one positive answer is enough. Question 2 (cancer in both breasts) is not recorded here.
+   lynch  Amsterdam II, Vasen 1999, doi 10.1016/s0016-5085(99)70510-x
+   heart  premature cardiovascular disease in a first-degree relative, AHA/ACC 2018, doi 10.1161/CIR.0000000000000625 */
+function familyCriteria(d) {
+  const me = d.proband, all = Object.keys(d.people), P = d.people;
+  const ids = (codes) => d.conditions.filter((c) => codes.includes(c.code)).map((c) => c.id);
+  const has = (x, ...codes) => ids(codes).some((c) => c in P[x].aff);
+  // diagnosed before an age: true, false, or null when the record does not say
+  const before = (x, lim, ...codes) => {
+    const v = ids(codes).filter((c) => c in P[x].aff).map((c) => {
+      const a = range(P[x].aff[c]), now = P[x].status === 'alive' || P[x].status === 'dead' ? range(P[x].age) : null;
+      return a && a[1] < lim ? true : a && a[0] >= lim ? false : !a && now && now[1] < lim ? true : null;
+    });
+    return v.includes(true) ? true : v.includes(null) ? null : false;
+  };
+  const deg = {}; all.forEach((x) => { deg[x] = x === me ? 0 : bloodDegree(d, me, x); });
+  const kin = all.filter((x) => deg[x]), sum = (l) => l.reduce((n, x) => n + P[x].count, 0);
+  const hits = [], ask = new Set(), hit = (rule, q, who) => { if (who.length) hits.push({ rule, q, who }); };
+
+  hit('fhs', 1, kin.filter((x) => deg[x] === 1 && has(x, 'breast', 'ovary')));
+  hit('fhs', 3, kin.filter((x) => sexOf(P[x]) === 'M' && has(x, 'breast')));
+  hit('fhs', 4, kin.filter((x) => sexOf(P[x]) === 'F' && has(x, 'breast') && has(x, 'ovary')));
+  const young = kin.filter((x) => sexOf(P[x]) === 'F' && has(x, 'breast'));
+  hit('fhs', 5, young.filter((x) => before(x, 50, 'breast')));
+  if (!young.some((x) => before(x, 50, 'breast'))) young.forEach((x) => { if (before(x, 50, 'breast') === null) ask.add(x); });
+  const bo = kin.filter((x) => has(x, 'breast', 'ovary')), bb = kin.filter((x) => has(x, 'breast', 'bowel'));
+  hit('fhs', 6, sum(bo) > 1 ? bo : []);
+  hit('fhs', 7, sum(bb) > 1 ? bb : []);
+
+  const L = ['bowel', 'endo', 'lynchx'], sick = all.filter((x) => (x === me || deg[x]) && has(x, ...L));
+  let best = null;
+  sick.forEach((x) => {
+    const near = sick.filter((y) => y !== x && bloodDegree(d, x, y) === 1), set = [x, ...near];
+    if (near.length < 2 || !near.some((y) => bioParents(d, x).includes(y) || bioParents(d, y).includes(x))) return;
+    const ages = set.map((y) => before(y, 50, ...L));
+    if (ages.includes(true)) { if (!best || set.length > best.length) best = set; } else set.forEach((y, i) => { if (ages[i] === null) ask.add(y); });
+  });
+  if (best) hit('lynch', 0, best);
+
+  const hearts = kin.filter((x) => deg[x] === 1 && has(x, 'chd')), lim = { M: 55, F: 65 };
+  hit('heart', 0, hearts.filter((x) => (sexOf(P[x]) === 'U' ? before(x, 55, 'chd') : before(x, lim[sexOf(P[x])], 'chd'))));
+  hearts.forEach((x) => { if (before(x, lim[sexOf(P[x])] || 65, 'chd') === null) ask.add(x); });
+  return { hits, ask: [...ask] };
+}
+
+// A made-up family that shows most of what the tool can draw
+function buildExample() {
+  const d = buildFamily({ sex: 'F', brothers: 1, sisters: 1, sons: 1, daughters: 1, grandparents: true, pUncles: 1, pAunts: 0, mUncles: 0, mAunts: 1 }), P = d.people;
+  const dx = (code) => { const c = { id: 'c' + d.next++, name: '', code }; d.conditions.push(c); return c.id; };
+  const breast = dx('breast'), ovary = dx('ovary'), dm = dx('dm');
+  const u = parentsOf(d, 'p1'), [f, m] = fatherMother(d, u), [mf, mm] = fatherMother(d, parentsOf(d, m)), [ff, fm] = fatherMother(d, parentsOf(d, f)), aunt = parentsOf(d, m).children.find((x) => x !== m), un = unionsOf(d, 'p1')[0], h = partnerIn(un, 'p1');
+  Object.assign(P.p1, { age: '38', aff: { [breast]: '36' } });
+  Object.assign(P[m], { age: '61', status: 'dead', aff: { [breast]: '48' } });
+  Object.assign(P[aunt], { age: '58', aff: { [ovary]: '55' } });
+  Object.assign(P[mm], { age: '66', status: 'dead', aff: { [ovary]: '64' } });
+  Object.assign(P[mf], { age: '80', status: 'dead' });
+  Object.assign(P[f], { age: '65', aff: { [dm]: '50' }, smoke: 'ex' });
+  Object.assign(P[ff], { age: '72', status: 'dead', aff: { [dm]: '55' } });
+  P[fm].age = '88'; P[h].age = '40'; P[h].carer = true;
+  u.children.filter((x) => x !== 'p1').forEach((x, i) => { P[x].age = ['41', '34'][i]; });
+  un.children.forEach((x, i) => { P[x].age = ['10', '7'][i]; });
+  un.year = '2014';
+  setTie(d, 'p1', u.children[2], 'close'); setTie(d, f, m, 'conflict');
+  saveHome(d, null, '', ['p1', h, ...un.children]);
+  return d;
 }
 
 const placeName = (lay, id) => (lay.pos[id] ? `${ROMAN[lay.pos[id].gen] || lay.pos[id].gen + 1}-${lay.pos[id].num}` : '');
@@ -765,6 +986,8 @@ function wrapText(text, width = 15) {
   const size = (s) => s.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E\u0300-\u036f]/g, '').length;
   let words;
   try { words = [...new Intl.Segmenter('th', { granularity: 'word' }).segment(text)].map((s) => s.segment); } catch (e) { words = text.split(/(\s+)/); }
+  // a no-break space keeps a number and its unit together
+  words = words.reduce((l, w) => { if (l.length && (w === '\u00A0' || l[l.length - 1].endsWith('\u00A0'))) l[l.length - 1] += w; else l.push(w); return l; }, []);
   const lines = [];
   let cur = '';
   words.forEach((w) => {
@@ -773,5 +996,5 @@ function wrapText(text, width = 15) {
     cur += w;
   });
   if (cur.trim()) lines.push(cur.trim());
-  return lines;
+  return lines.map((l) => l.replace(/\u00A0/g, ' '));
 }
