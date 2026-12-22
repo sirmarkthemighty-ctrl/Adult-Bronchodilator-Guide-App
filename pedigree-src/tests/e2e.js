@@ -1,0 +1,121 @@
+// Runs inside pedigree.html (see .claude/test-pedigree.js). Returns a list of [name, passed, detail].
+window.__pedigreeTests = async () => {
+  const out = [];
+  const ok = (name, cond, detail) => out.push([name, !!cond, cond ? '' : String(detail === undefined ? '' : detail)]);
+  const throws = (f) => { try { f(); return false; } catch (e) { return true; } };
+  const lay = (d) => layout(d, {});
+  // Rules every drawing must keep
+  const check = (d) => {
+    const l = lay(d), ids = Object.keys(d.people);
+    if (ids.some((p) => !l.pos[p] || !isFinite(l.pos[p].x) || !isFinite(l.pos[p].y))) return 'someone is not placed';
+    if (l.rows.flat().length !== ids.length) return 'someone is drawn twice';
+    for (const r of l.rows) for (let i = 1; i < r.length; i++) if (l.pos[r[i]].x - l.pos[r[i - 1]].x < GX - 2) return 'symbols too close';
+    for (const u of Object.values(d.unions)) for (const c of u.children) if (l.pos[c].y <= Math.max(l.pos[u.a].y, l.pos[u.b].y)) return 'child not below parents';
+    const bars = l.couples.filter((c) => c.kids).map((c) => c.kids);
+    for (let i = 0; i < bars.length; i++) for (let j = 0; j < i; j++) if (bars[i].barY === bars[j].barY && bars[i].lo <= bars[j].hi && bars[j].lo <= bars[i].hi) return 'sibling lines of two families touch';
+    return '';
+  };
+  const none = { sex: 'F', brothers: 0, sisters: 0, sons: 0, daughters: 0, grandparents: true, pUncles: 0, pAunts: 0, mUncles: 0, mAunts: 0 };
+
+  let d = buildFamily({ ...none, brothers: 1, sisters: 1, sons: 1, daughters: 1, pUncles: 1, mAunts: 2 });
+  ok('quick start: head count', Object.keys(d.people).length === 1 + 2 + 4 + 2 + 3 + 3, Object.keys(d.people).length);
+  ok('quick start: layout rules', !check(d), check(d));
+  let l = lay(d);
+  const pu = parentsOf(d, d.proband);
+  ok('father left of mother', l.pos[pu.a].x < l.pos[pu.b].x);
+  ok('proband is in generation III', placeName(l, d.proband).startsWith('III-'), placeName(l, d.proband));
+  ok('three-generation rows, oldest first', l.rows.length === 4 && l.rows[0].length === 4);
+
+  // first cousins who marry
+  d = newDoc('F');
+  addParents(d, 'p1');
+  const aunt = addSibling(d, parentsOf(d, 'p1').b, 'M'), cousin = addChild(d, aunt, 'M');
+  ok('link cousins', linkPartners(d, 'p1', cousin));
+  const cu = unionsOf(d, 'p1')[0];
+  ok('cousins found as consanguineous', isConsang(d, cu) && kinship(d, 'p1', cousin).join() === '2,2', kinship(d, 'p1', cousin));
+  addChild(d, 'p1', 'F', cu.id);
+  ok('cousin marriage: layout rules', !check(d), check(d));
+  l = lay(d);
+  ok('cousin partners stand together', l.couples.find((c) => c.id === cu.id).liftY === null);
+  ok('cannot link twice, or to a parent', !linkPartners(d, 'p1', cousin) && !linkPartners(d, 'p1', parentsOf(d, 'p1').a));
+  d.people.p1.adopted = 'in';
+  ok('adopted-in child is not a blood relative', !isConsang(d, cu));
+
+  // twins
+  d = newDoc('M');
+  const tw = addTwin(d, 'p1'), sib = addSibling(d, 'p1', 'F');
+  let ch = parentsOf(d, 'p1').children;
+  ok('sibling is never put between twins', Math.abs(ch.indexOf('p1') - ch.indexOf(tw)) === 1);
+  moveSibling(d, sib, -1);
+  ch = parentsOf(d, 'p1').children;
+  ok('moving a sibling keeps twins together', ch[0] === sib && Math.abs(ch.indexOf('p1') - ch.indexOf(tw)) === 1, ch);
+  removePerson(d, tw);
+  ok('last twin is no longer a twin', d.people.p1.twin === '');
+
+  // deletion
+  d = buildFamily({ ...none, mAunts: 1 });
+  const mum = parentsOf(d, d.proband).b, a = parentsOf(d, mum).children.find((c) => c !== mum);
+  addChild(d, a, 'M');
+  ok('deleting an aunt takes her partner and child', removalSet(d, a).length === 3, removalSet(d, a).length);
+  ok('the proband cannot be deleted', removalSet(d, d.proband).length === 0);
+  removePerson(d, a);
+  ok('no broken links after deletion', !throws(() => parseDoc(JSON.stringify(d))));
+
+  // saved files
+  d.conditions.push({ id: 'c' + d.next++, name: 'Test' });
+  d.people.p1.aff[d.conditions[0].id] = '45';
+  const { next, ...x } = d, { next: n2, ...y } = parseDoc(JSON.stringify(d));
+  ok('save and open gives the same pedigree', JSON.stringify(x) === JSON.stringify(y));
+  const breaks = (f) => { const b = cloneDoc(d); f(b); return throws(() => parseDoc(JSON.stringify(b))); };
+  ok('refuses files that are not pedigrees', throws(() => parseDoc('{}')) && throws(() => parseDoc('null')) && throws(() => parseDoc('x')));
+  ok('refuses broken links', breaks((b) => { Object.values(b.unions)[0].children.push('p999'); }));
+  ok('refuses a person who is their own ancestor', breaks((b) => { b.unions.u900 = { a: 'p1', b: mum, children: [parentsOf(b, 'p1').a] }; }));
+  ok('refuses unlinked people', breaks((b) => { b.people.p900 = blankPerson('p900', 'M'); }));
+
+  // random families: every kind of edit, layout rules checked each time
+  let seed = 7;
+  const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n; };
+  const bad = {}; let slow = 0;
+  for (let k = 0; k < 120; k++) {
+    const f = newDoc(rnd(2) ? 'M' : 'F');
+    for (let i = 0; i < 6 + rnd(22); i++) {
+      const ids = Object.keys(f.people), p = ids[rnd(ids.length)], s = rnd(2) ? 'M' : 'F';
+      [() => addParents(f, p), () => addSibling(f, p, s), () => addSibling(f, p, s), () => addChild(f, p, s), () => addChild(f, p, s), () => addPartner(f, p), () => addTwin(f, p), () => linkPartners(f, p, ids[rnd(ids.length)]), () => moveSibling(f, p, 1), () => { if (rnd(3) === 0) removePerson(f, p); }][rnd(10)]();
+    }
+    const t0 = performance.now(), r = check(f);
+    slow = Math.max(slow, performance.now() - t0);
+    if (r) bad[r] = (bad[r] || 0) + 1;
+    if (throws(() => parseDoc(JSON.stringify(f)))) bad.reopen = (bad.reopen || 0) + 1;
+  }
+  ok('120 random families keep every layout rule', !Object.keys(bad).length, JSON.stringify(bad));
+  ok('layout is quick', slow < 400, slow);
+
+  ok('EN and TH have the same strings', Object.keys(TEXT.en).join() === Object.keys(TEXT.th).join());
+  ok('Thai text wraps', wrapText('มะเร็งเต้านมและมะเร็งรังไข่ในครอบครัว').length > 1);
+
+  // the screen
+  const tick = () => new Promise((r) => setTimeout(r, 60));
+  const $ = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)];
+  const type = (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); };
+  await tick();
+  ok('first visit opens the quick start', $('[role=dialog]'));
+  $('[data-create]').click(); await tick();
+  ok('draws proband, parents, grandparents', all('[data-person]').length === 7, all('[data-person]').length);
+  ok('proband selected', $('[data-panel]'));
+  ok('parents button off when parents exist', $('[data-add=parents]').disabled);
+  $('[data-add=brother]').click(); await tick();
+  $('[data-add=sister]').click(); await tick();
+  ok('siblings added one after another', all('[data-person]').length === 9);
+  $('[data-add=daughter]').click(); await tick();
+  ok('adding a child adds a partner', all('[data-person]').length === 11);
+  type($('[data-cond]'), '<b>CA</b>'); await tick();
+  $('[data-cond]').form.requestSubmit(); await tick();
+  ok('condition is plain text on the sheet', $('#sheet').textContent.includes('<b>CA</b>'));
+  ok('selected person is marked affected', $('.person.sel').getAttribute('aria-label').includes('CA'));
+  const back = all('[data-tool=undo]')[0];
+  back.click(); await tick(); back.click(); await tick();
+  ok('undo', all('[data-person]').length === 9);
+  $('[data-tool=redo]').click(); await tick();
+  ok('redo', all('[data-person]').length === 11);
+  return out;
+};
