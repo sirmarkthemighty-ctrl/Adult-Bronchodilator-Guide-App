@@ -52,6 +52,30 @@ window.__pedigreeTests = async () => {
   removePerson(d, tw);
   ok('last twin is no longer a twin', d.people.p1.twin === '');
 
+  // relationship names
+  d = newDoc('F');
+  const rel = (id, l = 'en') => relationTo(d, id, l), eq = (name, got, want) => ok('relationship: ' + name, got === want, got);
+  addGrandparents(d, 'p1', 0); addGrandparents(d, 'p1', 1);
+  const [pa, ma] = fatherMother(d, parentsOf(d, 'p1')), [mgf, mgm] = fatherMother(d, parentsOf(d, ma));
+  eq('father', rel(pa), 'father'); eq('mother', rel(ma), 'mother');
+  eq('maternal grandmother', rel(mgm), 'maternal grandmother'); eq('Thai grandparents', [fatherMother(d, parentsOf(d, pa))[0], fatherMother(d, parentsOf(d, pa))[1], mgf, mgm].map((x) => rel(x, 'th')).join(' '), 'ปู่ ย่า ตา ยาย');
+  const mAunt = addUncleAunt(d, 'p1', 1, 'F'), pUncle = addUncleAunt(d, 'p1', 0, 'M'), hb = addHalfSibling(d, 'p1', 0, 'M'), hs = addHalfSibling(d, 'p1', 0, 'F');
+  eq('maternal aunt', rel(mAunt), 'maternal aunt'); eq('paternal uncle', rel(pUncle), 'paternal uncle');
+  eq('half-brother by father', rel(hb), 'paternal half-brother'); eq('Thai half-brother by father', rel(hb, 'th'), 'พี่/น้องชายต่างแม่');
+  ok('half-siblings share the same other parent', parentsOf(d, hb) === parentsOf(d, hs));
+  eq('step-parent', rel(partnerIn(parentsOf(d, hb), pa)), 'stepmother');
+  const cz = addChild(d, mAunt, 'F'), cz1 = addChild(d, cz, 'M');
+  eq('first cousin', rel(cz), 'maternal 1st cousin'); eq('cousin once removed', rel(cz1), 'maternal 1st cousin once removed');
+  eq("aunt's partner", rel(partnerIn(parentsOf(d, cz), mAunt)), 'partner of maternal aunt');
+  const bro = addSibling(d, 'p1', 'M'), nie = addChild(d, bro, 'F'), son = addChild(d, 'p1', 'M'), gd = addChild(d, son, 'F');
+  eq('brother', rel(bro), 'brother'); eq('niece', rel(nie), 'niece'); eq('son', rel(son), 'son'); eq('granddaughter', rel(gd), 'granddaughter');
+  eq('daughter-in-law', rel(partnerIn(parentsOf(d, gd), son)), 'daughter-in-law');
+  const hub = partnerIn(unionsOf(d, 'p1')[0], 'p1');
+  addParents(d, hub);
+  eq('partner', rel(hub), 'partner'); eq("partner's father", rel(fatherMother(d, parentsOf(d, hub))[0]), "partner's father");
+  ok('relatives by side: layout rules', !check(d), check(d));
+  ok('everyone has a relationship in both languages', Object.keys(d.people).every((x) => x === 'p1' || (rel(x) && rel(x, 'th') && !/undefined|null/.test(rel(x) + rel(x, 'th')))));
+
   // deletion
   d = buildFamily({ ...none, mAunts: 1 });
   const mum = parentsOf(d, d.proband).b, a = parentsOf(d, mum).children.find((c) => c !== mum);
@@ -87,6 +111,7 @@ window.__pedigreeTests = async () => {
     const t0 = performance.now(), r = check(f);
     slow = Math.max(slow, performance.now() - t0);
     if (r) bad[r] = (bad[r] || 0) + 1;
+    if (Object.keys(f.people).some((x) => x !== f.proband && ['en', 'th'].some((l) => { const w = relationTo(f, x, l); return !w || /undefined|null|NaN/.test(w); }))) bad.relationship = (bad.relationship || 0) + 1;
     if (throws(() => parseDoc(JSON.stringify(f)))) bad.reopen = (bad.reopen || 0) + 1;
   }
   ok('120 random families keep every layout rule', !Object.keys(bad).length, JSON.stringify(bad));
