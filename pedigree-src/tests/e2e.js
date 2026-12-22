@@ -120,6 +120,14 @@ window.__pedigreeTests = async () => {
 
   // symbols: conditions, carriers, older files
   {
+    const g = newDoc('F'), old = JSON.parse(JSON.stringify(g));
+    old.people.p1.study = true; old.people.p1.notes = 'BRCA1';
+    const o = parseDoc(JSON.stringify(old)).people.p1;
+    ok('an older study participant is never shown as records reviewed', !o.reviewed && !('study' in o) && o.notes === 'BRCA1; Study participant', o);
+    g.people.p1.reviewed = true;
+    ok('records reviewed is saved, shared and explained in the legend', parseDoc(JSON.stringify(g)).people.p1.reviewed && shareDoc(g).people.p1.reviewed && marks(g, TEXT.en).some((m) => m[1] === TEXT.en.reviewedK));
+  }
+  {
     const g = newDoc('F'), id = 'c' + g.next++;
     g.conditions.push({ id, name: 'Thal', code: '' }); g.people.p1.gene = 'carrier';
     const o = parseDoc(JSON.stringify(g));
@@ -218,7 +226,7 @@ window.__pedigreeTests = async () => {
   d.conditions.push({ id: 'c' + d.next++, name: 'Test', code: '' });
   d.people.p1.aff[d.conditions[0].id] = '45';
   ok('diagnosis label', labelLines(d, d.people.p1, TEXT.en, true).join() === 'dx Test 45 y', labelLines(d, d.people.p1, TEXT.en, true));
-  Object.assign(d.people.p1, { eth: 'Thai', place: 'Bangkok', study: true });
+  Object.assign(d.people.p1, { eth: 'Thai', place: 'Bangkok', reviewed: true });
   const { next, ...x } = d, { next: n2, ...y } = parseDoc(JSON.stringify(d));
   ok('save and open gives the same pedigree', JSON.stringify(x) === JSON.stringify(y));
   const breaks = (f) => { const b = cloneDoc(d); f(b); return throws(() => parseDoc(JSON.stringify(b))); };
