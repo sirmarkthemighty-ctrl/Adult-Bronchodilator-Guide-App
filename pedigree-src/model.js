@@ -802,15 +802,18 @@ function tieRoutes(d, pos, labels) {
     const partners = unionsOf(d, tie.a).some((u) => partnerIn(u, tie.a) === tie.b);
     const others = Object.keys(pos).filter((p) => p !== tie.a && p !== tie.b);
     let best = null;
-    [0, 18, -18, 34, -34, 55, -55, 80, -80, 115, -115, 160, -160].forEach((bow) => {
+    // stop before the text under a symbol, so that an arrowhead is never hidden by it; if there is no room, ignore the text
+    const under = [tie.a, tie.b].map((p) => { const k = (labels[p] || []).length; return { x: pos[p].x, w: k ? 42 : 18, y: pos[p].y + SYM / 2 + 24 + k * LINE_H }; });
+    const reach = (clear) => [0, 18, -18, 34, -34, 55, -55, 80, -80, 115, -115, 160, -160].forEach((bow) => {
       const cx = (a.x + b.x) / 2 + nx * bow * 2, cy = (a.y + b.y) / 2 + ny * bow * 2;
       const pts = [];
       for (let i = 0; i <= 60; i++) {
         const t = i / 60, u = 1 - t, x = u * u * a.x + 2 * u * t * cx + t * t * b.x, y = u * u * a.y + 2 * u * t * cy + t * t * b.y;
         if ([a, b].some((q) => Math.abs(x - q.x) < 24 && Math.abs(y - q.y) < 24)) continue;
+        if (clear && under.some((q, i) => Math.abs(x - q.x) < q.w && y > [a, b][i].y && y < q.y)) continue;
         pts.push([x, y]);
       }
-      if (pts.length < 4) return;
+      if (pts.length < 4 || (clear && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 30)) return;
       let cost = Math.abs(bow) * 0.2 + (bow < 0 ? 3 : 0);
       if (partners && a.y === b.y && Math.abs(bow) < 30) cost += 1000; // the partner line is already there
       others.forEach((p) => { const q = pos[p], bx = personBox(q, (labels[p] || []).length, 40); pts.forEach(([x, y]) => { if (Math.abs(x - q.x) < 27 && Math.abs(y - q.y) < 27) cost += 40; else if (boxDist(bx, x, y) < 0) cost += 2; }); });
@@ -818,6 +821,8 @@ function tieRoutes(d, pos, labels) {
       mids.forEach((o) => { if (Math.hypot(o[0] - m[0], o[1] - m[1]) < 14) cost += 60; });
       if (!best || cost < best.cost) best = { cost, pts, m };
     });
+    reach(true);
+    if (!best) reach(false);
     if (!best) return { ...tie, pts: [] };
     mids.push(best.m);
     const out = [best.pts[0]];
