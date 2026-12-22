@@ -41,7 +41,7 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 }
 details[open] > :not(summary) { animation: fade .25s ease both; }
 /* A mark added to a symbol (shading, death line, carrier dot) fades in */
-.mark { animation: fade .3s ease both; transition: x .3s ease, y .3s ease, width .3s ease, height .3s ease; }
+.mark { animation: fade .3s ease both; }
 html.theme-fade * { transition: background-color .3s ease, color .3s ease, border-color .3s ease, fill .3s ease, stroke .3s ease !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -50,17 +50,31 @@ html.theme-fade * { transition: background-color .3s ease, color .3s ease, borde
 /* Drawing area */
 .canvas { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .canvas .person { cursor: pointer; outline: none; }
+.canvas .person.sel { cursor: ew-resize; }
 .canvas.linking .person { cursor: crosshair; }
+.canvas .line { cursor: pointer; outline: none; }
+.canvas .line .glow { opacity: 0; transition: opacity .2s ease; pointer-events: none; }
+.canvas .line:hover .glow { opacity: .18; }
+.canvas .line:focus-visible .glow, .canvas .line.sel .glow { opacity: .35; }
 .canvas .person .halo { opacity: 0; transition: opacity .2s ease; }
 .canvas .person:hover .halo { opacity: .5; }
 .canvas .person:focus-visible .halo, .canvas .person.sel .halo { opacity: 1; }
+
+/* A small copy of the sheet in the print dialog */
+.preview { background: #fff !important; }
+.preview svg:not(svg svg) { display: block; width: 100%; height: auto; max-height: 34vh; }
 
 /* The printed sheet is a separate, always-light copy of the drawing */
 #sheet { position: absolute; left: -99999px; top: 0; width: 1000px; }
 @page { size: A4 landscape; margin: 10mm; }
 @media print {
   html, body, html.dark, html.dark body { background: #fff !important; height: auto; }
-  .app { display: none !important; }
+  .app, [role="dialog"], .toast { display: none !important; }
   #sheet { position: static; width: auto; }
-  #sheet svg { display: block; width: 100%; height: auto; max-height: 185mm; }
+  #sheet svg:not(svg svg) { display: block; width: 100%; height: auto; max-height: 185mm; }
+  #sheet.many .whole { display: none; }
+  #sheet .tile { break-after: page; }
+  #sheet .tile:last-child { break-after: auto; }
+  #sheet .tile p { margin: 0 0 1mm; font: 8pt 'IBM Plex Sans', 'IBM Plex Sans Thai', sans-serif; color: #334155; }
+  #sheet .tile svg:not(svg svg) { max-height: 178mm; }
 }
