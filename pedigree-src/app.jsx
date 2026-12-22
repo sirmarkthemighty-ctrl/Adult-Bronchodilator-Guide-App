@@ -123,7 +123,7 @@ const shapeOf = (p) => {
   if (p.sex === 'F') return <circle r={r - 1} />;
   return <path d={`M0 ${-r}L${r} 0L0 ${r}L${-r} 0Z`} />;
 };
-function PersonSymbol({ p, conds, uid, ink, paper, proband }) {
+const PersonSymbol = React.memo(function PersonSymbol({ p, conds, uid, ink, paper, proband }) {
   const r = SYM / 2, on = conds.map((c, i) => (c.id in p.aff ? i : -1)).filter((i) => i >= 0);
   const clip = `${uid}-clip`;
   const inner = p.count > 1 ? String(p.count) : p.status === 'preg' ? 'P' : '';
@@ -133,14 +133,14 @@ function PersonSymbol({ p, conds, uid, ink, paper, proband }) {
     <g stroke={ink} strokeWidth="1.8" fill="none" strokeLinejoin="round" strokeLinecap="round">
       <clipPath id={clip}>{shapeOf(p)}</clipPath>
       <g fill={paper} stroke="none">{shapeOf(p)}</g>
-      <g clipPath={`url(#${clip})`} stroke="none" fill={ink}>{on.map((i) => { const [x, y, w, h] = sector(i, conds.length, r); return <rect key={i} x={x} y={y} width={w} height={h} />; })}</g>
+      <g clipPath={`url(#${clip})`} stroke="none" fill={ink}>{on.map((i) => { const [x, y, w, h] = sector(i, conds.length, r); return <rect key={i} className="mark" x={x} y={y} width={w} height={h} />; })}</g>
       {conds.length > 1 && on.length > 0 && !small && <g clipPath={`url(#${clip})`} strokeWidth="1"><path d={`M0 ${-r}V${r}${conds.length > 2 ? `M${-r} 0H${r}` : ''}`} /></g>}
       {shapeOf(p)}
-      {p.gene === 'carrier' && <circle r="4.5" fill={covered ? paper : ink} stroke={paper} strokeWidth={covered ? 0 : 1} />}
-      {p.gene === 'presym' && <path d={`M0 ${-r + 1}V${r - 1}`} stroke={covered ? paper : ink} strokeWidth="2.4" />}
+      {p.gene === 'carrier' && <circle className="mark" r="4.5" fill={covered ? paper : ink} stroke={paper} strokeWidth={covered ? 0 : 1} />}
+      {p.gene === 'presym' && <path className="mark" d={`M0 ${-r + 1}V${r - 1}`} stroke={covered ? paper : ink} strokeWidth="2.4" />}
       {inner && <text textAnchor="middle" y="5.5" fontSize="15" fontWeight="700" fill={covered ? paper : ink} stroke={covered ? 'none' : paper} strokeWidth="3" paintOrder="stroke">{inner}</text>}
-      {(p.status === 'dead' || p.status === 'sb' || p.status === 'top') && <path d={small ? 'M-19 17L19 -19' : `M${-r - 6} ${r + 6}L${r + 6} ${-r - 6}`} />}
-      {p.adopted && <path d={`M${-r - 1} ${-r - 5}H${-r - 7}V${r + 5}H${-r - 1}M${r + 1} ${-r - 5}H${r + 7}V${r + 5}H${r + 1}`} />}
+      {(p.status === 'dead' || p.status === 'sb' || p.status === 'top') && <path className="mark" d={small ? 'M-19 17L19 -19' : `M${-r - 6} ${r + 6}L${r + 6} ${-r - 6}`} />}
+      {p.adopted && <path className="mark" d={`M${-r - 1} ${-r - 5}H${-r - 7}V${r + 5}H${-r - 1}M${r + 1} ${-r - 5}H${r + 7}V${r + 5}H${r + 1}`} />}
       {(proband || p.consultand) && (
         // the arrow comes from the lower left; it sits lower when a death line already ends there
         <g transform={p.status === 'dead' || p.status === 'sb' || p.adopted ? `translate(${-r - (p.adopted ? 9 : 1)},${r - 14})` : `translate(${-r + (p.sex === 'M' || small ? 0 : 4)},${r - (p.sex === 'M' ? 2 : 5)})`}>
@@ -150,7 +150,7 @@ function PersonSymbol({ p, conds, uid, ink, paper, proband }) {
       )}
     </g>
   );
-}
+});
 
 const TIE_COLOR = (type, dark) => (type === 'close' || type === 'fused' ? (dark ? '#34d399' : '#047857') : type === 'distant' || type === 'cutoff' ? (dark ? '#fbbf24' : '#b45309') : dark ? '#fb7185' : '#be123c');
 // Each relationship has its own pattern as well as a colour, so it still reads on a black-and-white print
@@ -176,14 +176,12 @@ const TIE_SAMPLE = Array.from({ length: 24 }, (_, i) => [i * 2 - 23, 0]);
 const TieIcon = ({ type, dark }) => <svg viewBox="-26 -9 52 18" className="w-11 h-4 shrink-0" aria-hidden="true"><TieLine type={type} pts={TIE_SAMPLE} dark={dark} /></svg>;
 const HOME_LINE = (dark) => (dark ? '#94a3b8' : '#475569');
 
-function Home({ m, t, i, dark, paper, name }) {
-  if (!m.loops.length) return null;
+function Home({ m, t, dark, paper, name }) {
   const d = m.loops.map((l) => { const mid = l.map((p, k) => { const q = l[(k + 1) % l.length]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }); return `M${mid[l.length - 1].map((v) => v.toFixed(1)).join(' ')}` + l.map((p, k) => `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mid[k][0].toFixed(1)} ${mid[k][1].toFixed(1)}`).join('') + 'Z'; }).join('');
-  const all = m.loops.flat(), top = Math.min(...all.map((p) => p[1])), x = Math.min(...all.filter((p) => p[1] < top + 2).map((p) => p[0]));
   return (
     <g data-home={m.id}>
       {!name && <path d={d} fill={HOME_LINE(dark)} fillOpacity=".08" fillRule="evenodd" stroke={HOME_LINE(dark)} strokeWidth="1.8" strokeDasharray="7 5" />}
-      {name && <text x={x + 2} y={top - 5} fontSize="11" fontWeight="700" fill={HOME_LINE(dark)} stroke={paper} strokeWidth="3" paintOrder="stroke">{m.name || t.homeN(i + 1)}</text>}
+      {name && <text x={m.at[0]} y={m.at[1]} opacity={m.o} fontSize="11" fontWeight="700" fill={HOME_LINE(dark)} stroke={paper} strokeWidth="3" paintOrder="stroke">{m.name || t.homeN(m.n + 1)}</text>}
     </g>
   );
 }
@@ -231,7 +229,7 @@ function Couple({ c, doc, lay, ink, t }) {
   const kinText = c.consang && (c.u.degree || (c.kin && (t.kin[c.kin.join(',')] || t.related)));
   const kinLines = kinText ? wrapText(kinText, 11) : [];
   return (
-    <g stroke={ink} strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <g stroke={ink} strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={c.o < 1 ? c.o : undefined}>
       {out}
       {kinLines.map((s, i) => <text key={'r' + i} x={c.dx} y={my - 7 - (kinLines.length - 1 - i) * 11} textAnchor="middle" fontSize="10" fill={ink} stroke="none">{s}</text>)}
     </g>
@@ -243,7 +241,7 @@ function Drawing({ doc, lay, labels, t, ink, paper, uid, sel, onPick, dark }) {
   const picked = (id) => (sel instanceof Set ? sel.has(id) : sel === id);
   return (
     <g fontFamily={FONT}>
-      {lay.homes.map((m, i) => <Home key={m.id} m={m} t={t} i={i} dark={dark} paper={paper} />)}
+      {lay.homes.map((m) => <Home key={m.id} m={m} t={t} dark={dark} paper={paper} />)}
       {lay.y.map((y, g) => <text key={g} x={lay.box.x + 8} y={y + 5} fontSize="14" fontWeight="600" fill={ink}>{ROMAN[g] || g + 1}</text>)}
       {lay.couples.map((c) => <Couple key={c.id} c={c} doc={doc} lay={lay} ink={ink} t={t} />)}
       {lay.ties.map((m) => <TieLine key={m.id} type={m.type} pts={m.pts} dark={dark} />)}
@@ -255,7 +253,7 @@ function Drawing({ doc, lay, labels, t, ink, paper, uid, sel, onPick, dark }) {
           onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(id); } },
         } : {};
         return (
-          <g key={id} transform={`translate(${q.x},${q.y})`} className={onPick ? `person${picked(id) ? ' sel' : ''}` : undefined} {...act}>
+          <g key={id} transform={`translate(${q.x},${q.y})`} opacity={q.o < 1 ? q.o : undefined} className={onPick ? `person${picked(id) ? ' sel' : ''}` : undefined} {...act}>
             {onPick && <rect x="-32" y="-30" width="64" height="74" fill="transparent" />}
             {onPick && <rect className="halo" x="-30" y="-30" width="60" height="60" rx="14" fill="none" stroke="#6366f1" strokeWidth="2.5" />}
             <PersonSymbol p={p} conds={conds} uid={`${uid}-${id}`} ink={ink} paper={paper} proband={id === doc.proband} />
@@ -268,7 +266,7 @@ function Drawing({ doc, lay, labels, t, ink, paper, uid, sel, onPick, dark }) {
           </g>
         );
       })}
-      {lay.homes.map((m, i) => <Home key={m.id} name m={m} t={t} i={i} dark={dark} paper={paper} />)}
+      {lay.homes.map((m) => <Home key={m.id} name m={m} t={t} dark={dark} paper={paper} />)}
     </g>
   );
 }
@@ -337,7 +335,7 @@ function Modal({ title, onClose, t, children, footer }) {
   useEffect(() => {
     const back = document.activeElement;
     box.current.focus();
-    return () => { if (back && back.isConnected && back.focus) back.focus(); };
+    return () => { const a = document.activeElement; if ((!a || a === document.body) && back && back.isConnected && back.focus) back.focus(); };
   }, []);
   const trap = (e) => {
     if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
@@ -359,6 +357,19 @@ function Modal({ title, onClose, t, children, footer }) {
       </div>
     </div>
   );
+}
+
+// Keeps something on screen while it moves away after it has been closed
+function Leaving({ children }) {
+  const last = useRef(null), [, tick] = useState(0);
+  if (children) last.current = children;
+  const going = !children && last.current;
+  useEffect(() => {
+    if (!going) return undefined;
+    const id = setTimeout(() => { last.current = null; tick((n) => n + 1); }, calm() ? 0 : 220);
+    return () => clearTimeout(id);
+  }, [going]);
+  return <div className="contents" data-leaving={going ? '' : undefined} aria-hidden={going ? true : undefined}>{children || last.current}</div>;
 }
 
 /* ---------- Dialogs ---------- */
@@ -455,7 +466,7 @@ function Panel({ t, lang, doc, lay, id, act, setField, setUnion, startLink, star
   };
   const gone = id === doc.proband ? 0 : removalSet(doc, id).length;
   return (
-    <section aria-label={placeName(lay, id)} data-panel className="bg-white border-t lg:border-t-0 lg:border-l border-slate-200 shrink-0 h-[46%] lg:h-auto lg:w-80 flex flex-col min-h-0">
+    <section aria-label={placeName(lay, id)} data-panel className="side bg-white border-t lg:border-t-0 lg:border-l border-slate-200 shrink-0 h-[46%] lg:h-auto lg:w-80 flex flex-col min-h-0">
       <div className="flex items-center justify-between pl-4 pr-2 py-1.5 border-b border-slate-200 shrink-0">
         <h2 className="text-lg font-extrabold text-slate-800 leading-tight min-w-0">{placeName(lay, id)}<span data-relation className="text-xs font-semibold text-slate-500 ml-2">{id === doc.proband ? t.proband : relationTo(doc, id, lang)}</span></h2>
         <button onClick={onClose} aria-label={t.close} title={t.close} className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"><Icon d={I.x} /></button>
@@ -572,6 +583,21 @@ function Panel({ t, lang, doc, lay, id, act, setField, setUnion, startLink, star
 }
 
 /* ---------- Canvas with pan and zoom ---------- */
+const calm = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+// Moves from what is on screen now to the target. A new target takes over mid-way without a jump.
+function useGlide(target, sig, ms, mix, instant) {
+  const s = useRef(null), [, tick] = useState(0), now = performance.now();
+  if (!s.current) s.current = { sig, from: null, t0: 0, shown: target };
+  const m = s.current;
+  if (m.sig !== sig) { m.sig = sig; m.from = instant || calm() ? null : m.shown; m.t0 = now; }
+  const p = m.from ? Math.min(1, (now - m.t0) / ms) : 1;
+  if (p >= 1) m.from = null;
+  m.shown = p >= 1 ? target : mix(m.from, target, p);
+  useEffect(() => { if (!s.current.from) return undefined; const id = requestAnimationFrame(() => tick((n) => n + 1)); return () => cancelAnimationFrame(id); });
+  return m.shown;
+}
+const mixView = (a, b, p) => { const q = easeInOut(p); return { k: lerp(a.k, b.k, q), x: lerp(a.x, b.x, q), y: lerp(a.y, b.y, q) }; };
+
 function Canvas({ doc, lay, labels, t, dark, sel, onPick, onClear, linking, onLasso, onHousehold }) {
   const wrap = useRef(null), ptr = useRef(new Map()), drag = useRef(null);
   const [size, setSize] = useState([0, 0]);
@@ -593,9 +619,16 @@ function Canvas({ doc, lay, labels, t, dark, sel, onPick, onClear, linking, onLa
     const axis = (len, b0, bl, at) => (bl * k <= len ? (len - bl * k) / 2 - b0 * k : Math.min(pad - b0 * k, Math.max(len - pad - (b0 + bl) * k, len / 2 - at * k)));
     return { k, x: side + axis(WW, box.x, box.w, c.x), y: axis(H, box.y, box.h, c.y) };
   }, [W, H, box.x, box.y, box.w, box.h, sel, lay, doc]);
-  const v = view || fitted, cur = useRef(v);
-  cur.current = v;
-  const zoomAt = useCallback((f, px, py) => { const c = cur.current, k = Math.min(4, Math.max(0.1, c.k * f)), r = k / c.k; setView({ k, x: px - (px - c.x) * r, y: py - (py - c.y) * r }); }, []);
+  // buttons and fitting glide; fingers, mouse and wheel stay directly under the hand
+  const goal = view || fitted, hand = useRef(false), seen = useRef(false);
+  const v = useGlide(goal, `${goal.k},${goal.x},${goal.y}`, 420, mixView, hand.current || !seen.current);
+  hand.current = false;
+  seen.current = W > 0;
+  const cur = useRef(v), aim = useRef(goal);
+  cur.current = v; aim.current = goal;
+  const move1 = useGlide(lay, lay.sig, 900, (a, b, p) => mixLayout(doc, a, b, p));
+  const byHand = (c) => { hand.current = true; setView(c); };
+  const zoomAt = useCallback((f, px, py, glide) => { const c = glide ? aim.current : cur.current, k = Math.min(4, Math.max(0.1, c.k * f)), r = k / c.k; hand.current = !glide; setView({ k, x: px - (px - c.x) * r, y: py - (py - c.y) * r }); }, []);
   // keep a newly selected person on screen after the user has moved the view
   useEffect(() => {
     const p = lay.pos[sel];
@@ -614,7 +647,7 @@ function Canvas({ doc, lay, labels, t, dark, sel, onPick, onClear, linking, onLa
       e.preventDefault();
       const b = el.getBoundingClientRect();
       if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) >= 50) zoomAt(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.004), e.clientX - b.left, e.clientY - b.top);
-      else { const c = cur.current; setView({ ...c, x: c.x - e.deltaX, y: c.y - e.deltaY }); }
+      else { const c = cur.current; byHand({ ...c, x: c.x - e.deltaX, y: c.y - e.deltaY }); }
     };
     el.addEventListener('wheel', wheel, { passive: false });
     return () => el.removeEventListener('wheel', wheel);
@@ -648,7 +681,7 @@ function Canvas({ doc, lay, labels, t, dark, sel, onPick, onClear, linking, onLa
     } else if (dr.moved || Math.hypot(now[0] - dr.x, now[1] - dr.y) > 6) {
       dr.moved = true;
       const c = cur.current;
-      setView({ ...c, x: c.x + now[0] - old[0], y: c.y + now[1] - old[1] });
+      byHand({ ...c, x: c.x + now[0] - old[0], y: c.y + now[1] - old[1] });
     }
     ptr.current.set(e.pointerId, now);
   };
@@ -664,9 +697,9 @@ function Canvas({ doc, lay, labels, t, dark, sel, onPick, onClear, linking, onLa
   return (
     <div className="relative flex-1 min-h-0 min-w-0">
       <div ref={wrap} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} className={`canvas absolute inset-0 overflow-hidden bg-white ${linking ? 'linking' : ''}`}>
-        {W > 0 && <svg width={W} height={H} aria-label={t.canvas} role="group" className="block"><g transform={`translate(${v.x},${v.y}) scale(${v.k})`}><Drawing doc={doc} lay={lay} labels={labels} t={t} ink={dark ? '#e2e8f0' : '#0f172a'} paper={dark ? '#151f32' : '#ffffff'} uid="m" sel={sel} onPick={onPick} dark={dark} /></g>{loop && <path d={`M${loop.map((p) => p.join(' ')).join('L')}Z`} fill="#6366f1" fillOpacity=".1" stroke="#6366f1" strokeWidth="2" />}</svg>}
+        {W > 0 && <svg width={W} height={H} aria-label={t.canvas} role="group" className="block"><g transform={`translate(${v.x},${v.y}) scale(${v.k})`}><Drawing doc={doc} lay={move1} labels={labels} t={t} ink={dark ? '#e2e8f0' : '#0f172a'} paper={dark ? '#151f32' : '#ffffff'} uid="m" sel={sel} onPick={onPick} dark={dark} /></g>{loop && <path d={`M${loop.map((p) => p.join(' ')).join('L')}Z`} fill="#6366f1" fillOpacity=".1" stroke="#6366f1" strokeWidth="2" />}</svg>}
       </div>
-      <div className="absolute right-3 bottom-3 flex flex-col gap-1.5">{!onLasso && <div className="md:hidden">{ctl(I.home, t.household, onHousehold)}</div>}<div className={`${sel ? 'hidden lg:flex' : 'flex'} flex-col gap-1.5`}>{ctl(I.plus, t.zoomIn, () => zoomAt(1.25, W / 2, H / 2))}{ctl(I.minus, t.zoomOut, () => zoomAt(0.8, W / 2, H / 2))}</div>{ctl(I.fit, t.fit, () => setView(null))}</div>
+      <div className="absolute right-3 bottom-3 flex flex-col gap-1.5">{!onLasso && <div className="md:hidden">{ctl(I.home, t.household, onHousehold)}</div>}<div className={`${sel ? 'hidden lg:flex' : 'flex'} flex-col gap-1.5`}>{ctl(I.plus, t.zoomIn, () => zoomAt(1.25, W / 2, H / 2, true))}{ctl(I.minus, t.zoomOut, () => zoomAt(0.8, W / 2, H / 2, true))}</div>{ctl(I.fit, t.fit, () => setView(null))}</div>
       {(doc.conditions.length > 0 || doc.ties.length > 0) && !onLasso && <ul className={`${sel || !doc.conditions.length ? 'hidden lg:block' : ''} absolute left-3 bottom-3 max-w-[60%] space-y-1 bg-white rounded-lg border border-slate-200 px-2.5 py-2 pointer-events-none text-slate-800`}>{doc.conditions.map((c, i) => <li key={c.id} className="flex items-center gap-2 text-[11px]"><Swatch i={i} n={doc.conditions.length} size={14} /><span className="min-w-0 break-words">{c.name}</span></li>)}{TIES.filter((k) => doc.ties.some((x) => x.type === k)).map((k) => <li key={k} className="hidden lg:flex items-center gap-2 text-[11px]"><TieIcon type={k} dark={dark} /><span className="min-w-0 break-words">{t[k]}</span></li>)}</ul>}
     </div>
   );
@@ -749,7 +782,7 @@ function App() {
     if (!act((d) => (link.type ? setTie(d, link.from, id, link.type) : linkPartners(d, link.from, id)) && link.from)) say(t.linkBad);
     setLink(null);
   };
-  const toggleTheme = () => { const n = !dark; setDark(n); document.documentElement.classList.toggle('dark', n); store('localStorage', 'bdg-theme', n ? 'dark' : 'light'); };
+  const toggleTheme = () => { const n = !dark, el = document.documentElement; el.classList.add('theme-fade'); setTimeout(() => el.classList.remove('theme-fade'), 400); setDark(n); document.documentElement.classList.toggle('dark', n); store('localStorage', 'bdg-theme', n ? 'dark' : 'light'); };
   const saveFile = () => { const { fitKey, ...d } = doc; download(new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' }), `pedigree-${today()}.json`); dirty.current = false; say(t.saved); };
   const openFile = async (e) => {
     const f = e.target.files[0];
@@ -794,7 +827,7 @@ function App() {
           {tool('save', I.save, saveFile)}
           <div className="relative">
             {tool('image', I.image, () => setMenu(!menu), { 'aria-expanded': menu })}
-            {menu && <><div className="fixed inset-0 z-30" onClick={() => setMenu(false)} /><div className="absolute z-40 left-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-sm p-1 w-36">{['png', 'svg'].map((k) => <button key={k} data-export={k} onClick={() => exportImage(k)} className="block w-full text-left text-xs font-semibold text-slate-700 px-2.5 h-9 rounded hover:bg-slate-100">{t[k]}</button>)}</div></>}
+            {menu && <><div className="fixed inset-0 z-30" onClick={() => setMenu(false)} /><div className="menu absolute z-40 left-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-sm p-1 w-36">{['png', 'svg'].map((k) => <button key={k} data-export={k} onClick={() => exportImage(k)} className="block w-full text-left text-xs font-semibold text-slate-700 px-2.5 h-9 rounded hover:bg-slate-100">{t[k]}</button>)}</div></>}
           </div>
           {tool('print', I.print, () => window.print())}
           {tool('details', I.edit, () => setDlg('details'))}
@@ -804,24 +837,24 @@ function App() {
           <button onClick={redo} disabled={!h.next.length} aria-label={t.redo} title={`${t.redo} (Ctrl+Y)`} data-tool="redo" className={`${BTN} h-9 w-9`}><Icon d={I.redo} /></button>
           <input ref={file} type="file" accept=".json,application/json" className="hidden" onChange={openFile} aria-hidden="true" tabIndex={-1} />
         </div>
-        <main className="flex-1 min-h-0 flex flex-col lg:flex-row border-t border-slate-200 relative">
+        <main className="flex-1 min-h-0 overflow-hidden bg-white flex flex-col lg:flex-row border-t border-slate-200 relative">
           <Canvas doc={doc} lay={lay} labels={labels} t={t} dark={dark} sel={home ? home.members : picked} onPick={pick} onClear={() => { if (!link && !home) setSel(null); }} linking={!!link || !!home} onHousehold={() => editHome(null)} onLasso={home ? (ids) => setHome({ ...home, members: new Set([...home.members, ...ids]) }) : null} />
           {(link || home || !picked) && !toast && <div className="absolute top-3 left-0 right-0 flex justify-center pointer-events-none px-3"><p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-full px-3 py-1.5 flex items-center gap-2" role="status">{home ? t.homeHint : link ? <>{link.type ? t.tieHint[link.type] || `${t[link.type]}: ${t.tieHint.any}` : t.linkHint} {placeName(lay, link.from)}<button className="pointer-events-auto font-bold text-indigo-600 underline" onClick={() => setLink(null)}>{t.cancel}</button></> : t.hint}</p></div>}
-          {toast && <div className="toast absolute top-3 left-0 right-0 flex justify-center pointer-events-none px-3 z-20"><p role="status" className="text-xs font-semibold text-slate-800 bg-white border border-slate-300 shadow-sm rounded-full px-4 py-2">{toast.text}</p></div>}
-          {home && (
-            <form data-home-bar onSubmit={(e) => { e.preventDefault(); endHome([...home.members]); }} className="shrink-0 lg:w-80 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 p-4 space-y-3">
+          <Leaving>{toast && <div className="toast absolute top-3 left-0 right-0 flex justify-center pointer-events-none px-3 z-20"><p role="status" className="text-xs font-semibold text-slate-800 bg-white border border-slate-300 shadow-sm rounded-full px-4 py-2">{toast.text}</p></div>}</Leaving>
+          <Leaving>{home && (
+            <form data-home-bar onSubmit={(e) => { e.preventDefault(); endHome([...home.members]); }} className="side shrink-0 lg:w-80 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 p-4 space-y-3">
               <div className="flex items-baseline justify-between"><h2 className="text-lg font-extrabold text-slate-800">{t.household}</h2><span className="text-xs text-slate-600" aria-live="polite">{t.chosen(home.members.size)}</span></div>
               <Input label={t.homeName} placeholder={t.homeN(home.id ? doc.homes.findIndex((m) => m.id === home.id) + 1 : doc.homes.length + 1)} value={home.name} maxLength={40} onChange={(v) => setHome({ ...home, name: v })} />
               <div className="flex flex-wrap gap-1.5"><button data-home-done disabled={!home.members.size} className={PRIMARY}>{t.done}</button><button type="button" onClick={() => setHome(null)} className={`${BTN} h-10 px-3`}>{t.cancel}</button>{home.id && <button type="button" onClick={() => endHome([])} className="inline-flex items-center gap-1.5 h-10 px-3 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold"><Icon d={I.trash} className="w-3.5 h-3.5" />{t.del}</button>}</div>
             </form>
-          )}
-          {picked && !link && !home && <Panel t={t} lang={lang} doc={doc} lay={lay} id={picked} act={act} setField={setField} setUnion={setUnion} startLink={() => setLink({ from: picked })} startTie={(type) => setLink({ from: picked, type })} editHome={editHome} dark={dark} onClose={() => setSel(null)} />}
+          )}</Leaving>
+          <Leaving>{picked && !link && !home && <Panel t={t} lang={lang} doc={doc} lay={lay} id={picked} act={act} setField={setField} setUnion={setUnion} startLink={() => setLink({ from: picked })} startTie={(type) => setLink({ from: picked, type })} editHome={editHome} dark={dark} onClose={() => setSel(null)} />}</Leaving>
         </main>
       </div>
       <div id="sheet" aria-hidden="true"><Sheet doc={doc} lay={lay} labels={labels} t={t} /></div>
-      {dlg === 'new' && <QuickStart t={t} hasWork={Object.keys(doc.people).length > 1} onClose={() => setDlg(null)} onCreate={(q) => { const d = buildFamily(q); d.meta.date = today(); load(d); setSel(d.proband); setDlg(null); }} />}
-      {dlg === 'key' && <KeyModal t={t} dark={dark} onClose={() => setDlg(null)} />}
-      {dlg === 'details' && <DetailsModal t={t} doc={doc} setMeta={(k, v) => act((d) => { d.meta[k] = v; }, 'meta.' + k)} showNames={showNames} setShowNames={setShowNames} showRel={showRel} setShowRel={(v) => { setShowRel(v); store('localStorage', 'ped-show-rel', v ? '1' : '0'); }} onClose={() => setDlg(null)} />}
+      <Leaving>{dlg === 'new' ? <QuickStart t={t} hasWork={Object.keys(doc.people).length > 1} onClose={() => setDlg(null)} onCreate={(q) => { const d = buildFamily(q); d.meta.date = today(); load(d); setSel(d.proband); setDlg(null); }} />
+        : dlg === 'key' ? <KeyModal t={t} dark={dark} onClose={() => setDlg(null)} />
+        : dlg === 'details' ? <DetailsModal t={t} doc={doc} setMeta={(k, v) => act((d) => { d.meta[k] = v; }, 'meta.' + k)} showNames={showNames} setShowNames={setShowNames} showRel={showRel} setShowRel={(v) => { setShowRel(v); store('localStorage', 'ped-show-rel', v ? '1' : '0'); }} onClose={() => setDlg(null)} /> : null}</Leaving>
     </>
   );
 }

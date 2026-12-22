@@ -17,18 +17,41 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 .hide-scrollbar { scrollbar-width: none; }
 .hide-scrollbar::-webkit-scrollbar { display: none; }
 
-@keyframes dlg-fade { from { opacity: 0; } }
-[role="dialog"], .toast { animation: dlg-fade .18s ease both; }
+/* Motion. Things come in along the way they will leave; [data-leaving] is set while something closes. */
+@keyframes fade { from { opacity: 0; } }
+@keyframes unfade { to { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes sink { to { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes side-in { from { transform: translateY(100%); } }
+@keyframes side-out { to { transform: translateY(100%); } }
+@keyframes side-in-lg { from { transform: translateX(100%); } }
+@keyframes side-out-lg { to { transform: translateX(100%); } }
+:root { --ease: cubic-bezier(.22, 1, .36, 1); }
+[role="dialog"], .toast, .menu { animation: fade .22s ease both; }
+[role="dialog"] > div { animation: rise .32s var(--ease) both; }
+.side { animation: side-in .36s var(--ease) both; }
+[data-leaving] { pointer-events: none; }
+[data-leaving] * { pointer-events: none; }
+[data-leaving] > [role="dialog"], [data-leaving] > .toast { animation: unfade .2s ease both; }
+[data-leaving] > [role="dialog"] > div { animation: sink .2s ease both; }
+[data-leaving] > .side { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; animation: side-out .22s ease-in both; }
+@media (min-width: 1024px) {
+  .side { animation-name: side-in-lg; }
+  [data-leaving] > .side { left: auto; top: 0; animation-name: side-out-lg; }
+}
+details[open] > :not(summary) { animation: fade .25s ease both; }
+/* A mark added to a symbol (shading, death line, carrier dot) fades in */
+.mark { animation: fade .3s ease both; transition: x .3s ease, y .3s ease, width .3s ease, height .3s ease; }
+html.theme-fade * { transition: background-color .3s ease, color .3s ease, border-color .3s ease, fill .3s ease, stroke .3s ease !important; }
 @media (prefers-reduced-motion: reduce) {
-  [role="dialog"], .toast { animation: none; }
-  button, input, select, textarea, summary { transition: none; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
 /* Drawing area */
 .canvas { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .canvas .person { cursor: pointer; outline: none; }
 .canvas.linking .person { cursor: crosshair; }
-.canvas .person .halo { opacity: 0; }
+.canvas .person .halo { opacity: 0; transition: opacity .2s ease; }
 .canvas .person:hover .halo { opacity: .5; }
 .canvas .person:focus-visible .halo, .canvas .person.sel .halo { opacity: 1; }
 
