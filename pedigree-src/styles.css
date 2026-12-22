@@ -58,6 +58,8 @@ html.theme-fade * { transition: background-color .3s ease, color .3s ease, borde
 .canvas .line:focus-visible .glow, .canvas .line.sel .glow { opacity: .35; }
 .canvas .person .halo { opacity: 0; transition: opacity .2s ease; }
 .canvas .person:hover .halo { opacity: .5; }
+.canvas .person.fresh .halo { opacity: .5; stroke-dasharray: 5 4; }
+.plus { animation: fade .25s ease both; }
 .canvas .person:focus-visible .halo, .canvas .person.sel .halo { opacity: 1; }
 
 /* A small copy of the sheet in the print dialog */
