@@ -435,6 +435,26 @@ function positions(d, rows) {
   return x;
 }
 
+// Partner and sibling lines for a set of positions (also used for every frame of a movement)
+function buildCouples(d, pos, geo) {
+  return Object.values(d.unions).map((u) => {
+    const [l, r] = pos[u.a].x <= pos[u.b].x ? [pos[u.a], pos[u.b]] : [pos[u.b], pos[u.a]], g = geo[u.id];
+    const liftY = g.lift == null ? null : l.y - g.lift, dx = (l.x + r.x) / 2 + g.dx;
+    const c = { id: u.id, u, l, r, liftY, dx, from: liftY != null ? liftY : (l.y + r.y) / 2, consang: isConsang(d, u), kin: kinship(d, u.a, u.b), kids: null, o: Math.min(...[l, r].map((q) => (q.o === undefined ? 1 : q.o))) };
+    if (u.children.length) {
+      const groups = [];
+      u.children.forEach((k) => {
+        const t = d.people[k].twin, z = t && groups.find((q) => q.twin === t);
+        if (z) z.ids.push(k); else groups.push({ twin: t, ids: [k], zyg: d.people[k].zyg });
+      });
+      groups.forEach((q) => { q.x = q.ids.reduce((s, k) => s + pos[k].x, 0) / q.ids.length; });
+      const ends = [dx, ...groups.map((q) => q.x)];
+      c.kids = { barY: pos[u.children[0]].y + g.bar, groups, lo: Math.min(...ends), hi: Math.max(...ends) };
+    }
+    return c;
+  });
+}
+
 // labels: {id: [lines]}; returns positions, numbers and line routes ready to draw
 function layout(d, labels) {
   const gen = generations(d), rows = ordering(d, gen).map((r) => r || []), x = positions(d, rows);
@@ -483,27 +503,20 @@ function layout(d, labels) {
     r.forEach((p) => { const c = d.people[p].count; pos[p] = { x: x[p], y: y[g], gen: g, num: c > 1 ? `${n}-${n + c - 1}` : String(n) }; n += c; });
   });
 
-  const couples = us.map((u) => {
+  // what each couple's lines need beyond the positions of the people
+  const geo = {};
+  us.forEach((u) => {
     const [l, r] = x[u.a] <= x[u.b] ? [pos[u.a], pos[u.b]] : [pos[u.b], pos[u.a]];
-    const liftY = lifted[u.id] ? l.y - SYM / 2 - 12 - liftLane[u.id] * 10 : null;
-    const dx = dropX(u);
-    let from = liftY != null ? liftY : (l.y + r.y) / 2;
-    const c = { id: u.id, u, l, r, liftY, dx, from, consang: isConsang(d, u), kin: kinship(d, u.a, u.b), kids: null };
-    if (u.children.length) {
-      const barY = topOf(bars[u.id].g) - bars[u.id].lane * 10;
-      const groups = [];
-      u.children.forEach((k) => {
-        const t = d.people[k].twin, g = t && groups.find((z) => z.twin === t);
-        if (g) g.ids.push(k); else groups.push({ twin: t, ids: [k] });
-      });
-      const ends = groups.map((g) => (g.ids.length > 1 ? g.ids.reduce((s, k) => s + x[k], 0) / g.ids.length : x[g.ids[0]]));
-      c.kids = { barY, groups: groups.map((g, i) => ({ ...g, x: ends[i], zyg: d.people[g.ids[0]].zyg })), lo: Math.min(dx, ...ends), hi: Math.max(dx, ...ends) };
-    }
-    return c;
+    geo[u.id] = {
+      dx: dropX(u) - (l.x + r.x) / 2,
+      lift: lifted[u.id] ? SYM / 2 + 12 + liftLane[u.id] * 10 : null,
+      bar: u.children.length ? topOf(bars[u.id].g) - bars[u.id].lane * 10 - pos[u.children[0]].y : null,
+    };
   });
+  const couples = buildCouples(d, pos, geo);
   const maxX = Math.max(...Object.values(x));
   const lastText = Math.max(0, ...rows[rows.length - 1].map((p) => (labels[p] || []).length));
-  const homes = d.homes.map((m, i) => ({ ...m, loops: homeOutline(pos, labels, m.members, i) }));
+  const homes = d.homes.map((m, i) => ({ ...m, n: i, ...homeOutline(pos, labels, m.members, i) }));
   const ties = tieRoutes(d, pos, labels);
   const box = { x: -GX / 2 - 34, y: y[0] - SYM / 2 - 34 - lanes(liftRows, 0) * 10, w: maxX + GX + 40, h: y[y.length - 1] - y[0] + SYM + 52 + 14 + lastText * LINE_H + lanes(liftRows, 0) * 10 };
   // make room for outlines and curves that reach past the symbols
@@ -514,9 +527,11 @@ function layout(d, labels) {
     if (t < box.y) { box.h += box.y - t; box.y = t; }
     box.w = Math.max(box.w, a + 8 - box.x); box.h = Math.max(box.h, b + 28 - box.y);
   });
-  return { pos, rows, y, couples, homes, ties, box };
+  const sig = JSON.stringify([pos, geo, d.ties, d.homes.map((m) => [m.id, m.members, m.name])]);
+  return { pos, rows, y, geo, couples, homes, ties, box, sig };
 }
 /* ---------- Genogram: relationship lines and households ---------- */
+const CELL = 8; // grid size of the household outlines
 const TIES = ['close', 'fused', 'distant', 'conflict', 'closeConflict', 'cutoff', 'abuse'];
 const UNION_STATUS = ['', 'cohab', 'sep', 'div'];
 
@@ -542,10 +557,38 @@ const boxDist = (b, x, y) => {
 };
 const boxesMeet = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
+// Closed lines where a grid of signed distances crosses zero
+function traceField({ f, nx, ny, X0, Y0 }) {
+  const at = (c) => [X0 + (c % nx) * CELL, Y0 + Math.floor(c / nx) * CELL];
+  const next = new Map(), pt = new Map();
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const c = [j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i], s = c.map((k) => f[k] < 0);
+    if (s[0] === s[1] && s[1] === s[2] && s[2] === s[3]) continue;
+    // edges are named by their upper-left grid point: even = horizontal, odd = vertical
+    const edge = [c[0] * 2, c[1] * 2 + 1, c[3] * 2, c[0] * 2 + 1];
+    for (let k = 0; k < 4; k++) {
+      if (!s[k] || s[(k + 1) % 4]) continue; // leaves the inside here
+      let e = (k + 3) % 4;
+      while (s[e]) e = (e + 3) % 4;          // where this inside run began
+      next.set(edge[k], edge[e]);
+      const a = c[k], b = c[(k + 1) % 4], t = f[a] / (f[a] - f[b]), A = at(a), B = at(b);
+      pt.set(edge[k], [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]);
+    }
+  }
+  const loops = [], seen = new Set();
+  next.forEach((_, start) => {
+    if (seen.has(start)) return;
+    const loop = [];
+    for (let e = start; e !== undefined && !seen.has(e); e = next.get(e)) { seen.add(e); loop.push(pt.get(e)); }
+    if (loop.length > 3) loops.push(loop);
+  });
+  return loops;
+}
+
 // Outline around the members of one household. People who live elsewhere always stay outside it:
-// members far apart are joined by a corridor that goes around them. Returns closed loops of points.
+// members far apart are joined by a corridor that goes around them. Returns the distance grid and its outline.
 function homeOutline(pos, labels, members, nth = 0) {
-  const G = 8, R = 5 + (nth % 3) * 4, TUBE = 8, OUT = 4;
+  const G = CELL, R = 5 + (nth % 3) * 4, TUBE = 8, OUT = 4;
   const len = (p) => (labels[p] || []).length, ids = Object.keys(pos), inside = new Set(members);
   const mem = members.map((p) => personBox(pos[p], len(p), 42));
   const non = ids.filter((p) => !inside.has(p)).map((p) => personBox(pos[p], len(p), 30));
@@ -590,7 +633,7 @@ function homeOutline(pos, labels, members, nth = 0) {
       todo.delete(goal.get(hit));
     }
   }
-  // signed distance to the outline on the grid, then trace where it crosses zero
+  // signed distance to the outline on the grid
   const f = new Float64Array(nx * ny);
   for (let c = 0; c < nx * ny; c++) {
     const [x, y] = at(c);
@@ -604,29 +647,10 @@ function homeOutline(pos, labels, members, nth = 0) {
     for (const b of non) v = Math.max(v, OUT - boxDist(b, x, y));
     f[c] = v || 1e-9;
   }
-  const next = new Map(), pt = new Map();
-  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
-    const c = [j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i], s = c.map((k) => f[k] < 0);
-    if (s[0] === s[1] && s[1] === s[2] && s[2] === s[3]) continue;
-    // edges are named by their upper-left grid point: even = horizontal, odd = vertical
-    const edge = [c[0] * 2, c[1] * 2 + 1, c[3] * 2, c[0] * 2 + 1];
-    for (let k = 0; k < 4; k++) {
-      if (!s[k] || s[(k + 1) % 4]) continue; // leaves the inside here
-      let e = (k + 3) % 4;
-      while (s[e]) e = (e + 3) % 4;          // where this inside run began
-      next.set(edge[k], edge[e]);
-      const a = c[k], b = c[(k + 1) % 4], t = f[a] / (f[a] - f[b]), A = at(a), B = at(b);
-      pt.set(edge[k], [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]);
-    }
-  }
-  const loops = [], seen = new Set();
-  next.forEach((_, start) => {
-    if (seen.has(start)) return;
-    const loop = [];
-    for (let e = start; e !== undefined && !seen.has(e); e = next.get(e)) { seen.add(e); loop.push(pt.get(e)); }
-    if (loop.length > 3) loops.push(loop);
-  });
-  return loops;
+  const h = { f, nx, ny, X0, Y0 };
+  h.loops = traceField(h);
+  const all = h.loops.flat(), top = Math.min(...all.map((p) => p[1]));
+  return { ...h, o: 1, at: all.length ? [Math.min(...all.filter((p) => p[1] < top + 2).map((p) => p[0])) + 2, top - 5] : [0, 0] };
 }
 const inLoops = (loops, x, y) => {
   let odd = false;
@@ -674,6 +698,64 @@ function tieRoutes(d, pos, labels) {
     }
     return { ...tie, pts: out };
   });
+}
+
+/* ---------- Motion: in-between drawings ---------- */
+const lerp = (a, b, p) => a + (b - a) * p;
+const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+
+// Read an outline field on another grid (the grid moves when the family grows)
+const regrid = (h, g) => {
+  if (h.nx === g.nx && h.ny === g.ny && h.X0 === g.X0 && h.Y0 === g.Y0) return h.f;
+  const out = new Float64Array(g.nx * g.ny);
+  for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) {
+    const x = (g.X0 + i * CELL - h.X0) / CELL, y = (g.Y0 + j * CELL - h.Y0) / CELL;
+    const cx = Math.max(0, Math.min(h.nx - 1.001, x)), cy = Math.max(0, Math.min(h.ny - 1.001, y)), a = Math.floor(cx), b = Math.floor(cy), u = cx - a, v = cy - b, k = b * h.nx + a;
+    out[j * g.nx + i] = lerp(lerp(h.f[k], h.f[k + 1], u), lerp(h.f[k + h.nx], h.f[k + h.nx + 1], u), v) + Math.hypot(x - cx, y - cy) * CELL;
+  }
+  return out;
+};
+const pointField = (g, q) => { const f = new Float64Array(g.nx * g.ny); for (let c = 0; c < f.length; c++) f[c] = Math.hypot(g.X0 + (c % g.nx) * CELL - q.x, g.Y0 + Math.floor(c / g.nx) * CELL - q.y); return f; };
+
+// A household outline on its way from one shape to another. It spreads from the old shape into the new
+// one at an even pace, and draws back from the parts that are no longer in it.
+function mixHome(a, b, p, pos) {
+  if (p >= 1) return b;
+  const g = b || a, seed = pos[g.members[0]] || { x: g.X0 + (g.nx * CELL) / 2, y: g.Y0 + (g.ny * CELL) / 2 };
+  const f0 = a ? regrid(a, g) : pointField(g, seed), f1 = b ? b.f : pointField(g, seed), n = f0.length;
+  let grow = 0, shrink = 0;
+  for (let c = 0; c < n; c++) { if (b && f1[c] < 0 && f0[c] > grow) grow = f0[c]; if (a && f0[c] < 0 && f1[c] > shrink) shrink = f1[c]; }
+  const f = new Float64Array(n), out = grow * p, back = shrink * (1 - p);
+  for (let c = 0; c < n; c++) f[c] = Math.min(b ? Math.max(f1[c], f0[c] - out) : 1e3, a ? Math.max(f0[c], f1[c] - back) : 1e3) || 1e-9;
+  const at = a && b ? [lerp(a.at[0], b.at[0], p), lerp(a.at[1], b.at[1], p)] : g.at;
+  return { ...g, f, at, o: a && b ? lerp(a.o, b.o, p) : b ? p : a.o * (1 - p), gone: !b, loops: traceField({ ...g, f }) };
+}
+
+// The drawing p (0 to 1) of the way from one layout to the next. d is the new pedigree.
+function mixLayout(d, a, b, p) {
+  if (p >= 1) return b;
+  const q = easeInOut(Math.min(1, p * 2)), pos = {};
+  const mean = (ids) => { const v = ids.map((x) => a.pos[x]).filter(Boolean); return v.length ? { x: v.reduce((s, z) => s + z.x, 0) / v.length, y: v.reduce((s, z) => s + z.y, 0) / v.length } : null; };
+  // someone new comes out of the relatives they were added to
+  const origin = (id) => { const u = parentsOf(d, id); return (u && (mean([u.a, u.b]) || mean(u.children))) || unionsOf(d, id).map((x) => mean([partnerIn(x, id)]) || mean(x.children)).find(Boolean) || b.pos[id]; };
+  Object.keys(b.pos).forEach((id) => {
+    const t = b.pos[id], s = a.pos[id] || { ...origin(id), o: 0 }, o = s.o === undefined ? 1 : s.o;
+    pos[id] = { ...t, x: lerp(s.x, t.x, q), y: lerp(s.y, t.y, q), o: lerp(o, 1, q) };
+  });
+  const geo = {};
+  Object.keys(b.geo).forEach((id) => {
+    const t = b.geo[id], s = a.geo[id] || t;
+    geo[id] = {}; ['dx', 'lift', 'bar'].forEach((k) => { geo[id][k] = t[k] == null || s[k] == null ? t[k] : lerp(s[k], t[k], q); });
+  });
+  const ties = b.ties.map((t) => {
+    const s = a.ties.find((x) => x.id === t.id || (x.a === t.a && x.b === t.b) || (x.a === t.b && x.b === t.a)), n = t.pts.length;
+    if (!s || !s.pts.length || n < 3) return { ...t, pts: t.pts.slice(0, Math.max(3, Math.ceil(n * q))) }; // a new line draws itself
+    const from = s.a === t.a ? s.pts : s.pts.slice().reverse();
+    return { ...t, pts: t.pts.map(([x, y], i) => { const k = (i * (from.length - 1)) / (n - 1), h = Math.min(from.length - 2, Math.floor(k)), z = from[h] || from[0], w = from[h + 1] || z; return [lerp(lerp(z[0], w[0], k - h), x, q), lerp(lerp(z[1], w[1], k - h), y, q)]; }) };
+  });
+  const e = (1 - Math.cos(Math.PI * p)) / 2, homes = b.homes.map((h) => mixHome(a.homes.find((x) => x.id === h.id), h, e, b.pos));
+  a.homes.forEach((h) => { if (!b.homes.some((x) => x.id === h.id)) homes.push(mixHome(h, null, e, b.pos)); });
+  return { ...b, pos, geo, ties, homes, y: b.rows.map((r) => pos[r[0]].y), couples: buildCouples(d, pos, geo) };
 }
 
 const placeName = (lay, id) => (lay.pos[id] ? `${ROMAN[lay.pos[id].gen] || lay.pos[id].gen + 1}-${lay.pos[id].num}` : '');
