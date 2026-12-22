@@ -118,6 +118,17 @@ window.__pedigreeTests = async () => {
   }
   const homeCheck = (g) => { const v = lay(g); return v.homes.every((q) => Object.keys(v.pos).every((p) => inLoops(q.loops, v.pos[p].x, v.pos[p].y) === q.members.includes(p))); };
 
+  // short disease names
+  {
+    const g = newDoc('F'); g.conditions.push({ id: 'c8', name: '', code: 'dm' }, { id: 'c9', name: 'Rare thing', code: '' }, { id: 'c10', name: '', code: 'thal' }); g.next = 11;
+    Object.assign(g.people.p1, { age: '60', aff: { c8: '50', c9: '45' }, car: { c10: 1 } });
+    const n = named(g, TEXT.en, true), l = labelLines(n, n.people.p1, TEXT.en, true).join(' ');
+    ok('short names on the drawing, full names in the legend', l === '60 y dx DM 50, Rare thing 45 carrier: Thal' && legendName(n.conditions[0]) === 'DM = Diabetes' && legendName(n.conditions[1]) === 'Rare thing', l);
+    ok('full names when short names are off', labelLines(named(g, TEXT.en), g.people.p1, TEXT.en, true).join(' ').includes('dx Diabetes 50 y'));
+    ok('every common condition has a short name', DX_CODES.every((k) => DX_SHORT[k]) && new Set(Object.values(DX_SHORT)).size === DX_CODES.length);
+    ok('zoomed out: age and conditions only', briefLines(n, n.people.p1, TEXT.en).join('|').startsWith('60|DM 50|'), briefLines(n, n.people.p1, TEXT.en).join('|'));
+  }
+
   // symbols: conditions, carriers, older files
   {
     const g = newDoc('F'), old = JSON.parse(JSON.stringify(g));
@@ -279,8 +290,15 @@ window.__pedigreeTests = async () => {
   $('[data-add=brother]').click(); await tick();
   $('[data-add=sister]').click(); await tick();
   ok('siblings added one after another', all('[data-person]').length === 9);
+  ok('the cursor waits for the age of the person just added', document.activeElement === $('[data-quick-age]') && $('.person.fresh'));
+  type($('[data-quick-age]'), '41'); await tick();
+  ok('the age goes to the new person, not the selected one', $('.person.fresh').getAttribute('aria-label').includes('41') && !$('.person.sel').getAttribute('aria-label').includes('41'));
+  $('[data-quick-next]').click(); await tick();
+  ok('done closes the quick age box', !$('[data-quick]') && $('.person.sel'));
+  $('[data-tool=undo]').click(); await tick();
   $('[data-add=daughter]').click(); await tick();
   ok('adding a child adds a partner', all('[data-person]').length === 11);
+  $('[data-tab=health]').click(); await tick();
   type($('[data-cond]'), '<b>CA</b>'); await tick();
   $('[data-cond]').form.requestSubmit(); await tick();
   ok('condition is plain text on the sheet', $('#sheet').textContent.includes('<b>CA</b>'));
@@ -290,6 +308,17 @@ window.__pedigreeTests = async () => {
   ok('undo', all('[data-person]').length === 9);
   $('[data-tool=redo]').click(); await tick();
   ok('redo', all('[data-person]').length === 11);
+  {
+    const at = () => all('.canvas [data-person]').findIndex((x) => x.classList.contains('sel')), from = $('.person.sel').getAttribute('data-person'), seen = new Set();
+    for (let i = 0; i < 11; i++) { seen.add($('.person.sel').getAttribute('data-person')); $('[data-age]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await tick(); }
+    ok('Enter in Age goes round the whole family, cursor in Age', seen.size === 11 && $('.person.sel').getAttribute('data-person') === from && document.activeElement === $('[data-age]'), [seen.size, at()]);
+  }
+  ok('+ buttons only where a relative can be added', $('[data-plus=sib]') && $('[data-plus=child]') && !$('[data-plus=parents]') && !$('[data-plus=partner]'));
+  $('[data-plus=child]').click(); await tick();
+  $('[data-plus-add=son]').click(); await tick();
+  ok('+ on the drawing adds a child to the same couple', all('.canvas [data-person]').length === 12 && $('[data-quick-age]'));
+  $('[data-tool=undo]').click(); await tick();
+  $('[data-tab=fam]').click(); await tick();
   $('[data-tie-type=conflict]').click(); await tick();
   const other = all('[data-person]').find((x) => !x.classList.contains('sel'));
   other.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await tick();

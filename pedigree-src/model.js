@@ -994,7 +994,7 @@ function wrapText(text, width = 15) {
   let words;
   try { words = [...new Intl.Segmenter('th', { granularity: 'word' }).segment(text)].map((s) => s.segment); } catch (e) { words = text.split(/(\s+)/); }
   // a no-break space keeps a number and its unit together
-  words = words.reduce((l, w) => { if (l.length && (w === '\u00A0' || l[l.length - 1].endsWith('\u00A0'))) l[l.length - 1] += w; else l.push(w); return l; }, []);
+  words = words.reduce((l, w) => { if (l.length && (w === '\u00A0' || w === ',' || l[l.length - 1].endsWith('\u00A0'))) l[l.length - 1] += w; else l.push(w); return l; }, []);
   const lines = [];
   let cur = '';
   words.forEach((w) => {
