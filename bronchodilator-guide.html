@@ -1,6 +1,225 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Adult Bronchodilator Device Guide</title>
+<!-- <bedside-motion> -->
+<script id="bedside-motion">
+// Bedside motion: one set of animations for the home page and every app.
+// Each app carries its own copy (put in by motion-install.js), so it still works offline as one file.
+// - Runs only just after a tap, key press or page change. Typing, sliders and running simulators are never animated.
+// - Numbers and text that are only updated do not move; only parts that newly appear do.
+// - Off when the device asks for reduced motion. Add data-still to an element to leave it out.
+(function () {
+  'use strict';
+  if (window.bedsideMotion || !Element.prototype.animate || !window.MutationObserver) return;
+  window.bedsideMotion = 1;
+  var OUT = 'cubic-bezier(.16,1,.3,1)', MOVE = 'cubic-bezier(.3,0,.1,1)';
+  var calm = matchMedia('(prefers-reduced-motion: reduce)');
+  var SKIP = 'svg,canvas,iframe,video,script,style,template,[data-still]';
+
+  // Native pop-ups fade both ways. :where() lets an app's own rules win.
+  var css = document.createElement('style');
+  css.textContent = '@media (prefers-reduced-motion:no-preference){' +
+    ':where(dialog){transition:opacity .2s,scale .26s ' + OUT + ',overlay .2s allow-discrete,display .2s allow-discrete}' +
+    ':where(dialog:not([open])){opacity:0;scale:.97}' +
+    '@starting-style{:where(dialog[open]){opacity:0;scale:.95}}' +
+    ':where(dialog)::backdrop{transition:opacity .2s,overlay .2s allow-discrete,display .2s allow-discrete}' +
+    ':where(dialog:not([open]))::backdrop{opacity:0}' +
+    '@starting-style{:where(dialog[open])::backdrop{opacity:0}}}';
+  css.textContent += '[data-ghost],[data-ghost] *{animation:none!important;transition:none!important;backdrop-filter:none!important}'; // its opening must not play again, and blur makes a fade stutter
+  document.head.appendChild(css);
+
+  function box(el) { return el.getBoundingClientRect(); }
+  function floats(el) { return getComputedStyle(el).position === 'fixed'; }
+  function busy(el) { return el.getAnimations().length > 0; } // the app animates it already
+
+  // ---- Buttons ease down under the finger ----
+  var held = null;
+  function release() {
+    if (!held) return;
+    var h = held; held = null;
+    h.el.animate([{ scale: getComputedStyle(h.el).scale }, { scale: 1 }], { duration: 260, easing: OUT });
+    h.a.cancel();
+  }
+  addEventListener('pointerdown', function (e) {
+    release();
+    var el = !calm.matches && e.button === 0 && e.target.closest && e.target.closest('button,[role=button],[role=tab],summary,a[href]');
+    if (!el || el.disabled || el.closest(SKIP) || getComputedStyle(el).display === 'inline') return;
+    var to = 1 - Math.min(0.05, 7 / Math.max(el.offsetWidth, 1));
+    held = { el: el, a: el.animate([{ scale: 1 }, { scale: to }], { duration: 110, easing: 'ease-out', fill: 'forwards' }) };
+  }, { capture: true, passive: true });
+  ['pointerup', 'pointercancel', 'dragstart', 'blur'].forEach(function (t) { addEventListener(t, release, true); });
+
+  // ---- Parts that appear or close after a tap ----
+  var timer = 0;
+  var eye = new MutationObserver(function (list) { try { look(list); } catch (e) { eye.disconnect(); } });
+  function watch() {
+    if (calm.matches || !document.body) return;
+    eye.observe(document.body, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'hidden', 'style'] });
+    clearTimeout(timer);
+    timer = setTimeout(function () { eye.disconnect(); }, 500);
+  }
+  addEventListener('click', watch, true);
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') watch(); }, true);
+  addEventListener('hashchange', watch, true);
+  addEventListener('popstate', watch, true);
+
+  function part(n) { return n.nodeType === 1 && !n.matches(SKIP); }
+  var seen = new WeakMap();
+  function words(el) {
+    if (!seen.has(el)) seen.set(el, new Set(el.textContent.slice(0, 1500).split(/\s+/)));
+    return seen.get(el);
+  }
+  function alike(a, b) { // the same part drawn again, not a new one
+    var x = words(a), y = words(b), n = 0;
+    y.forEach(function (t) { if (x.has(t)) n++; });
+    return n >= 0.6 * Math.max(x.size, y.size);
+  }
+  // Apps that redraw everything on each tap: find what is really new inside
+  function fresh(olds, news, out, left) {
+    olds = olds.slice();
+    if (news.length > 16) { [].push.apply(out, news); return; } // a long list: comparing it would be slow
+    news.forEach(function (el) {
+      var i = olds.findIndex(function (o) { return o.tagName === el.tagName && (el.id ? o.id === el.id : true) && alike(o, el); });
+      if (i < 0) { out.push(el); return; }
+      var o = olds.splice(i, 1)[0];
+      if (left.n-- > 0 && o.textContent !== el.textContent) fresh([].filter.call(o.children, part), [].filter.call(el.children, part), out, left);
+    });
+  }
+  function put(el, name, v) { if (v === null) el.removeAttribute(name); else el.setAttribute(name, v); }
+  function shown(el) { return getComputedStyle(el).display !== 'none'; }
+
+  function look(list) {
+    var swaps = new Map(), changed = new Map(), come = [], grow = new Set();
+    list.forEach(function (m) {
+      if (m.target.closest && m.target.closest('svg,[data-still],[data-ghost]')) return;
+      if (m.type === 'attributes') {
+        if (!changed.has(m.target)) changed.set(m.target, {});
+        var c = changed.get(m.target);
+        if (!(m.attributeName in c)) c[m.attributeName] = m.oldValue;
+        return;
+      }
+      var s = swaps.get(m.target);
+      if (!s) swaps.set(m.target, s = { add: [], cut: [] });
+      [].forEach.call(m.addedNodes, function (n) { if (part(n) && !n.hasAttribute('data-ghost')) s.add.push(n); });
+      [].forEach.call(m.removedNodes, function (n) { if (part(n) && !n.hasAttribute('data-ghost')) s.cut.push(n); });
+    });
+    swaps.forEach(function (s, parent) {
+      if (!parent.isConnected) return;
+      var add = s.add.filter(function (n, i) { return n.parentNode === parent && s.add.indexOf(n) === i && s.cut.indexOf(n) < 0; });
+      var cut = s.cut.filter(function (n) { return !n.isConnected; });
+      if (!cut.length && add.length === 1) grow.add(add[0]);
+      // A list drawn again with a different number of items was filtered: bring in all of it
+      if (cut.length && cut.length === add.length) fresh(cut, add, come, { n: 60 }); else come = come.concat(add);
+      if (!add.length) cut.forEach(function (n) { ghost(n, parent); });
+    });
+    // Which parts were shown or hidden by a change of class, style or hidden attribute? The old values are
+    // put back all together for a moment, so the browser works out the styles only twice. Nothing is painted.
+    var probe = [];
+    var redrawn = Array.from(swaps.keys());
+    changed.forEach(function (c, el) {
+      if (redrawn.some(function (r) { return el.contains(r); })) return; // its new content is animated above
+      if (!el.isConnected || !part(el) || /^(BUTTON|A|SPAN|I|B|INPUT|LABEL|HTML|BODY)$/.test(el.tagName)) return;
+      var name = 'hidden' in c ? 'hidden' : 'class' in c ? 'class' : 'style', now = el.getAttribute(name);
+      if (c[name] !== now && probe.length < 12) probe.push({ el: el, name: name, old: c[name], now: now });
+    });
+    probe.forEach(function (x) { x.after = shown(x.el); });
+    probe.forEach(function (x) { put(x.el, x.name, x.old); });
+    probe.forEach(function (x) { x.before = shown(x.el); });
+    probe.forEach(function (x) { put(x.el, x.name, x.now); });
+    probe.forEach(function (x) {
+      if (x.after && !x.before) come.push(x.el);
+      else if (!x.after && x.before) {
+        var copy = x.el.cloneNode(true);
+        put(copy, x.name, x.old);
+        ghost(copy, x.el.parentNode, x.el);
+      }
+    });
+    eye.takeRecords(); // leave out the changes made here
+    // Only the outermost of the new parts, and only those on the screen
+    come = come.filter(function (el, i) {
+      if (come.indexOf(el) !== i || !el.isConnected) return false;
+      for (var p = el.parentElement; p; p = p.parentElement) if (come.indexOf(p) >= 0) return false;
+      return true;
+    }).map(function (el) { return { el: el, r: box(el) }; }).filter(function (x) {
+      return x.r.height >= 20 && x.r.width >= 40 && x.r.top < innerHeight && x.r.bottom > 0 && !busy(x.el);
+    }).slice(0, 24);
+    come.forEach(function (x, i) { enter(x.el, x.r, Math.min(i, 7) * 28, grow.has(x.el) && come.length === 1); });
+  }
+
+  function enter(el, r, wait, alone) {
+    var st = getComputedStyle(el), t = { duration: 260, delay: wait, easing: OUT, fill: 'backwards' };
+    if (el.tagName === 'DIALOG') return;
+    if (st.position === 'fixed') {
+      el.animate([{ opacity: 0 }, {}], { duration: 180, easing: 'ease-out' });
+      var p = el.children.length === 1 && el.firstElementChild;
+      if (p && !busy(p)) p.animate([{ translate: '0 14px', scale: 0.97 }, {}], t);
+      return;
+    }
+    var flow = st.position === 'static' || st.position === 'relative';
+    if (alone && flow && r.height < innerHeight && /^(block|flex|grid|flow-root)$/.test(st.display)) { // a fold opens: push the rest down smoothly
+      el.animate([{ height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, marginTop: 0, marginBottom: 0, overflow: 'clip', opacity: 0 },
+        { height: st.height, minHeight: 0, paddingTop: st.paddingTop, paddingBottom: st.paddingBottom, marginTop: st.marginTop, marginBottom: st.marginBottom, overflow: 'clip', opacity: 1 }], { duration: 240, easing: MOVE });
+      return;
+    }
+    // Moving a part would also move the fixed bars and pop-ups inside it, so those only fade
+    var rise = flow && !el.querySelector('.fixed,[class*=modal],[role=dialog],dialog') && el.tagName !== 'TR';
+    el.animate([rise ? { opacity: 0, translate: '0 10px' } : { opacity: 0 }, {}], t);
+  }
+
+  // A removed part forgets how far it was scrolled, so remember it while it is on the page
+  var scrolled = new WeakMap();
+  addEventListener('scroll', function (e) { if (e.target.nodeType === 1) scrolled.set(e.target, [e.target.scrollTop, e.target.scrollLeft]); }, { capture: true, passive: true });
+
+  // The app must not find the copy when it looks for its own parts by these names
+  function bare(x) {
+    [].slice.call(x.attributes).forEach(function (a) { if (/^(data-|role$)/.test(a.name)) x.removeAttribute(a.name); });
+  }
+
+  // A pop-up that the app has already removed: fade out a copy that cannot be touched
+  function ghost(el, parent, real) {
+    if (!parent || !parent.isConnected || el.querySelector('canvas,iframe,video')) return;
+    if (!real && !/dialog|fixed|modal|overlay|sheet|backdrop|shade/i.test((el.getAttribute('role') || '') + ' ' + el.className + ' ' + el.id)) return;
+    var copy = real ? el : el.cloneNode(true);
+    copy.setAttribute('data-ghost', ''); copy.setAttribute('aria-hidden', 'true'); copy.inert = true;
+    copy.style.pointerEvents = 'none';
+    var from = (real || el).querySelectorAll('*'), to = copy.querySelectorAll('*');
+    parent.appendChild(copy);
+    if (!floats(copy)) { copy.remove(); return; }
+    [].forEach.call(to, function (x, i) {
+      if (x.id && !x.closest('svg')) x.removeAttribute('id'); // drawings use their ids
+      bare(x);
+      var at = scrolled.get(from[i]);
+      if (at) { x.scrollTop = at[0]; x.scrollLeft = at[1]; }
+    });
+    var own = scrolled.get(real || el);
+    if (own) copy.scrollTop = own[0];
+    bare(copy);
+    copy.setAttribute('data-ghost', '');
+    copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' });
+    setTimeout(function () { copy.remove(); }, 160);
+  }
+
+  // ---- <details> folds open and shut ----
+  function fold(d, open) {
+    var s = d.querySelector('summary'), st = getComputedStyle(d);
+    var shut = s.offsetHeight + (st.boxSizing === 'border-box' ? d.offsetHeight - d.clientHeight + parseFloat(st.paddingTop) + parseFloat(st.paddingBottom) : 0) + 'px';
+    var k = [{ height: shut, overflow: 'clip' }, { height: st.height, overflow: 'clip' }];
+    return d.animate(open ? k : k.reverse(), { duration: Math.min(320, 180 + d.offsetHeight / 6), easing: MOVE });
+  }
+  addEventListener('click', function (e) {
+    var s = e.target.closest && e.target.closest('summary'), d = s && s.parentElement;
+    if (!d || d.tagName !== 'DETAILS' || e.defaultPrevented || calm.matches || d.closest('[data-still]') || e.target.closest('a,button,input,select,label')) return;
+    if (d.dataset.folding) { e.preventDefault(); return; }
+    if (d.open) {
+      e.preventDefault();
+      d.dataset.folding = 1;
+      var end = function () { delete d.dataset.folding; d.open = false; };
+      fold(d, false).finished.then(end, end);
+    } else requestAnimationFrame(function () { if (d.open && !busy(d)) fold(d, true); });
+  });
+})();
+</script>
+<!-- </bedside-motion> -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>
