@@ -11,6 +11,7 @@ Read the disclaimer inside the app.
 - `bronchodilator-guide.html`: the app. This file is generated; do not edit it by hand.
 - `index.html`: redirects to the app, so the site's home page opens it.
 - `bronchodilator-src/`: the source (`app.jsx`, `styles.css`, `shell.html`, Tailwind config, tests).
+- `hub/`: MED Library, the home page for all the apps, waiting to move to its own repository (see `hub/README.md`).
 - `.claude/build-bronchodilator.js`: builds the app from the source.
 - `.claude/test-bronchodilator.js`: runs the regression tests and UI audits in headless Microsoft Edge.
 

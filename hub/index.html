@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MED Library</title>
+<meta name="description" content="Bedside medical apps by Mark_Antonee: cardiology, chest, NCD, ID, ICU and more.">
+<meta name="theme-color" content="#1b1b1b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@400;600&family=Noto+Sans+Thai:wght@400;600&display=swap">
+<link rel="stylesheet" href="hub.css">
+</head>
+<body>
+<header id="bar">
+  <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <a id="where" href="#/">MED Library</a>
+  <a id="full" target="_blank" rel="noopener" hidden>Full page</a>
+</header>
+<nav id="side" aria-label="Site pages">
+  <a class="brand" href="#/"><span><img src="assets/logo.png" alt="" width="120" height="39"></span>MED Library</a>
+  <input id="find" type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off">
+  <ul id="tree"></ul>
+  <p id="none" hidden>No app matches.</p>
+</nav>
+<div id="shade" hidden></div>
+<main id="page" tabindex="-1"></main>
+<noscript>This page needs JavaScript.</noscript>
+<script src="apps.js"></script>
+<script src="hub.js"></script>
+</body>
+</html>

@@ -1,0 +1,1696 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gait Analysis Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  --ground:#EFF1F5; --surface:#FFFFFF; --surface-2:#E7EAF1; --surface-3:#DBE0EA;
+  --ink:#141722; --ink-2:#4B5164; --ink-3:#787F93;
+  --rule:#D6DAE4; --rule-2:#B9BFCE;
+  --acc:#33478C; --acc-wash:#E7EAF6; --acc-line:#C3CAE6; --on-accent:#FFFFFF;
+  --stance:#0B7045; --stance-wash:#E3F1E9; --stance-line:#BADBC9;
+  --swing:#8D6100; --swing-wash:#F7EEDA; --swing-line:#E4D2A8;
+  --freeze:#AC2229; --freeze-wash:#FAE9E9; --freeze-line:#EBC4C5;
+  --flight:#5B4A9E;
+  --com:#0E7C66; --gaze:#0E7B96;
+  --stage:#F5F6FA; --floor:#E3E7EF; --floor-line:#AEB5C6; --tread:#CBD1DE;
+  --limb-l:#98A0B4; --limb-r:#1B2130;
+  --knee-l:#7FA6E8; --knee-r:#2F5FC0; --hipline:#B0413E;
+  --g-phys:#0B7045; --g-msk:#8A5712; --g-frontal:#1F6F87; --g-park:#5B4A9E;
+  --g-umn:#A93B2E; --g-nm:#66760F; --g-atax:#B0651A; --g-hyper:#A6367A;
+  --shadow:0 1px 2px rgba(20,23,34,.07);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --ground:#0E1016; --surface:#161A24; --surface-2:#1E2331; --surface-3:#282E3E;
+    --ink:#ECEFF6; --ink-2:#A6AEC2; --ink-3:#7C8499;
+    --rule:#262C3A; --rule-2:#3A4256;
+    --acc:#8CA5E8; --acc-wash:#1A2340; --acc-line:#2E3B63; --on-accent:#0E1016;
+    --stance:#45C585; --stance-wash:#102C1E; --stance-line:#1F4A33;
+    --swing:#E0A93C; --swing-wash:#2E2412; --swing-line:#50401B;
+    --freeze:#EE7A76; --freeze-wash:#301715; --freeze-line:#522522;
+    --flight:#A99BE8;
+    --com:#3DBF9E; --gaze:#55BFD8;
+    --stage:#12151D; --floor:#1A1F2A; --floor-line:#394154; --tread:#2B3244;
+    --limb-l:#767E93; --limb-r:#E4E8F2;
+    --knee-l:#5C7FBE; --knee-r:#9DBAF0; --hipline:#E0817E;
+    --g-phys:#45C585; --g-msk:#DCA24E; --g-frontal:#58B8D2; --g-park:#A99BE8;
+    --g-umn:#EE8B7E; --g-nm:#B9C95A; --g-atax:#EAA35F; --g-hyper:#E88CC0;
+    --shadow:0 1px 2px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --ground:#0E1016; --surface:#161A24; --surface-2:#1E2331; --surface-3:#282E3E;
+  --ink:#ECEFF6; --ink-2:#A6AEC2; --ink-3:#7C8499;
+  --rule:#262C3A; --rule-2:#3A4256;
+  --acc:#8CA5E8; --acc-wash:#1A2340; --acc-line:#2E3B63; --on-accent:#0E1016;
+  --stance:#45C585; --stance-wash:#102C1E; --stance-line:#1F4A33;
+  --swing:#E0A93C; --swing-wash:#2E2412; --swing-line:#50401B;
+  --freeze:#EE7A76; --freeze-wash:#301715; --freeze-line:#522522;
+  --flight:#A99BE8;
+  --com:#3DBF9E; --gaze:#55BFD8;
+  --stage:#12151D; --floor:#1A1F2A; --floor-line:#394154; --tread:#2B3244;
+  --limb-l:#767E93; --limb-r:#E4E8F2;
+  --knee-l:#5C7FBE; --knee-r:#9DBAF0; --hipline:#E0817E;
+  --g-phys:#45C585; --g-msk:#DCA24E; --g-frontal:#58B8D2; --g-park:#A99BE8;
+  --g-umn:#EE8B7E; --g-nm:#B9C95A; --g-atax:#EAA35F; --g-hyper:#E88CC0;
+  --shadow:0 1px 2px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:28px 20px 60px;display:flex;flex-direction:column;gap:24px}
+h1,h2,h3{font-family:var(--cond);font-weight:700;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:34px;line-height:1.08}
+h2{font-size:19px;line-height:1.2}
+h3{font-size:14.5px;line-height:1.3}
+p{margin:0}
+a{color:var(--acc)}
+.eyebrow{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+
+.mast{display:flex;justify-content:space-between;align-items:flex-start;gap:22px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--rule)}
+.mast-text{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mast-side{display:flex;align-items:center;gap:10px;flex:none}
+.themeswitch{display:inline-flex;background:var(--surface);border:1px solid var(--rule);border-radius:7px;overflow:hidden;box-shadow:var(--shadow)}
+.themeswitch button{border:0;border-radius:0;background:transparent;color:var(--ink-3);font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;font-weight:500;cursor:pointer}
+.themeswitch button + button{border-left:1px solid var(--rule)}
+.themeswitch button:hover{color:var(--acc);background:var(--surface-2)}
+.themeswitch button.on{background:var(--acc-wash);color:var(--acc);font-weight:600}
+
+.mast .sub{color:var(--ink-2);max-width:68ch}
+.mast .by{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
+
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.panel-body{padding:16px;display:flex;flex-direction:column;gap:16px}
+
+.views{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+/* transport */
+.tbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--rule-2);background:var(--surface);color:var(--ink-2);font-family:var(--mono);font-size:12px;font-weight:500;padding:8px 6px;border-radius:7px;cursor:pointer}
+.tbtn:hover{background:var(--surface-2);color:var(--ink)}
+.tbtn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-accent);font-weight:600}
+.tbtn svg{width:13px;height:13px;flex:none}
+input[type=range]{width:100%;accent-color:var(--acc);height:20px;margin:0}
+.keys{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);line-height:1.7}
+.keys kbd{background:var(--surface-2);border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:0 4px;font-family:inherit;font-size:10px;color:var(--ink-2)}
+
+/* picker */
+.picker{max-height:min(58vh,560px);overflow-y:auto;padding:6px 8px 10px}
+@media (max-width:980px){.picker{max-height:none}}
+.pgroup{padding:3px 6px}
+.pgroup:first-child{padding-top:6px}
+.ghead{display:flex;align-items:center;gap:7px;width:100%;text-align:left;border:0;background:transparent;padding:5px 6px;margin-bottom:3px;border-radius:6px;cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.13em;text-transform:uppercase;color:inherit}
+.ghead:hover{background:var(--surface-2)}
+.ghead .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ghead .num{font-size:10px;color:var(--ink-3);letter-spacing:.05em;font-variant-numeric:tabular-nums}
+.ghead .caret{width:11px;height:11px;flex:none;transition:transform .16s ease}
+.ghead[aria-expanded="false"] .caret{transform:rotate(-90deg)}
+.ghead[aria-expanded="false"]{opacity:.72}
+@media (prefers-reduced-motion:reduce){.ghead .caret{transition:none}}
+.plist{display:flex;flex-direction:column;gap:3px}
+.gopt{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--ink-2);font-family:var(--sans);font-size:13.5px;font-weight:500;padding:6px 9px;border-radius:6px;cursor:pointer;line-height:1.3}
+.gopt .dot{width:9px;height:9px;border-radius:2px;flex:none;background:var(--gc)}
+.gopt:hover{background:var(--surface-2);color:var(--ink)}
+.gopt[aria-pressed=true]{background:var(--acc-wash);border-color:var(--acc-line);color:var(--ink);font-weight:600}
+
+/* teaching card */
+.tcard{border:1px solid var(--rule);border-left:3px solid var(--gc,var(--acc));border-radius:10px;background:var(--surface);box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0}
+@media (max-width:760px){.tcard{grid-template-columns:1fr}}
+.tcard .main{padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tcard h2{font-size:23px}
+.tcard .loc{font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--gc,var(--acc));font-weight:600}
+.tcard .desc{color:var(--ink-2);font-size:14px;max-width:56ch}
+.pearl{border-left:1px solid var(--rule);background:var(--surface-2);padding:16px 18px;display:flex;flex-direction:column;gap:6px;border-radius:0 8px 8px 0}
+@media (max-width:760px){.pearl{border-left:0;border-top:1px solid var(--rule);border-radius:0 0 8px 8px}}
+.pearl p{font-size:13.5px;font-style:italic;color:var(--ink)}
+
+/* views */
+.viewgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.viewgrid{grid-template-columns:1fr}}
+.view{background:var(--surface);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+.view .cap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 13px;border-bottom:1px solid var(--rule)}
+.view .cap .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3)}
+.view canvas{display:block;width:100%;height:auto;background:var(--stage)}
+
+/* metrics */
+.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+@media (max-width:820px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.metrics>div{background:var(--surface);padding:11px 14px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.metrics .k{font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metrics .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:21px;font-weight:600;line-height:1.3;white-space:nowrap}
+.metrics .v .u{font-size:11px;font-weight:500;color:var(--ink-3);font-family:var(--sans)}
+.metrics .n{font-size:11.5px;color:var(--ink-3)}
+.state .v{font-size:15px;padding-top:5px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid;white-space:nowrap}
+.pill.stance{color:var(--stance);background:var(--stance-wash);border-color:var(--stance-line)}
+.pill.swing{color:var(--swing);background:var(--swing-wash);border-color:var(--swing-line)}
+.pill.freeze{color:var(--freeze);background:var(--freeze-wash);border-color:var(--freeze-line)}
+.pill.flight{color:var(--flight);background:var(--acc-wash);border-color:var(--acc-line)}
+
+.datarow{display:grid;grid-template-columns:minmax(0,0.92fr) minmax(0,1.08fr);gap:16px;align-items:start}
+@media (max-width:900px){.datarow{grid-template-columns:1fr}}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:right;padding:8px 14px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-weight:500;border-bottom:1px solid var(--rule-2)}
+th:first-child,td:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:500}
+td.l{color:var(--limb-l)}
+td.r{color:var(--ink)}
+.swatch{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:12px;height:2.5px;border-radius:2px;display:inline-block}
+#graph{display:block;width:100%;height:auto;background:var(--surface)}
+
+.vars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--rule)}
+@media (max-width:900px){.vars{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:620px){.vars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vars>div{background:var(--surface);padding:11px 14px;display:flex;flex-direction:column;gap:2px}
+.vars .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.vars .v{font-size:12.5px;font-weight:600;line-height:1.35}
+
+footer{font-size:12px;color:var(--ink-3);border-top:1px solid var(--rule);padding-top:16px;max-width:84ch;display:flex;flex-direction:column;gap:6px}
+
+[hidden]{display:none !important}
+
+/* floating control bar */
+.cbar{position:sticky;top:8px;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px;background:var(--surface);border:1px solid var(--rule-2);border-radius:11px;box-shadow:0 8px 22px -14px rgba(10,13,22,.55),var(--shadow)}
+.cbar-pick{display:flex;align-items:center;gap:6px;flex:1 1 250px;min-width:0}
+.patbtn{display:flex;align-items:center;gap:9px;flex:1;min-width:0;border:1px solid var(--rule-2);background:var(--surface-2);color:var(--ink);font-family:var(--sans);font-size:14px;font-weight:600;padding:8px 11px;border-radius:8px;cursor:pointer;text-align:left}
+.patbtn:hover{border-color:var(--acc)}
+.patbtn .dot{width:10px;height:10px;border-radius:3px;flex:none;background:var(--acc)}
+.patbtn .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.patbtn .caret{width:11px;height:11px;flex:none;color:var(--ink-3);transition:transform .16s ease}
+.patbtn[aria-expanded="true"] .caret{transform:rotate(180deg)}
+.iconbtn{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid var(--rule-2);background:var(--surface);color:var(--ink-2);border-radius:8px;cursor:pointer;padding:0}
+.iconbtn:hover{background:var(--surface-2);color:var(--ink)}
+.iconbtn svg{width:12px;height:12px}
+.cbar-find{display:flex;align-items:center;gap:7px;flex:1 1 210px;min-width:0;border:1px solid var(--rule-2);background:var(--surface);border-radius:8px;padding:0 10px}
+.cbar-find:focus-within{border-color:var(--acc)}
+.cbar-find svg{width:13px;height:13px;flex:none;color:var(--ink-3)}
+.cbar-find input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-family:var(--sans);font-size:13.5px;padding:8px 0;outline:none}
+.cbar-find input::-webkit-search-cancel-button{-webkit-appearance:none}
+.cbar-tools{display:flex;align-items:center;gap:8px;flex:0 1 auto}
+.cbar .tbtn{flex:0 0 auto;padding:8px 11px}
+.spd{display:flex;align-items:center;gap:8px;flex:0 1 180px;min-width:140px}
+.spd input{flex:1;min-width:0;width:auto}
+.spd .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:600;color:var(--acc);white-space:nowrap}
+.popover{position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:70;background:var(--surface);border:1px solid var(--rule-2);border-radius:11px;box-shadow:0 20px 44px -22px rgba(10,13,22,.7),var(--shadow);overflow:hidden;display:flex;flex-direction:column;max-height:min(66vh,540px)}
+.pop-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--rule)}
+.popover .picker{flex:1;min-height:0;max-height:none}
+.pop-foot{padding:9px 14px;border-top:1px solid var(--rule);background:var(--surface-2)}
+.nohit{padding:18px 14px;font-size:13px;color:var(--ink-3)}
+.gopt.hi{background:var(--surface-3);color:var(--ink)}
+
+/* version pill and changelog */
+.verbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule-2);background:var(--surface);color:var(--ink-2);font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;padding:6px 10px;border-radius:999px;cursor:pointer}
+.verbtn:hover{color:var(--acc);border-color:var(--acc-line);background:var(--acc-wash)}
+.verbtn .led{width:6px;height:6px;border-radius:50%;background:var(--stance);flex:none}
+.modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,10,16,.58)}
+.modal-box{background:var(--ground);border:1px solid var(--rule-2);border-radius:12px;box-shadow:0 30px 70px -30px rgba(0,0,0,.75);width:min(640px,100%);max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:15px 18px;border-bottom:1px solid var(--rule);background:var(--surface)}
+.modal-body{padding:16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.rel{background:var(--surface);border:1px solid var(--rule);border-radius:9px;padding:13px 15px;display:flex;flex-direction:column;gap:10px}
+.rel-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px solid var(--rule);padding-bottom:8px}
+.rel-top h3{font-family:var(--mono);font-size:14px;display:flex;align-items:center;gap:8px}
+.rel-top .d{font-family:var(--mono);font-size:11px;color:var(--ink-3);white-space:nowrap}
+.latest{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--stance);background:var(--stance-wash);border:1px solid var(--stance-line);padding:2px 7px;border-radius:999px}
+.rel h4{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;margin:0 0 5px}
+.rel .feat h4{color:var(--acc)}
+.rel .fix h4{color:var(--freeze)}
+.rel ul{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink-2)}
+
+.headbits{display:flex;align-items:center;gap:10px}
+.minibtn{border:1px solid var(--rule-2);background:var(--surface);color:var(--ink-2);font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.minibtn:hover{background:var(--surface-2);color:var(--ink)}
+.tablewrap{overflow-x:auto}
+.gwrap{overflow-x:auto}
+
+/* touch devices: bigger targets, no keyboard hints */
+@media (hover:none) and (pointer:coarse){
+  .keys{display:none}
+  input[type=range]{height:30px}
+  .gopt{padding:10px;font-size:14.5px}
+  .ghead{padding:9px 8px}
+  .themeswitch button{padding:8px 12px}
+  .minibtn{padding:7px 11px}
+  .tbtn{padding:11px 6px}
+}
+
+/* phones */
+@media (max-width:640px){
+  .wrap{padding:20px 14px 44px;gap:18px}
+  h1{font-size:clamp(25px,7.4vw,34px)}
+  .mast{gap:14px}
+  .mast .sub{font-size:14px}
+  .lab{gap:14px}
+  .views{gap:14px}
+  .panel-head{padding:10px 13px}
+  .panel-body{padding:13px}
+  .transport{padding:13px}
+  .tcard .main,.pearl{padding:14px}
+  .tcard h2{font-size:20px}
+  .tcard .desc{font-size:13.5px}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metrics .v{font-size:19px}
+  .metrics>div{padding:10px 12px}
+  th,td{padding:8px 11px}
+  .gwrap canvas{min-width:520px}
+  .vars>div{padding:10px 12px}
+  .vars .v{font-size:12px}
+  footer{font-size:11.5px}
+  .cbar{top:6px;padding:7px;gap:7px}
+  .cbar-tools{flex:1 1 100%;justify-content:space-between}
+  .spd{flex:1 1 auto}
+  .modal{padding:10px}
+}
+@media (max-width:420px){
+  .view .cap .t:last-child{display:none}
+  .metrics .v{font-size:17px}
+  .vars{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.picker::-webkit-scrollbar{width:8px}
+
+.picker::-webkit-scrollbar-track{background:transparent}
+.picker::-webkit-scrollbar-thumb{background:var(--rule-2);border-radius:4px;border:2px solid var(--surface)}
+</style>
+<style id="zth-style">
+.zth{width:32px;height:32px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:999px;border:1px solid var(--rule-2,#c9ced8);background:var(--surface,#fff);color:var(--ink-2,#4b5164);box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer;vertical-align:middle;transition:background .15s,color .15s}
+.zth:hover{background:var(--surface-2,#eef1f6);color:var(--ink,#141722)}
+.zth:focus-visible{outline:2px solid var(--acc,#33478c);outline-offset:2px}
+.zth svg{width:16px;height:16px;display:block}
+.zth-hidden{display:none!important}
+@media print{.zth{display:none!important}}
+</style>
+
+<div class="wrap">
+
+  <header class="mast">
+    <div class="mast-text">
+      <p class="eyebrow">Observational gait analysis · bedside teaching engine</p>
+      <h1>Gait Analysis Simulator</h1>
+      <p class="sub">Twenty-six gait patterns driven by one kinematic engine: change the hip, knee and ankle rules a lesion imposes, and the walk that falls out is the walk you see in clinic. Watch the green centre-of-mass tracer against the base of support &mdash; that relationship is what every one of these disorders is really about.</p>
+      <p class="by">Made by Warodom Phaenthong, M.D.</p>
+    </div>
+    <div class="mast-side">
+      <button type="button" class="verbtn" id="verBtn" aria-haspopup="dialog"><span class="led"></span><span id="verLabel">v1.0.0</span></button>
+      <div class="themeswitch" role="group" aria-label="Colour theme">
+        <button type="button" data-theme-set="auto">Auto</button>
+        <button type="button" data-theme-set="light">Light</button>
+        <button type="button" data-theme-set="dark">Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="cbar" id="cbar">
+    <div class="cbar-pick">
+      <button type="button" class="patbtn" id="patBtn" aria-expanded="false" aria-haspopup="listbox" aria-controls="pop">
+        <span class="dot" id="patDot"></span>
+        <span class="nm" id="patName">Normal Gait</span>
+        <svg class="caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 8l3-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="iconbtn" id="prevBtn" title="Previous pattern" aria-label="Previous pattern">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2L4 6l3.5 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="iconbtn" id="nextBtn" title="Next pattern" aria-label="Next pattern">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2L8 6l-3.5 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <div class="cbar-find">
+      <svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.2 9.2L12.5 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search pattern or localization" aria-label="Search gait patterns">
+    </div>
+
+    <div class="cbar-tools">
+      <button type="button" class="tbtn" id="play" aria-pressed="true">
+        <svg id="playIcon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2.5" width="3.5" height="11" fill="currentColor"/><rect x="9.5" y="2.5" width="3.5" height="11" fill="currentColor"/></svg>
+        <span id="playLabel">Pause</span>
+      </button>
+      <button type="button" class="tbtn" id="rom" aria-pressed="true">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14V3M2 14h11" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M2 8a6 6 0 016 6" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+        <span>ROM</span>
+      </button>
+      <label class="spd"><span class="v" id="speedV">0.8 m/s</span>
+        <input id="speed" type="range" min="0.2" max="1.4" step="0.1" value="0.8" aria-label="Base walking speed in metres per second">
+      </label>
+    </div>
+
+    <div class="popover" id="pop" hidden>
+      <div class="pop-head">
+        <span class="eyebrow" id="count">26 patterns</span>
+        <button type="button" class="minibtn" id="allToggle">Expand all</button>
+      </div>
+      <div class="picker" id="picker"></div>
+      <p class="nohit" id="nohit" hidden>No pattern matches that search.</p>
+      <div class="pop-foot">
+        <p class="keys"><kbd>/</kbd> search &nbsp; <kbd>&uarr;</kbd><kbd>&darr;</kbd> pattern &nbsp; <kbd>Space</kbd> play &nbsp; <kbd>R</kbd> arcs &nbsp; <kbd>T</kbd> theme &nbsp; <kbd>C</kbd> all groups &nbsp; <kbd>1</kbd>&ndash;<kbd>8</kbd> one group</p>
+      </div>
+    </div>
+  </div>
+
+  <main class="views">
+
+      <article class="tcard" id="tcard">
+        <div class="main">
+          <p class="loc" id="loc">Intact neuraxis</p>
+          <h2 id="title">Normal Gait</h2>
+          <p class="desc" id="desc"></p>
+        </div>
+        <div class="pearl">
+          <p class="eyebrow">Clinical pearl</p>
+          <p id="pearl"></p>
+        </div>
+      </article>
+
+      <div class="viewgrid">
+        <figure class="view" style="margin:0">
+          <figcaption class="cap"><span class="t">Sagittal · side view</span><span class="t">Floor marks = 0.5 m</span></figcaption>
+          <canvas id="side" width="500" height="500" role="img" aria-label="Animated side view of the walking figure"></canvas>
+        </figure>
+        <figure class="view" style="margin:0">
+          <figcaption class="cap"><span class="t">Coronal · front view</span><span class="t">Base of support</span></figcaption>
+          <canvas id="front" width="500" height="500" role="img" aria-label="Animated front view of the walking figure"></canvas>
+        </figure>
+      </div>
+
+      <div class="metrics">
+        <div><span class="k">Velocity</span><span class="v" id="mVel">0.00 <span class="u">m/s</span></span><span class="n">Normal 1.0&ndash;1.4</span></div>
+        <div><span class="k">Cadence</span><span class="v" id="mCad">0 <span class="u">steps/min</span></span><span class="n">Normal 100&ndash;115</span></div>
+        <div><span class="k">Step length</span><span class="v" id="mStep">0 <span class="u">cm</span></span><span class="n">Normal 60&ndash;75</span></div>
+        <div><span class="k">Base width</span><span class="v" id="mBase">0 <span class="u">cm</span></span><span class="n">Normal 8&ndash;13</span></div>
+        <div class="state"><span class="k">Right limb</span><span class="v"><span class="pill stance" id="mPhase">Stance</span></span><span class="n" id="mPhaseN">Foot loaded</span></div>
+      </div>
+
+      <div class="datarow">
+        <section class="panel">
+          <div class="panel-head"><h2>Joint angles, live</h2><span class="eyebrow">degrees</span></div>
+          <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Joint</th>
+                <th scope="col"><span class="swatch" style="background:var(--limb-l)"></span>Left</th>
+                <th scope="col"><span class="swatch" style="background:var(--limb-r)"></span>Right</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Hip · flex / ext</td><td class="n l" id="aLHip">0.0°</td><td class="n r" id="aRHip">0.0°</td></tr>
+              <tr><td>Knee · flexion</td><td class="n l" id="aLKnee">0.0°</td><td class="n r" id="aRKnee">0.0°</td></tr>
+              <tr><td>Ankle · plantar + / dorsi −</td><td class="n l" id="aLAnk">0.0°</td><td class="n r" id="aRAnk">0.0°</td></tr>
+              <tr><td>Toe clearance</td><td class="n l" id="aLClr">0 cm</td><td class="n r" id="aRClr">0 cm</td></tr>
+            </tbody>
+          </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Height trajectories</h2>
+            <div class="legend">
+              <span><i style="background:var(--limb-l)"></i>L ankle</span>
+              <span><i style="background:var(--limb-r)"></i>R ankle</span>
+              <span><i style="background:var(--knee-l)"></i>L knee</span>
+              <span><i style="background:var(--knee-r)"></i>R knee</span>
+              <span><i style="background:var(--hipline)"></i>Hip</span>
+            </div>
+          </div>
+          <div class="gwrap"><canvas id="graph" width="1000" height="260" role="img" aria-label="Rolling plot of ankle, knee and hip height above the floor"></canvas></div>
+        </section>
+      </div>
+
+      <section class="panel" style="overflow:hidden">
+        <div class="panel-head"><h2>Pathophysiology variables</h2><span class="eyebrow" id="varsFor">Normal gait</span></div>
+        <div class="vars" id="vars"></div>
+      </section>
+
+  </main>
+
+  <footer>
+    <p>Variables and pattern descriptions follow Fasano A, Bloem BR. <i>Gait Disorders.</i> Continuum (Minneap Minn) 2011;17(3):428&ndash;440. <a href="https://continuum.aan.com/doi/10.1212/01.CON.0000436159.33447.69" target="_blank" rel="noreferrer">continuum.aan.com</a></p>
+    <p>Kinematics are a teaching caricature, not a measured gait laboratory record: joint angles, velocity, cadence and step length are generated by the model to make each pattern recognisable, on a 1.75 m figure drawn at 127 px per metre. Use them to teach the pattern, never to grade a real patient.</p>
+  </footer>
+
+</div>
+
+<div class="modal" id="changelog" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="clTitle">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">Gait Analysis Simulator</p>
+        <h2 id="clTitle">What changed</h2>
+      </div>
+      <button type="button" class="iconbtn" id="clClose" aria-label="Close changelog">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="clBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------------------------------------------------------
+     CHANGELOG  (newest first; bump this on every edit)
+  --------------------------------------------------------------- */
+  var changelogData = [
+    {
+      version: "v1.4.1",
+      date: "October 6, 2026",
+      features: [
+        "Theme switch is now a single sun/moon button, as in the Bronchodilator Guide: it follows your device setting until you tap it, then remembers your choice."
+      ],
+      bugs: []
+    },
+    {
+      version: "v1.4.0",
+      date: "October 6, 2026",
+      features: [
+        "The gait pattern selector is now a floating control bar pinned to the top of the screen: pattern, previous/next, search, play, ROM arcs and speed stay reachable however far down the page you have scrolled.",
+        "Search box in the bar filters all 26 patterns by name, localization or description as you type. Arrow keys walk the matches, Enter selects, Escape clears, and / from anywhere jumps into it.",
+        "Previous and next buttons beside the pattern name for stepping through the list without opening it.",
+        "This changelog, opened from the version pill beside the theme switch."
+      ],
+      bugs: [
+        "Collapsed groups and hidden list items stayed visible when the file was opened straight from disk, because the layout rules outranked the hidden attribute."
+      ]
+    },
+    {
+      version: "v1.3.0",
+      date: "September 12, 2026",
+      features: [
+        "Walking speed now moves cadence and step length together the way real gait does, so the slider value matches the velocity the model actually walks: 1.0 m/s gives 108 steps/min and 56 cm steps.",
+        "Knees flex through the loading response in early stance, which puts the real double bump into the knee traces.",
+        "Running, sensory ataxia, NPH and cautious gait retuned to published velocity, cadence and step-length ranges."
+      ],
+      bugs: [
+        "Drawing scale corrected to 127 px per metre, which it always was geometrically though the code assumed 100, so velocity, step length, base width and toe clearance now read in true units.",
+        "The ankle sign convention was inverted, giving 19 degrees of dorsiflexion against 10 of plantarflexion. Spastic paraparesis and PLS were walking on toe-up feet instead of in equinus.",
+        "Freezing of gait never stopped the legs: a guard reset the cycle speed immediately after the freeze zeroed it. Episodes also fired about once a second and lasted two thirds of a second.",
+        "The animation advanced per frame rather than per unit of time, so on a 120 Hz display the patient walked twice as fast and every metric read double.",
+        "Step widths were roughly double life size; every pattern is rescaled around a normal base of 11 cm.",
+        "All tremors ran at 7.6 Hz or faster. Parkinsonian rest tremor is now 4.8 Hz, essential tremor 6.5 Hz and head titubation 3.3 Hz."
+      ]
+    },
+    {
+      version: "v1.2.0",
+      date: "September 10, 2026",
+      features: [
+        "Pattern groups start collapsed, with C to collapse or expand them all, 1 to 8 for a single group, and an Expand all button for touch.",
+        "Phone layout pass: larger tap targets, two-column metrics, table and plot that scroll inside their own containers, and canvas labels that scale up so they stay legible on a handset."
+      ],
+      bugs: []
+    },
+    {
+      version: "v1.1.0",
+      date: "September 10, 2026",
+      features: [
+        "Auto / Light / Dark theme switch. The figures repaint immediately because both canvases read their colours from the page tokens.",
+        "Pattern list grouped by localization under collapsible headings."
+      ],
+      bugs: []
+    },
+    {
+      version: "v1.0.0",
+      date: "September 10, 2026",
+      features: [
+        "First release as a single HTML file: 26 gait patterns on one kinematic engine, sagittal and coronal views, centre-of-mass tracer, live joint angles, gait-lab metrics and height trajectories."
+      ],
+      bugs: []
+    }
+  ];
+  var APP_VERSION = changelogData[0].version;
+
+  /* ---------------------------------------------------------------
+     CLINICAL DATA
+  --------------------------------------------------------------- */
+  var GROUPS = [
+    { id:'phys',    label:'Physiological',            token:'--g-phys' },
+    { id:'msk',     label:'Pain & fear of falling',   token:'--g-msk' },
+    { id:'frontal', label:'Higher-level / frontal',   token:'--g-frontal' },
+    { id:'park',    label:'Parkinsonian & atypical',  token:'--g-park' },
+    { id:'umn',     label:'Pyramidal (UMN)',          token:'--g-umn' },
+    { id:'nm',      label:'Nerve & muscle (LMN)',     token:'--g-nm' },
+    { id:'atax',    label:'Ataxic & vestibular',      token:'--g-atax' },
+    { id:'hyper',   label:'Hyperkinetic & rigid',     token:'--g-hyper' }
+  ];
+
+  var GAITS = {
+    normal: { g:'phys', title:'Normal Gait', localization:'Intact neuraxis',
+      description:'Smooth, coordinated, symmetric movement. The centre of mass stays centred within a dynamic base of support that the swinging limb keeps replacing.',
+      vars:{ compensation:'None', lowerLimbs:'Normal tone', velocity:'Normal (1.0–1.4 m/s)', cadence:'100–115 steps/min', stepLength:'Normal', asymmetry:'None', stepWidth:'Normal base', variability:'Low', armSwing:'Symmetric', episodic:'None' },
+      pearl:'Watch the green COM target in the coronal view: it bobs slightly but stays centred over the base of support throughout.' },
+    running: { g:'phys', title:'Running Gait', localization:'Physiological',
+      description:'Normal running. Double stance disappears and is replaced by a flight phase in which both feet leave the ground.',
+      vars:{ compensation:'None', lowerLimbs:'High power', velocity:'Fast (>2.5 m/s)', cadence:'High (>150 steps/min)', stepLength:'Long', asymmetry:'None', stepWidth:'Narrow', variability:'Low', armSwing:'Vigorous', episodic:'None' },
+      pearl:'The hip trace on the height plot lifts clear of the floor twice per cycle — that is the double float no walking pattern can produce.' },
+    antalgic: { g:'msk', title:'Antalgic Gait', localization:'Musculoskeletal / radicular',
+      description:'Pain avoidance. Stance on the affected right leg is cut short, giving the rhythm its characteristic dot-dash quality.',
+      vars:{ compensation:'Lateral trunk lean over painful hip', lowerLimbs:'Avoidance of weight bearing', velocity:'Reduced', cadence:'Asymmetric', stepLength:'Shortened on healthy leg', asymmetry:'High', stepWidth:'Normal', variability:'Moderate', armSwing:'Asymmetric', episodic:'None' },
+      pearl:'In the coronal view the patient throws the COM over the painful right hip — a deliberate Trendelenburg that unloads the joint.' },
+    cautious: { g:'msk', title:'Cautious Gait', localization:'Multifactorial / fear of falling',
+      description:'Walking on ice. Slow, slightly wide based, knees held stiff, arms held a little away from the body for balance.',
+      vars:{ compensation:'Instability', lowerLimbs:'None or locking of knee', velocity:'Slow', cadence:'Reduced', stepLength:'Shortened, low height', asymmetry:'None', stepWidth:'Slightly wide', variability:'Increased', armSwing:'Normal', episodic:'None' },
+      pearl:'Very common in the elderly, and it often improves dramatically the moment you offer a hand to hold.' },
+    higher_level: { g:'frontal', title:'Higher-level Gait Disorder', localization:'Frontal lobe / white matter',
+      description:'Frontal gait. Difficulty initiating, magnetic feet, and balance failure disproportionate to any weakness or sensory loss.',
+      vars:{ compensation:'Visual dependence', lowerLimbs:'Inappropriate scaling of muscle activation', velocity:'Slow', cadence:'Variable', stepLength:'Short, shuffling', asymmetry:'None to mild', stepWidth:'Normal to wide', variability:'High', armSwing:'Variable', episodic:'Freezing of gait' },
+      pearl:'Look for slipping-clutch starts: the feet stick to the floor while the trunk has already committed forward.' },
+    nph: { g:'frontal', title:'Normal Pressure Hydrocephalus', localization:'Ventricular expansion',
+      description:'Broad based, magnetic, short steps with externally rotated feet — and a preserved arm swing that separates it from Parkinson disease.',
+      vars:{ compensation:'Wide base, feet externally rotated', lowerLimbs:'Magnetic (glued to floor)', velocity:'Slow', cadence:'Reduced', stepLength:'Short, reduced height', asymmetry:'None', stepWidth:'Wide', variability:'Moderate', armSwing:'Preserved', episodic:'Freezing, hesitation' },
+      pearl:'Wobbly, wacky and wet: gait, cognition and continence. Gait is the symptom that responds best to shunting.' },
+    vascular_parkinsonism: { g:'frontal', title:'Vascular Parkinsonism', localization:'Subcortical white matter',
+      description:'Lower-half parkinsonism. Shuffling, wide-based steps with a relatively mobile and unstooped upper body.',
+      vars:{ compensation:'Wide base', lowerLimbs:'Rigidity primarily in legs', velocity:'Slow', cadence:'Increased (shuffling)', stepLength:'Short', asymmetry:'Mild to moderate', stepWidth:'Wide', variability:'Moderate', armSwing:'Preserved (unlike PD)', episodic:'Freezing' },
+      pearl:'Stepwise deterioration and heavy vascular risk factors, with legs far more affected than arms.' },
+    parkinson_disease: { g:'park', title:'Parkinson Disease', localization:'Substantia nigra',
+      description:'Stooped, narrow based, shuffling marche à petits pas with reduced arm swing and a rest tremor in the hands.',
+      vars:{ compensation:'Stooped posture', lowerLimbs:'Rigid, bent knees and hips', velocity:'Slow', cadence:'Increased (festination)', stepLength:'Short', asymmetry:'Initially asymmetric', stepWidth:'Narrow', variability:'Moderate', armSwing:'Reduced or absent', episodic:'Freezing' },
+      pearl:'The sagittal COM sits ahead of the feet: the short quick steps are the patient chasing their own centre of mass.' },
+    msa_p: { g:'park', title:'MSA — Parkinsonism', localization:'Striatonigral degeneration',
+      description:'Atypical parkinsonism with early postural instability, episodic freezing, and a base slightly wider than Parkinson disease.',
+      vars:{ compensation:'Slightly wide base', lowerLimbs:'Rigid', velocity:'Slow', cadence:'Normal to high', stepLength:'Short', asymmetry:'Mild', stepWidth:'Normal to slightly wide', variability:'Moderate', armSwing:'Reduced', episodic:'Episodic freezing' },
+      pearl:'A poor and short-lived levodopa response is what separates this from idiopathic Parkinson disease.' },
+    msa_c: { g:'park', title:'MSA — Cerebellar Ataxia', localization:'Olivopontocerebellar atrophy',
+      description:'Mixed cerebellar and parkinsonian gait: wide based and erratic, but carried on rigid, poorly swinging limbs.',
+      vars:{ compensation:'Wide base', lowerLimbs:'Ataxic with rigidity', velocity:'Slow', cadence:'Irregular', stepLength:'Irregular', asymmetry:'Mild', stepWidth:'Wide', variability:'High', armSwing:'Reduced and irregular', episodic:'None' },
+      pearl:'Look for prominent dysautonomia — orthostatic hypotension and urinary failure — alongside the mixed ataxia.' },
+    cbs: { g:'park', title:'Corticobasal Syndrome', localization:'Asymmetric cortex & basal ganglia',
+      description:'Strikingly asymmetric. One limb is held rigidly flexed and dystonic, and the steps on that side are quite different from the other.',
+      vars:{ compensation:'Limping appearance', lowerLimbs:'Unilateral rigidity / apraxia', velocity:'Slow', cadence:'Irregular', stepLength:'Highly asymmetric', asymmetry:'Severe', stepWidth:'Normal', variability:'High', armSwing:'Absent on dystonic side', episodic:'None' },
+      pearl:'The alien limb — an arm that acts with a will of its own — is the classic accompaniment.' },
+    psp_p: { g:'park', title:'PSP — Parkinsonism', localization:'Brainstem / basal ganglia',
+      description:'Resembles Parkinson disease but with more axial rigidity, earlier falls, and little or no tremor.',
+      vars:{ compensation:'Truncal stiffness', lowerLimbs:'Rigid', velocity:'Slow', cadence:'Normal', stepLength:'Short', asymmetry:'Mild', stepWidth:'Normal', variability:'Moderate', armSwing:'Reduced', episodic:'Occasional freezing' },
+      pearl:'Check vertical eye movements: a supranuclear gaze palsy is the hallmark that reframes the whole picture.' },
+    psp_rs: { g:'park', title:'Richardson Syndrome (PSP)', localization:'Midbrain / cerebellar peduncle',
+      description:'Retrocollis, stiff extended knees, a wide base and reckless pivot turns that end in backward falls.',
+      vars:{ compensation:'None (reckless)', lowerLimbs:'Extended knees', velocity:'Variable (reckless)', cadence:'Normal', stepLength:'Short to normal', asymmetry:'None', stepWidth:'Wide', variability:'High', armSwing:'Reduced', episodic:'Impulsive starts' },
+      pearl:'Unlike Parkinson disease the COM is carried backwards, which is why the falls are backwards too.' },
+    prog_freezing: { g:'park', title:'Primary Progressive Freezing', localization:'Widespread neurodegeneration',
+      description:'Severe freezing of gait dominates, without the tremor or limb rigidity of typical parkinsonism.',
+      vars:{ compensation:'None effective', lowerLimbs:'Trembling in place during freeze', velocity:'Extremely slow', cadence:'High during trembling', stepLength:'Extremely short', asymmetry:'None', stepWidth:'Normal', variability:'Extreme', armSwing:'Normal between freezes', episodic:'Severe freezing' },
+      pearl:'Visual cues — a line on the floor, an inverted walking stick to step over — can break a freeze when nothing else will.' },
+    pure_akinesia: { g:'park', title:'Pure Akinesia with Gait Freezing', localization:'Tauopathy (PSP spectrum)',
+      description:'Isolated severe bradykinesia and freezing with normal tone and no tremor. Forward momentum simply stops.',
+      vars:{ compensation:'None', lowerLimbs:'Lack of movement initiation', velocity:'Extremely slow', cadence:'Low', stepLength:'Tiny', asymmetry:'None', stepWidth:'Normal', variability:'High (due to pauses)', armSwing:'Absent', episodic:'Prominent freezing' },
+      pearl:'Tone and reflexes can be entirely normal on the couch — the deficit only appears when the patient starts to walk.' },
+    hemiparetic: { g:'umn', title:'Hemiparetic Gait', localization:'Unilateral UMN lesion',
+      description:'Right arm flexed; right leg stiff, extended and circumducted, with the toe dragging from an unopposed foot drop.',
+      vars:{ compensation:'Circumduction, hip hiking', lowerLimbs:'Extensor spasticity, foot drop', velocity:'Slow', cadence:'Asymmetric', stepLength:'Asymmetric', asymmetry:'Severe', stepWidth:'Variable', variability:'Low', armSwing:'Absent on affected side', episodic:'None' },
+      pearl:'In the coronal view the leg swings outward away from the midline: with a stiff knee, circumduction is the only way to clear the floor.' },
+    paraparetic: { g:'umn', title:'Paraparetic (Scissoring) Gait', localization:'Bilateral UMN / cord lesion',
+      description:'Bilateral stiffness with adductor hypertonia, so each swinging leg crosses the midline in front of the stance leg.',
+      vars:{ compensation:'Trunk sway to advance legs', lowerLimbs:'Bilateral spasticity, scissoring', velocity:'Very slow', cadence:'Reduced', stepLength:'Short', asymmetry:'None', stepWidth:'Crossed (scissoring)', variability:'Low', armSwing:'Used for momentum', episodic:'None' },
+      pearl:'Watch the coronal view: the swinging leg swoops around the planted leg and lands across the midline.' },
+    pls: { g:'umn', title:'Primary Lateral Sclerosis', localization:'Bilateral UMN degeneration',
+      description:'Pure, severe spastic paraparesis. The legs are stiff and extended and scissor hard across the midline.',
+      vars:{ compensation:'Trunk sway, circumduction', lowerLimbs:'Severe extensor & adductor spasticity', velocity:'Very slow', cadence:'Reduced', stepLength:'Short', asymmetry:'None', stepWidth:'Crossed (scissoring)', variability:'Low', armSwing:'Used for momentum', episodic:'None' },
+      pearl:'Unlike ALS there are no lower motor neuron signs — no fasciculations, no wasting — for years.' },
+    waddling: { g:'nm', title:'Myopathic (Waddling) Gait', localization:'Muscle / neuromuscular junction',
+      description:'Bilateral Trendelenburg. The trunk swings hard to each side to lift the pelvis over the weak stance hip.',
+      vars:{ compensation:'Severe lateral trunk sway', lowerLimbs:'Gluteal / proximal weakness', velocity:'Slow', cadence:'Normal to slow', stepLength:'Normal to short', asymmetry:'None', stepWidth:'Wide', variability:'Low', armSwing:'Exaggerated for balance', episodic:'None' },
+      pearl:'The COM marker swings like a pendulum between the hips — the trunk is doing the work the abductors cannot.' },
+    steppage: { g:'nm', title:'Neuropathic (Steppage) Gait', localization:'LMN / peripheral nerve',
+      description:'Foot drop on the right. Hip and knee flex excessively to lift the dropped toe clear, and the foot slaps down on landing.',
+      vars:{ compensation:'High knee lift (hyperflexion)', lowerLimbs:'Foot drop (plantarflexion)', velocity:'Normal to slow', cadence:'Normal', stepLength:'Normal', asymmetry:'High (if unilateral)', stepWidth:'Normal', variability:'Low', armSwing:'Normal', episodic:'None' },
+      pearl:'The right knee trace towers over the left on the height plot — and you can often make the diagnosis with your eyes shut, from the slap.' },
+    cerebellar_ataxia: { g:'atax', title:'Cerebellar Ataxia', localization:'Cerebellum',
+      description:'Wide based and unsteady with truncal titubation and irregular, dysmetric strides that land unpredictably.',
+      vars:{ compensation:'Wide base, arms out', lowerLimbs:'Incoordination, dysmetria', velocity:'Variable', cadence:'Irregular', stepLength:'Erratic', asymmetry:'None', stepWidth:'Wide', variability:'High', armSwing:'Irregular', episodic:'None' },
+      pearl:'The COM wanders erratically and the foot is placed to catch it — never quite where the base of support needed it.' },
+    sensory_ataxia: { g:'atax', title:'Sensory Ataxia', localization:'Dorsal columns / large fibres',
+      description:'Proprioception is lost, so the patient watches the floor, widens the base and stamps each heel down to feel it land.',
+      vars:{ compensation:'Looking at feet (visual)', lowerLimbs:'Stomping (heavy heel strike)', velocity:'Slow', cadence:'Normal', stepLength:'Irregular, high height', asymmetry:'None', stepWidth:'Wide', variability:'High', armSwing:'Normal to exaggerated', episodic:'Worse in the dark' },
+      pearl:'The gaze vector points at the feet. Take vision away — darkness, eyes closed, Romberg — and the patient falls.' },
+    vestibular: { g:'atax', title:'Vestibular Ataxia', localization:'Vestibular system',
+      description:'A consistent lateral drift toward the side of the lesion (right here), corrected and then repeated.',
+      vars:{ compensation:'Veering correction', lowerLimbs:'Normal tone', velocity:'Normal to slow', cadence:'Normal', stepLength:'Normal', asymmetry:'Veering to one side', stepWidth:'Normal to slightly wide', variability:'Moderate', armSwing:'Used for balance', episodic:'Vertigo triggered' },
+      pearl:'March in place with the eyes closed (Fukuda): the patient rotates toward the lesioned labyrinth.' },
+    essential_tremor: { g:'hyper', title:'Essential Tremor (Severe)', localization:'Cerebello-thalamo-cortical circuit',
+      description:'Prominent bilateral action tremor of the arms with head titubation, stiff lower limbs and mild tandem instability.',
+      vars:{ compensation:'Instability', lowerLimbs:'None or locking of knee', velocity:'Decreased / normal', cadence:'Decreased / normal', stepLength:'Normal', asymmetry:'None', stepWidth:'Normal', variability:'Normal / increased', armSwing:'Prominent tremor', episodic:'None' },
+      pearl:'The tremor runs on its own clock — it does not lock to the gait cycle, and it often eases briefly after alcohol.' },
+    stiff: { g:'hyper', title:'Stiff Gait', localization:'Stiff person syndrome',
+      description:'A tin-soldier walk. Hip and knee excursion collapse and the axial skeleton moves en bloc.',
+      vars:{ compensation:'En bloc movements', lowerLimbs:'Severe generalized rigidity', velocity:'Very slow', cadence:'Reduced', stepLength:'Very short', asymmetry:'None', stepWidth:'Normal', variability:'Low', armSwing:'Minimal', episodic:'Spasms' },
+      pearl:'Look for exaggerated lumbar lordosis and a startle response that triggers painful spasms.' },
+    dyskinetic: { g:'hyper', title:'Choreiform / Dyskinetic Gait', localization:'Striatum',
+      description:'A dancing, prancing walk. Chorea intrudes into every limb and into the trunk, so no two steps are alike.',
+      vars:{ compensation:'Constant postural corrections', lowerLimbs:'Jerky, choreic intrusions', velocity:'Variable', cadence:'Highly irregular', stepLength:'Erratic', asymmetry:'Constantly shifting', stepWidth:'Variable', variability:'Extreme', armSwing:'Flailing', episodic:'None' },
+      pearl:'Patients disguise the jerks as semi-purposeful movements — a scratch, a stretch — which is called parakinesia.' }
+    };
+
+  var ORDER = ['normal','running','antalgic','cautious','higher_level','nph','vascular_parkinsonism',
+    'parkinson_disease','msa_p','msa_c','cbs','psp_p','psp_rs','prog_freezing','pure_akinesia',
+    'hemiparetic','paraparetic','pls','waddling','steppage',
+    'cerebellar_ataxia','sensory_ataxia','vestibular','essential_tremor','stiff','dyskinetic'];
+
+  /* ---------------------------------------------------------------
+     STATE
+  --------------------------------------------------------------- */
+  var S = { gait:'normal', speed:0.8, playing:true, rom:true };
+
+  var A = {
+    phase:0, globalTime:0, treadmillDistance:0,
+    prevL:0, prevR:0, prevGroundDx:0,
+    smoothedSpeed:0, freezeTimer:0, footprints:[], graph:[], uiTick:0,
+    cadence:0, baseWidth:0, phaseText:'', phaseTone:'stance'
+  };
+  function resetAnim(){
+    A.phase=0; A.globalTime=0; A.treadmillDistance=0;
+    A.prevL=0; A.prevR=0; A.prevGroundDx=0;
+    A.smoothedSpeed=0; A.freezeTimer=0; A.footprints=[]; A.graph=[]; A.uiTick=0;
+  }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var root = document.documentElement;
+
+  /* palette pulled from CSS tokens so the canvases follow the theme */
+  var P = {};
+  var TOKENS = ['stage','floor','floor-line','tread','ink','ink-2','ink-3','rule','rule-2','surface','surface-2',
+    'limb-l','limb-r','knee-l','knee-r','hipline','com','gaze','stance','swing','freeze','flight','acc'];
+  function readPalette(){
+    var cs = getComputedStyle(root);
+    for (var i=0;i<TOKENS.length;i++){
+      var raw = cs.getPropertyValue('--'+TOKENS[i]).trim();
+      P[TOKENS[i]] = raw || '#888888';
+    }
+    P.L = P['limb-l']; P.R = P['limb-r'];
+  }
+  readPalette();
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', readPalette);
+    else if (mq.addListener) mq.addListener(readPalette);
+  }
+  new MutationObserver(readPalette).observe(root, { attributes:true, attributeFilter:['data-theme'] });
+
+  /* theme: auto follows the host or the OS, light and dark are pinned */
+  var THEME_KEY = 'gait-theme';
+  var hostTheme = root.getAttribute('data-theme');
+  var THEME_MODES = ['auto','light','dark'];
+  var themeMode = 'auto';
+  function themeButtons(){ return Array.prototype.slice.call(document.querySelectorAll('[data-theme-set]')); }
+  function applyTheme(mode){
+    themeMode = mode;
+    if (mode === 'auto') {
+      if (hostTheme) root.setAttribute('data-theme', hostTheme);
+      else root.removeAttribute('data-theme');
+    } else {
+      root.setAttribute('data-theme', mode);
+    }
+    try { localStorage.setItem(THEME_KEY, mode); } catch(e){}
+    themeButtons().forEach(function(b){
+      var on = b.getAttribute('data-theme-set') === mode;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    readPalette();
+  }
+  (function initTheme(){
+    var mode = 'auto';
+    try { mode = localStorage.getItem(THEME_KEY) || 'auto'; } catch(e){}
+    if (THEME_MODES.indexOf(mode) === -1) mode = 'auto';
+    applyTheme(mode);
+    themeButtons().forEach(function(b){
+      b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-theme-set')); });
+    });
+  })();
+
+  /* ---------------------------------------------------------------
+     PICKER + PANELS
+  --------------------------------------------------------------- */
+  var picker = $('picker');
+  var buttons = {};
+  var SEC = {};
+  function setOpen(gid, open){
+    var g = SEC[gid];
+    if (!g) return;
+    g.head.setAttribute('aria-expanded', open ? 'true' : 'false');
+    g.list.hidden = !open;
+    syncAllToggle();
+  }
+  function anyGroupOpen(){
+    for (var k in SEC) {
+      if (Object.prototype.hasOwnProperty.call(SEC, k) && SEC[k].head.getAttribute('aria-expanded') === 'true') return true;
+    }
+    return false;
+  }
+  function toggleAllGroups(){
+    var open = !anyGroupOpen();
+    GROUPS.forEach(function(g){ setOpen(g.id, open); });
+  }
+  function syncAllToggle(){
+    var el = document.getElementById('allToggle');
+    if (el) el.textContent = anyGroupOpen() ? 'Collapse all' : 'Expand all';
+  }
+  GROUPS.forEach(function(grp){
+    var ids = ORDER.filter(function(id){ return GAITS[id].g === grp.id; });
+    if (!ids.length) return;
+    var sec = document.createElement('div');
+    sec.className = 'pgroup';
+    var head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'ghead';
+    head.setAttribute('aria-expanded', 'true');
+    head.style.color = 'var(' + grp.token + ')';
+    head.innerHTML = '<svg class="caret" viewBox="0 0 12 12" aria-hidden="true">' +
+      '<path d="M3 4.5L6 8l3-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '<span class="lbl">' + grp.label + '</span><span class="num">' + ids.length + '</span>';
+    sec.appendChild(head);
+    var list = document.createElement('div');
+    list.className = 'plist';
+    SEC[grp.id] = { head:head, list:list, sec:sec };
+    head.addEventListener('click', function(){
+      setOpen(grp.id, head.getAttribute('aria-expanded') !== 'true');
+    });
+    ids.forEach(function(id){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'gopt';
+      b.setAttribute('aria-pressed', id === S.gait ? 'true' : 'false');
+      b.style.setProperty('--gc', 'var(' + grp.token + ')');
+      b.innerHTML = '<span class="dot"></span><span>' + GAITS[id].title + '</span>';
+      b.addEventListener('click', function(){ select(id); });
+      buttons[id] = b;
+      list.appendChild(b);
+    });
+    sec.appendChild(list);
+    picker.appendChild(sec);
+  });
+  $('count').textContent = ORDER.length + ' patterns';
+  /* groups start closed except the one holding the current pattern */
+  GROUPS.forEach(function(grp){ setOpen(grp.id, grp.id === GAITS[S.gait].g); });
+  $('allToggle').addEventListener('click', toggleAllGroups);
+
+  /* ---------------------------------------------------------------
+     FLOATING SELECTOR BAR: popover, search, stepping
+  --------------------------------------------------------------- */
+  var pop = $('pop'), patBtn = $('patBtn'), searchBox = $('search');
+  var filtered = ORDER.slice(), hiIndex = -1, preSearch = null;
+
+  function openPop(){
+    if (!pop.hidden) return;
+    pop.hidden = false;
+    patBtn.setAttribute('aria-expanded', 'true');
+    if (buttons[S.gait]) buttons[S.gait].scrollIntoView({ block:'nearest' });
+  }
+  function closePop(){
+    if (!pop || pop.hidden) return;
+    pop.hidden = true;
+    patBtn.setAttribute('aria-expanded', 'false');
+    if (searchBox.value) { searchBox.value = ''; applyFilter(''); }
+    setHi(-1);
+  }
+  function togglePop(){
+    if (pop.hidden) { openPop(); searchBox.focus(); searchBox.select(); }
+    else closePop();
+  }
+  function setHi(i){
+    if (hiIndex >= 0 && buttons[filtered[hiIndex]]) buttons[filtered[hiIndex]].classList.remove('hi');
+    hiIndex = i;
+    if (hiIndex >= 0 && buttons[filtered[hiIndex]]) {
+      buttons[filtered[hiIndex]].classList.add('hi');
+      buttons[filtered[hiIndex]].scrollIntoView({ block:'nearest' });
+    }
+  }
+  function applyFilter(q){
+    q = (q || '').trim().toLowerCase();
+    if (q && !preSearch) {
+      preSearch = {};
+      GROUPS.forEach(function(g){ preSearch[g.id] = SEC[g.id].head.getAttribute('aria-expanded') === 'true'; });
+    }
+    filtered = [];
+    GROUPS.forEach(function(grp){
+      var hits = 0;
+      ORDER.forEach(function(id){
+        var g = GAITS[id];
+        if (g.g !== grp.id) return;
+        var hay = (g.title + ' ' + g.localization + ' ' + grp.label + ' ' + g.description).toLowerCase();
+        var hit = !q || hay.indexOf(q) >= 0;
+        buttons[id].hidden = !hit;
+        if (hit) { hits++; filtered.push(id); }
+      });
+      SEC[grp.id].sec.hidden = (hits === 0);
+      if (q) setOpen(grp.id, true);
+    });
+    if (!q && preSearch) {
+      GROUPS.forEach(function(g){ setOpen(g.id, preSearch[g.id]); });
+      preSearch = null;
+    }
+    $('nohit').hidden = filtered.length > 0;
+    $('count').textContent = q ? (filtered.length + ' of ' + ORDER.length) : (ORDER.length + ' patterns');
+    setHi(q && filtered.length ? 0 : -1);
+  }
+  function step(d){
+    var i = ORDER.indexOf(S.gait) + d;
+    if (i < 0) i = ORDER.length - 1;
+    if (i >= ORDER.length) i = 0;
+    select(ORDER[i]);
+  }
+
+  patBtn.addEventListener('click', togglePop);
+  $('prevBtn').addEventListener('click', function(){ step(-1); });
+  $('nextBtn').addEventListener('click', function(){ step(1); });
+  searchBox.addEventListener('focus', openPop);
+  searchBox.addEventListener('input', function(){ openPop(); applyFilter(searchBox.value); });
+  searchBox.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!filtered.length) return;
+      var i = hiIndex < 0 ? 0 : hiIndex + (e.key === 'ArrowDown' ? 1 : -1);
+      if (i < 0) i = filtered.length - 1;
+      if (i >= filtered.length) i = 0;
+      setHi(i);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      var pick = filtered[hiIndex >= 0 ? hiIndex : 0];
+      if (pick) { select(pick); searchBox.blur(); }
+    } else if (e.key === 'Escape') {
+      if (searchBox.value) { searchBox.value = ''; applyFilter(''); }
+      else { closePop(); searchBox.blur(); }
+    }
+  });
+  document.addEventListener('mousedown', function(e){
+    if (pop.hidden) return;
+    if (!$('cbar').contains(e.target)) closePop();
+  });
+
+  /* ---- changelog ---- */
+  $('verLabel').textContent = APP_VERSION;
+  (function buildChangelog(){
+    function items(list){ return list.map(function(t){ return '<li>' + t + '</li>'; }).join(''); }
+    var html = '';
+    changelogData.forEach(function(r, i){
+      html += '<section class="rel"><div class="rel-top"><h3>' + r.version +
+        (i === 0 ? ' <span class="latest">Latest</span>' : '') +
+        '</h3><span class="d">' + r.date + '</span></div>';
+      if (r.features && r.features.length) html += '<div class="feat"><h4>Added</h4><ul>' + items(r.features) + '</ul></div>';
+      if (r.bugs && r.bugs.length) html += '<div class="fix"><h4>Fixed</h4><ul>' + items(r.bugs) + '</ul></div>';
+      html += '</section>';
+    });
+    $('clBody').innerHTML = html;
+  })();
+  function openChangelog(){ $('changelog').hidden = false; }
+  function closeChangelog(){ $('changelog').hidden = true; }
+  $('verBtn').addEventListener('click', openChangelog);
+  $('clClose').addEventListener('click', closeChangelog);
+  $('changelog').addEventListener('click', function(e){ if (e.target === $('changelog')) closeChangelog(); });
+
+  function groupToken(id){
+    var g = GAITS[id].g;
+    for (var i=0;i<GROUPS.length;i++) if (GROUPS[i].id === g) return GROUPS[i].token;
+    return '--acc';
+  }
+
+  function select(id){
+    if (!GAITS[id]) return;
+    if (buttons[S.gait]) buttons[S.gait].setAttribute('aria-pressed','false');
+    S.gait = id;
+    setOpen(GAITS[id].g, true);
+    if (buttons[id]) {
+      buttons[id].setAttribute('aria-pressed','true');
+      buttons[id].scrollIntoView({ block:'nearest' });
+    }
+    resetAnim();
+    render();
+    closePop();
+  }
+
+  function render(){
+    var d = GAITS[S.gait];
+    var tok = 'var(' + groupToken(S.gait) + ')';
+    $('tcard').style.setProperty('--gc', tok);
+    $('title').textContent = d.title;
+    $('loc').textContent = d.localization;
+    $('desc').textContent = d.description;
+    $('pearl').textContent = d.pearl;
+    $('varsFor').textContent = d.title;
+    $('patName').textContent = d.title;
+    $('patDot').style.background = tok;
+
+    var LABELS = {
+      compensation:'Compensation', lowerLimbs:'Lower limbs', velocity:'Velocity', cadence:'Cadence',
+      stepLength:'Step length', asymmetry:'Asymmetry', stepWidth:'Step width', variability:'Variability',
+      armSwing:'Arm swing', episodic:'Episodic features'
+    };
+    var out = '';
+    for (var k in d.vars){
+      if (!Object.prototype.hasOwnProperty.call(d.vars,k)) continue;
+      out += '<div><span class="k">' + (LABELS[k] || k) + '</span><span class="v">' + d.vars[k] + '</span></div>';
+    }
+    $('vars').innerHTML = out;
+  }
+
+  /* transport */
+  var playBtn = $('play');
+  function setPlay(v){
+    S.playing = v;
+    playBtn.setAttribute('aria-pressed', v ? 'true' : 'false');
+    $('playLabel').textContent = v ? 'Pause' : 'Play';
+    $('playIcon').innerHTML = v
+      ? '<rect x="3" y="2.5" width="3.5" height="11" fill="currentColor"/><rect x="9.5" y="2.5" width="3.5" height="11" fill="currentColor"/>'
+      : '<path d="M4 2.5L13.5 8 4 13.5z" fill="currentColor"/>';
+  }
+  playBtn.addEventListener('click', function(){ setPlay(!S.playing); });
+  $('rom').addEventListener('click', function(){
+    S.rom = !S.rom;
+    $('rom').setAttribute('aria-pressed', S.rom ? 'true' : 'false');
+  });
+  $('speed').addEventListener('input', function(e){
+    S.speed = parseFloat(e.target.value) || 0.8;
+    $('speedV').textContent = S.speed.toFixed(1) + ' m/s';
+  });
+  document.addEventListener('keydown', function(e){
+    var t = e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+    if (e.code === 'Space'){ e.preventDefault(); setPlay(!S.playing); }
+    else if (e.key === 'r' || e.key === 'R'){ $('rom').click(); }
+    else if (e.key === 't' || e.key === 'T'){ applyTheme(THEME_MODES[(THEME_MODES.indexOf(themeMode) + 1) % 3]); }
+    else if (e.key === 'c' || e.key === 'C'){ toggleAllGroups(); }
+    else if (e.key >= '1' && e.key <= '8'){
+      var grp = GROUPS[parseInt(e.key, 10) - 1];
+      if (grp && SEC[grp.id]) setOpen(grp.id, SEC[grp.id].head.getAttribute('aria-expanded') !== 'true');
+    }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); step(e.key === 'ArrowDown' ? 1 : -1); }
+    else if (e.key === '/'){ e.preventDefault(); openPop(); searchBox.focus(); searchBox.select(); }
+    else if (e.key === 'Escape'){ closePop(); closeChangelog(); }
+  });
+
+  /* ---------------------------------------------------------------
+     CANVAS SETUP
+  --------------------------------------------------------------- */
+  var W = 500, H = 500, GW = 1000, GH = 260;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function fit(cv, w, h){
+    cv.width = w * dpr; cv.height = h * dpr;
+    var c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return c;
+  }
+  var ctxS = fit($('side'), W, H);
+  var ctxF = fit($('front'), W, H);
+  var ctxG = fit($('graph'), GW, GH);
+
+  /* canvas labels are drawn in the 500-unit space, so scale them up when the
+     canvas is displayed small (a phone) or they render at 6-7 real pixels */
+  var uiScale = 1, gScale = 1;
+  function calcScale(){
+    var w = $('side').clientWidth || 500;
+    uiScale = Math.min(1.7, Math.max(1, 430 / w));
+    var gw = $('graph').clientWidth || 1000;
+    gScale = Math.min(2.8, Math.max(1, 880 / gw));
+  }
+  function mono(weight, size, scale){ return weight + ' ' + Math.round(size * (scale || uiScale)) + 'px "IBM Plex Mono", monospace'; }
+  calcScale();
+  var scaleTimer = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(scaleTimer);
+    scaleTimer = setTimeout(calcScale, 150);
+  });
+
+  var MASS = { HEAD:0.08, TORSO:0.50, THIGH:0.10, CALF:0.06 };
+  /* Anthropometry: thigh 60 + calf 60 px puts the hip at ~118 px in stance, which is
+     0.93 m on a 1.75 m adult, so the drawing scale is ~127 px per metre. Every
+     distance reported to the user is converted through these two constants. */
+  var PX_PER_M = 127, PX_PER_CM = 1.27;
+  var groundY = 372, centerX = 250;
+  var lastTs = null;
+
+  function safeEllipse(c,x,y,rx,ry,rot,a1,a2){
+    var rX = Math.max(0.1, isNaN(rx) ? 0.1 : rx);
+    var rY = Math.max(0.1, isNaN(ry) ? 0.1 : ry);
+    if (typeof c.ellipse === 'function') c.ellipse(x||0, y||0, rX, rY, rot||0, a1||0, a2||0);
+    else {
+      c.save(); c.translate(x||0,y||0); c.rotate(rot||0);
+      c.scale(rX/rY,1); c.arc(0,0,rY,a1||0,a2||0); c.restore();
+    }
+  }
+  function drawJoint(c,x,y,r,color,fg){
+    c.fillStyle = color; c.beginPath(); c.arc(x||0,y||0,r||1,0,Math.PI*2); c.fill();
+    c.strokeStyle = hexA(P.stage, 0.5); c.lineWidth = 1;
+    c.beginPath(); c.arc(x||0,y||0,(r||1)*0.7,0,Math.PI*2); c.stroke();
+  }
+  function drawSegment(c,x1,y1,angle,len,r1,r2,color,fg){
+    var x2 = (x1||0) + Math.sin(angle)*(len||10);
+    var y2 = (y1||0) + Math.cos(angle)*(len||10);
+    var a = Math.atan2(y2-y1, x2-x1);
+    c.fillStyle = color; c.beginPath();
+    c.arc(x1||0,y1||0,r1||1,a+Math.PI/2,a-Math.PI/2,false);
+    c.arc(x2||0,y2||0,r2||1,a-Math.PI/2,a+Math.PI/2,false);
+    c.closePath(); c.fill();
+    drawJoint(c,x1,y1,r1,color,fg);
+    drawJoint(c,x2,y2,r2,color,fg);
+    return { x:x2, y:y2 };
+  }
+  function drawCOM(c,x,y){
+    if (isNaN(x) || isNaN(y)) return;
+    c.strokeStyle = P.com; c.lineWidth = 2.5;
+    c.beginPath(); c.arc(x,y,7,0,Math.PI*2); c.stroke();
+    c.beginPath(); c.moveTo(x-12,y); c.lineTo(x+12,y); c.stroke();
+    c.beginPath(); c.moveTo(x,y-12); c.lineTo(x,y+12); c.stroke();
+  }
+  function hexA(hex, alpha){
+    var h = (hex || '#888888').replace('#','');
+    if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    var n = parseInt(h,16);
+    return 'rgba(' + ((n>>16)&255) + ',' + ((n>>8)&255) + ',' + (n&255) + ',' + alpha + ')';
+  }
+
+  /* ---------------------------------------------------------------
+     KINEMATIC ENGINE
+  --------------------------------------------------------------- */
+  function draw(ts){
+    /* advance by real elapsed time, so a 120 Hz display does not walk twice as fast */
+    var dt = 1;
+    if (lastTs !== null && ts != null) dt = Math.min(3, Math.max(0.1, (ts - lastTs) / 16.6667));
+    if (ts != null) lastTs = ts;
+
+    ctxS.clearRect(0,0,W,H);
+    ctxF.clearRect(0,0,W,H);
+
+    if (isNaN(A.phase) || !isFinite(A.phase)) A.phase = 0;
+    if (isNaN(A.globalTime) || !isFinite(A.globalTime)) A.globalTime = 0;
+    if (isNaN(A.treadmillDistance) || !isFinite(A.treadmillDistance)) A.treadmillDistance = 0;
+
+    var gait = S.gait;
+    /* Velocity is carried by cadence AND step length, and both rise roughly with the
+       square root of speed (the walk ratio is near constant), so the slider drives
+       both. At 1.0 the healthy model walks 1.0 m/s, 108 steps/min, 56 cm steps. */
+    var sp = Math.max(0.15, S.speed || 0.8);
+    var speedGain = Math.sqrt(sp);
+    var currentBaseSpeed = 0.09425 * speedGain;
+    var strideGain = 0.87 * speedGain;
+
+    var cycleSpeed = currentBaseSpeed;
+    var lean = 0, frontalLean = 0;
+    var armSwingAmp = 0.30, stanceSpread = 16, headLookDown = 0;
+    var lHipAmp = 0.35, rHipAmp = 0.35, hipCenter = 0.17;
+    var lHipCenter = hipCenter, rHipCenter = hipCenter;
+    var lKneeFlexMax = 1.05, rKneeFlexMax = 1.05;
+    /* positive ankle = plantarflexion here, so the resting bias is slight plantarflexion
+       and the cycle runs 10 deg dorsiflexion to 19 deg plantarflexion */
+    var lAnkleCenter = 0.08, rAnkleCenter = 0.08;
+    var lAnkleAmp = 0.26, rAnkleAmp = 0.26;
+    var lArmFlex = 0, rArmFlex = 0;
+    var rAnkleFixed = null, lAnkleFixed = null;
+    var fogProb = 0, handTremor = 0, headTremor = 0;
+    var handTremorRate = 0.55, headTremorRate = 0.35, legTremorRate = 0.50;
+    var isLegTremor = false, flightPhaseLift = 0;
+    var painFactor = 0, j1 = 0, j2 = 0, j3 = 0;
+
+    var rAnkleTargetX = centerX - stanceSpread;
+    var lAnkleTargetX = centerX + stanceSpread;
+    var rSwingArc = Math.max(0, -Math.sin(A.phase));
+
+    switch (gait) {
+      case 'running':
+        cycleSpeed = currentBaseSpeed * 1.75; lean = 0.2; lHipAmp = 0.82; rHipAmp = 0.82;
+        lKneeFlexMax = 2.0; rKneeFlexMax = 2.0; armSwingAmp = 0.8; lArmFlex = 1.5; rArmFlex = 1.5;
+        flightPhaseLift = Math.max(0, Math.sin(A.phase*2 - Math.PI/2)) * 14;
+        stanceSpread = 5;
+        break;
+      case 'antalgic':
+        painFactor = Math.max(0, Math.sin(A.phase));
+        cycleSpeed = currentBaseSpeed * (0.5 + painFactor*1.0);
+        frontalLean = painFactor * 0.15; rHipAmp = 0.28;
+        break;
+      case 'cautious':
+        cycleSpeed = currentBaseSpeed * 0.85; lHipAmp = 0.26; rHipAmp = 0.26;
+        lKneeFlexMax = 0.15; rKneeFlexMax = 0.15;
+        stanceSpread = 18; armSwingAmp = 0.30;
+        break;
+      case 'higher_level':
+        cycleSpeed = currentBaseSpeed * 0.75; stanceSpread = 20; lHipAmp = 0.19; rHipAmp = 0.19;
+        lKneeFlexMax = 0.3; rKneeFlexMax = 0.3; fogProb = 0.003;
+        break;
+      case 'nph':
+        cycleSpeed = currentBaseSpeed * 0.75; stanceSpread = 20; lHipAmp = 0.19; rHipAmp = 0.19;
+        lKneeFlexMax = 0.3; rKneeFlexMax = 0.3; lAnkleFixed = 0.14; rAnkleFixed = 0.14; fogProb = 0.0025;
+        break;
+      case 'vascular_parkinsonism':
+        cycleSpeed = currentBaseSpeed * 1.2; lHipAmp = 0.15; rHipAmp = 0.15;
+        stanceSpread = 20; armSwingAmp = 0.26; fogProb = 0.0025;
+        break;
+      case 'parkinson_disease':
+        lean = 0.25; cycleSpeed = currentBaseSpeed * 1.45; lHipAmp = 0.15; rHipAmp = 0.15; hipCenter = 0.25;
+        lHipCenter = hipCenter; rHipCenter = hipCenter; lKneeFlexMax = 0.4; rKneeFlexMax = 0.4;
+        stanceSpread = 6; armSwingAmp = 0.04; handTremor = 4; handTremorRate = 0.50; fogProb = 0.0015;
+        break;
+      case 'msa_c':
+        lean = 0.1; cycleSpeed = currentBaseSpeed * 0.8; stanceSpread = 22;
+        lHipAmp = 0.25; rHipAmp = 0.25; frontalLean = Math.sin(A.phase*1.1)*0.1;
+        break;
+      case 'msa_p':
+        lean = 0.2; cycleSpeed = currentBaseSpeed * 1.2; lHipAmp = 0.15; rHipAmp = 0.15;
+        stanceSpread = 14; armSwingAmp = 0.07; lKneeFlexMax = 0.35; rKneeFlexMax = 0.35; fogProb = 0.002;
+        break;
+      case 'cbs':
+        cycleSpeed = currentBaseSpeed * 0.7; lHipAmp = 0.15; rHipAmp = 0.3; lArmFlex = 1.5; armSwingAmp = 0.26;
+        break;
+      case 'prog_freezing':
+        cycleSpeed = currentBaseSpeed * 0.5; lHipAmp = 0.1; rHipAmp = 0.1;
+        lKneeFlexMax = 0.15; rKneeFlexMax = 0.15; fogProb = 0.006; isLegTremor = true;
+        break;
+      case 'pure_akinesia':
+        cycleSpeed = currentBaseSpeed * 0.5; lHipAmp = 0.1; rHipAmp = 0.1;
+        lKneeFlexMax = 0.15; rKneeFlexMax = 0.15; fogProb = 0.005;
+        break;
+      case 'psp_p':
+        lean = 0.1; cycleSpeed = currentBaseSpeed * 1.0; lHipAmp = 0.2; rHipAmp = 0.2;
+        armSwingAmp = 0.13; lKneeFlexMax = 0.5; rKneeFlexMax = 0.5; fogProb = 0.0015;
+        break;
+      case 'psp_rs':
+        lean = -0.15; cycleSpeed = currentBaseSpeed * 0.8; lHipAmp = 0.25; rHipAmp = 0.25;
+        lKneeFlexMax = 0.2; rKneeFlexMax = 0.2; stanceSpread = 22; armSwingAmp = 0.07; headLookDown = -0.2;
+        break;
+      case 'hemiparetic':
+        rArmFlex = 1.2; cycleSpeed = currentBaseSpeed * 0.6; rKneeFlexMax = 0; rHipAmp = 0.25;
+        rAnkleFixed = rSwingArc > 0 ? 0.55 : 0.12; stanceSpread = 12;
+        break;
+      case 'paraparetic':
+      case 'pls':
+        cycleSpeed = currentBaseSpeed * (gait === 'pls' ? 0.45 : 0.55);
+        lKneeFlexMax = 0.1; rKneeFlexMax = 0.1; lHipAmp = 0.20; rHipAmp = 0.20;
+        lAnkleFixed = 0.30; rAnkleFixed = 0.30; stanceSpread = 12;
+        break;
+      case 'waddling':
+        cycleSpeed = currentBaseSpeed * 0.9; stanceSpread = 22;
+        frontalLean = Math.sin(A.phase)*0.25; lHipAmp = 0.3; rHipAmp = 0.3; armSwingAmp = 0.4;
+        break;
+      case 'steppage':
+        cycleSpeed = currentBaseSpeed * 0.8;
+        rAnkleFixed = rSwingArc > 0 ? 0.55 : 0.05;
+        lHipAmp = 0.35; rHipAmp = 0.35; rKneeFlexMax = 2.5;
+        rHipCenter = hipCenter + (rSwingArc * 0.30);
+        break;
+      case 'cerebellar_ataxia':
+        cycleSpeed = currentBaseSpeed * 0.65; stanceSpread = 28;
+        frontalLean = Math.sin(A.phase*1.3)*0.15;
+        lHipAmp = 0.35 + Math.sin(A.phase*0.9)*0.1; rHipAmp = 0.35 + Math.cos(A.phase*1.1)*0.1;
+        break;
+      case 'sensory_ataxia':
+        cycleSpeed = currentBaseSpeed * 0.75; stanceSpread = 20; headLookDown = 0.4;
+        lHipAmp = 0.32; rHipAmp = 0.32; lKneeFlexMax = 1.3; rKneeFlexMax = 1.3;
+        break;
+      case 'vestibular':
+        cycleSpeed = currentBaseSpeed * 0.9; frontalLean = 0.15;
+        break;
+      case 'essential_tremor':
+        cycleSpeed = currentBaseSpeed * 0.85; lKneeFlexMax = 0.15; rKneeFlexMax = 0.15;
+        handTremor = 5; handTremorRate = 0.68; headTremor = 0.09;
+        break;
+      case 'stiff':
+        cycleSpeed = currentBaseSpeed * 0.4; lHipAmp = 0.15; rHipAmp = 0.15;
+        lKneeFlexMax = 0.1; rKneeFlexMax = 0.1; armSwingAmp = 0.07;
+        break;
+      case 'dyskinetic':
+        cycleSpeed = currentBaseSpeed * 0.9;
+        j1 = Math.sin(A.phase*3.1)*0.3; j2 = Math.cos(A.phase*2.7)*0.4; j3 = Math.sin(A.phase*4.5)*0.2;
+        lHipAmp = 0.35 + j1; rHipAmp = 0.35 - j2; lKneeFlexMax = 1.05 + j3; rKneeFlexMax = 1.05 - j1;
+        armSwingAmp = 0.3 + j2*0.8; frontalLean = j1*0.3; lean = j2*0.15; stanceSpread = 15 + j1*5;
+        break;
+      default: break;
+    }
+
+    /* stride length follows the speed slider; step width is set in real centimetres
+       (0.45 turns the drawing's spread into ~11 cm between the feet in normal gait) */
+    lHipAmp *= strideGain; rHipAmp *= strideGain;
+    stanceSpread *= 0.45;
+
+    if (S.playing) {
+      if (fogProb > 0) {
+        if (A.freezeTimer > 0) { A.freezeTimer -= dt; cycleSpeed = 0; }
+        else if (Math.random() < fogProb * dt) A.freezeTimer = 90 + Math.random() * 150; /* 1.5-4 s */
+      }
+      if (isNaN(cycleSpeed)) cycleSpeed = 0;
+      A.phase += cycleSpeed * dt;
+      A.globalTime += dt;
+    }
+
+    var cycle = A.phase, gt = A.globalTime;
+
+    var nextRSwingArc = Math.max(0, -Math.sin(cycle));
+    var nextLSwingArc = Math.max(0, Math.sin(cycle));
+    var isRightSwing = Math.sin(cycle + Math.PI) > 0;
+    var isLeftSwing = Math.sin(cycle) > 0;
+    var isLeftLegFront = Math.sin(cycle) > 0;
+
+    var lHipAngle = Math.sin(cycle)*lHipAmp + lHipCenter;
+    var rHipAngle = Math.sin(cycle + Math.PI)*rHipAmp + rHipCenter;
+    /* swing flexion, plus the loading-response wave a real knee makes in early stance
+       (~13 deg, scaled down for the stiff-knee patterns) */
+    var loadWave = Math.max(0, Math.sin(2*cycle)) * 0.22;
+    var lStanceFlex = (Math.sin(cycle) > 0 ? 0 : loadWave) * (lKneeFlexMax/1.05);
+    var rStanceFlex = (Math.sin(cycle) > 0 ? loadWave : 0) * (rKneeFlexMax/1.05);
+    var lKneeAngle = -Math.max(0, Math.sin(cycle + Math.PI/2))*lKneeFlexMax - lStanceFlex;
+    var rKneeAngle = -Math.max(0, Math.sin(cycle + Math.PI + Math.PI/2))*rKneeFlexMax - rStanceFlex;
+    var lAnkleAngle = lAnkleFixed !== null ? lAnkleFixed : Math.sin(cycle + Math.PI/4)*lAnkleAmp + lAnkleCenter;
+    var rAnkleAngle = rAnkleFixed !== null ? rAnkleFixed : Math.sin(cycle + Math.PI + Math.PI/4)*rAnkleAmp + rAnkleCenter;
+
+    var lShoulderAngle = Math.sin(cycle + Math.PI)*armSwingAmp;
+    var rShoulderAngle = Math.sin(cycle)*armSwingAmp;
+    var lElbowAngle = lArmFlex !== 0 ? lArmFlex : 0.05 + Math.max(0, lShoulderAngle)*0.8;
+    var rElbowAngle = rArmFlex !== 0 ? rArmFlex : 0.05 + Math.max(0, rShoulderAngle)*0.8;
+
+    if (A.freezeTimer > 0 && isLegTremor) {
+      lHipAngle += Math.sin(gt*legTremorRate)*0.05;
+      rHipAngle += Math.cos(gt*legTremorRate)*0.05;
+    }
+
+    var torsoL = 75, thighL = 60, calfL = 60, bicepL = 40, forearmL = 35;
+    var lReachY = Math.cos(lHipAngle)*thighL + Math.cos(lHipAngle + lKneeAngle)*calfL;
+    var rReachY = Math.cos(rHipAngle)*thighL + Math.cos(rHipAngle + rKneeAngle)*calfL;
+    var maxReachY = Math.max(lReachY, rReachY);
+    var pelvisY = groundY - maxReachY - flightPhaseLift;
+
+    var lAnkleX_rel = Math.sin(lHipAngle)*thighL + Math.sin(lHipAngle + lKneeAngle)*calfL;
+    var rAnkleX_rel = Math.sin(rHipAngle)*thighL + Math.sin(rHipAngle + rKneeAngle)*calfL;
+
+    var lFootClearance = maxReachY - lReachY + flightPhaseLift;
+    var rFootClearance = maxReachY - rReachY + flightPhaseLift;
+    var hipClearance = groundY - pelvisY;
+    var lKneeClearance = groundY - (pelvisY + Math.cos(lHipAngle)*thighL);
+    var rKneeClearance = groundY - (pelvisY + Math.cos(rHipAngle)*thighL);
+
+    var groundDx = Math.max(A.prevL - lAnkleX_rel, A.prevR - rAnkleX_rel);
+    if (groundDx < 0 || groundDx > 15 || A.freezeTimer > 0) groundDx = A.prevGroundDx || 0;
+    if (A.freezeTimer > 0) groundDx = 0;
+    A.prevL = lAnkleX_rel; A.prevR = rAnkleX_rel; A.prevGroundDx = groundDx;
+
+    if (S.playing) {
+      A.treadmillDistance += groundDx;
+      var instantaneousSpeed = (groundDx * 60) / (dt * PX_PER_M);
+      A.smoothedSpeed = A.smoothedSpeed*0.88 + instantaneousSpeed*0.12;
+      A.graph.push({
+        lAnkle: lFootClearance / PX_PER_CM, rAnkle: rFootClearance / PX_PER_CM,
+        lKnee: lKneeClearance / PX_PER_CM, rKnee: rKneeClearance / PX_PER_CM,
+        hip: hipClearance / PX_PER_CM
+      });
+      if (A.graph.length > 500) A.graph.shift();
+    }
+    A.cadence = A.freezeTimer > 0 ? 0 : cycleSpeed * 1145.9;
+
+    var fPelvisX = centerX + (frontalLean*150);
+    var sPelvisX = centerX + (lean*40);
+    var fNeckX = fPelvisX - (frontalLean*70);
+    var torsoAngle = Math.PI - lean;
+    var fNeckY = pelvisY - (Math.abs(Math.cos(torsoAngle))*torsoL);
+
+    if (gait === 'paraparetic' || gait === 'pls') {
+      var cross = gait === 'pls' ? 14 : 11, swoop = 30;
+      var rBaseX = centerX - stanceSpread/2 + cross/2 + Math.cos(cycle)*(cross + stanceSpread)/2;
+      rAnkleTargetX = rBaseX - swoop*Math.max(0, -Math.sin(cycle));
+      var lBaseX = centerX + stanceSpread/2 - cross/2 + Math.cos(cycle)*(cross + stanceSpread)/2;
+      lAnkleTargetX = lBaseX + swoop*Math.max(0, Math.sin(cycle));
+    } else if (gait === 'hemiparetic') {
+      rAnkleTargetX = centerX - stanceSpread - (nextRSwingArc*26);
+      lAnkleTargetX = centerX + stanceSpread;
+    } else if (gait === 'nph') {
+      rAnkleTargetX = centerX - stanceSpread - 6; lAnkleTargetX = centerX + stanceSpread + 6;
+    } else if (gait === 'cerebellar_ataxia') {
+      rAnkleTargetX = centerX - stanceSpread + (nextRSwingArc > 0 ? Math.sin(gt*0.5)*10 : 0);
+      lAnkleTargetX = centerX + stanceSpread + (nextLSwingArc > 0 ? Math.sin(gt*0.6)*10 : 0);
+    } else if (gait === 'waddling') {
+      rAnkleTargetX = centerX - stanceSpread - (nextRSwingArc*10);
+      lAnkleTargetX = centerX + stanceSpread + (nextLSwingArc*10);
+    } else {
+      rAnkleTargetX = centerX - stanceSpread;
+      lAnkleTargetX = centerX + stanceSpread;
+    }
+    A.baseWidth = Math.abs(lAnkleTargetX - rAnkleTargetX) / PX_PER_CM;
+
+    var pL_ThighApp = Math.max(1, Math.abs(Math.cos(lHipAngle)*thighL));
+    var pL_CalfApp = Math.max(1, Math.abs(Math.cos(lHipAngle + lKneeAngle)*calfL));
+    var pR_ThighApp = Math.max(1, Math.abs(Math.cos(rHipAngle)*thighL));
+    var pR_CalfApp = Math.max(1, Math.abs(Math.cos(rHipAngle + rKneeAngle)*calfL));
+    var pL_BicepApp = Math.max(1, Math.abs(Math.cos(lShoulderAngle)*bicepL));
+    var pL_ForearmApp = Math.max(1, Math.abs(Math.cos(lShoulderAngle + lElbowAngle)*forearmL));
+    var pR_BicepApp = Math.max(1, Math.abs(Math.cos(rShoulderAngle)*bicepL));
+    var pR_ForearmApp = Math.max(1, Math.abs(Math.cos(rShoulderAngle + rElbowAngle)*forearmL));
+
+    var rAnkleTargetY = groundY - (maxReachY - rReachY) - flightPhaseLift;
+    var lAnkleTargetY = groundY - (maxReachY - lReachY) - flightPhaseLift;
+
+    /* centre of mass */
+    var headT = (headLookDown > 0 ? Math.sin(gt*0.08)*0.1 : 0) + (headTremor > 0 ? Math.sin(gt*headTremorRate)*headTremor : 0);
+    function getMid(x1,y1,angle,len,pct){ return { x:x1 + Math.sin(angle)*len*pct, y:y1 + Math.cos(angle)*len*pct }; }
+    var sNeck = { x:sPelvisX + Math.sin(torsoAngle)*torsoL, y:pelvisY + Math.cos(torsoAngle)*torsoL };
+    var sHead = { x:sNeck.x + Math.sin(torsoAngle)*20, y:sNeck.y + Math.cos(torsoAngle)*20 };
+    var s_TorsoX = (sPelvisX + sNeck.x)/2, s_TorsoY = (pelvisY + sNeck.y)/2;
+    var s_rThigh = getMid(sPelvisX, pelvisY, rHipAngle, thighL, 0.5);
+    var s_lThigh = getMid(sPelvisX, pelvisY, lHipAngle, thighL, 0.5);
+    var s_COM_X = (s_TorsoX*MASS.TORSO) + (sHead.x*MASS.HEAD) + (s_rThigh.x*MASS.THIGH) + (s_lThigh.x*MASS.THIGH) + (sPelvisX*0.22);
+    var s_COM_Y = (s_TorsoY*MASS.TORSO) + (sHead.y*MASS.HEAD) + (s_rThigh.y*MASS.THIGH) + (s_lThigh.y*MASS.THIGH) + (pelvisY*0.22);
+    var f_TorsoX = (fPelvisX + fNeckX)/2;
+    var fHeadX = fNeckX + headT*20;
+    var f_COM_X = (f_TorsoX*MASS.TORSO) + (fHeadX*MASS.HEAD) + (((fPelvisX + rAnkleTargetX)/2)*MASS.THIGH) + (((fPelvisX + lAnkleTargetX)/2)*MASS.THIGH) + (fPelvisX*0.22);
+
+    /* environment */
+    function drawEnv(c){
+      c.fillStyle = P.stage; c.fillRect(0,0,W,H);
+      c.fillStyle = P.floor; c.fillRect(0, groundY+5, W, H-groundY-5);
+      c.strokeStyle = P['floor-line']; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(0, groundY+5); c.lineTo(W, groundY+5); c.stroke();
+    }
+    function drawFootSide(c, ankle, calfAngle, ankleFlexion, color){
+      var footAngle = calfAngle + Math.PI/2 - ankleFlexion;
+      var heelX = ankle.x - Math.sin(footAngle)*6, heelY = ankle.y - Math.cos(footAngle)*6;
+      var toeX = ankle.x + Math.sin(footAngle)*24, toeY = ankle.y + Math.cos(footAngle)*24;
+      c.strokeStyle = color; c.lineWidth = 11; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(heelX||0, heelY||0); c.lineTo(toeX||0, toeY||0); c.stroke();
+    }
+    function drawHandSide(c, wrist, forearmAngle, color){
+      var hLen = 14, hWidth = 4;
+      var isRightArm = color === P.R;
+      var hTrem = handTremor > 0 ? Math.sin(gt*handTremorRate + (isRightArm ? 0 : 2))*handTremor : 0;
+      var hx = wrist.x + Math.sin(forearmAngle)*hLen + hTrem, hy = wrist.y + Math.cos(forearmAngle)*hLen;
+      var tx = wrist.x + Math.sin(forearmAngle - 0.3)*(hLen*0.6) + hTrem, ty = wrist.y + Math.cos(forearmAngle - 0.3)*(hLen*0.6);
+      c.strokeStyle = color; c.lineWidth = hWidth*2; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(wrist.x||0, wrist.y||0); c.lineTo(hx||0, hy||0); c.stroke();
+      c.lineWidth = hWidth*1.2;
+      c.beginPath(); c.moveTo(wrist.x||0, wrist.y||0); c.lineTo(tx||0, ty||0); c.stroke();
+    }
+
+    /* ---------------- SAGITTAL ---------------- */
+    drawEnv(ctxS);
+    var tick = PX_PER_M / 2; /* floor marks every half metre */
+    var treadmillOffset = isNaN(A.treadmillDistance) ? 0 : A.treadmillDistance % tick;
+    ctxS.strokeStyle = P.tread; ctxS.lineWidth = 3;
+    for (var i = 0; i < W + tick; i += tick){
+      var tx0 = i - treadmillOffset;
+      ctxS.beginPath(); ctxS.moveTo(tx0, groundY+5); ctxS.lineTo(tx0-15, groundY+25); ctxS.stroke();
+    }
+
+    var currentPhase = cycle % (Math.PI*2);
+    var prevPhase = (cycle - cycleSpeed) % (Math.PI*2);
+    if (prevPhase < Math.PI/2 && currentPhase >= Math.PI/2 && A.freezeTimer <= 0) A.footprints.push({ x:centerX + lAnkleX_rel, color:P.L, op:1.0, left:true });
+    if (prevPhase < Math.PI*1.5 && currentPhase >= Math.PI*1.5 && A.freezeTimer <= 0) A.footprints.push({ x:centerX + rAnkleX_rel, color:P.R, op:1.0, left:false });
+
+    for (var f = A.footprints.length - 1; f >= 0; f--){
+      var fp = A.footprints[f];
+      if (S.playing) { fp.x -= groundDx; fp.op -= 0.006 * dt; }
+      if (fp.op <= 0 || fp.x < -20) A.footprints.splice(f,1);
+      else {
+        ctxS.globalAlpha = Math.max(0, fp.op);
+        ctxS.fillStyle = fp.left ? P.L : P.R;
+        ctxS.beginPath(); safeEllipse(ctxS, fp.x, groundY-2, 16, 6, 0, 0, Math.PI*2); ctxS.fill();
+      }
+    }
+    ctxS.globalAlpha = 1;
+
+    var lAnkleAbsX = centerX + lAnkleX_rel, rAnkleAbsX = centerX + rAnkleX_rel;
+    ctxS.fillStyle = hexA(P.com, 0.16);
+    ctxS.fillRect(Math.min(rAnkleAbsX, lAnkleAbsX) - 15, groundY+5, Math.abs(rAnkleAbsX - lAnkleAbsX) + 30, 20);
+
+    var midTorsoX = sPelvisX + Math.sin(torsoAngle)*(torsoL*0.4);
+    var midTorsoY = pelvisY + Math.cos(torsoAngle)*(torsoL*0.4);
+
+    var lKneeSide = drawSegment(ctxS, sPelvisX, pelvisY, lHipAngle, thighL, 11, 9, P.L, false);
+    var lAnkleSide = drawSegment(ctxS, lKneeSide.x, lKneeSide.y, lHipAngle + lKneeAngle, calfL, 8, 6, P.L, false);
+    drawFootSide(ctxS, lAnkleSide, lHipAngle + lKneeAngle, lAnkleAngle, P.L);
+    var lElbowSide = drawSegment(ctxS, sNeck.x, sNeck.y, lShoulderAngle, bicepL, 8, 7, P.L, false);
+    var lWristSide = drawSegment(ctxS, lElbowSide.x, lElbowSide.y, lShoulderAngle + lElbowAngle, forearmL, 6, 5, P.L, false);
+    drawHandSide(ctxS, lWristSide, lShoulderAngle + lElbowAngle, P.L);
+
+    ctxS.fillStyle = P.R;
+    ctxS.beginPath(); safeEllipse(ctxS, sPelvisX, pelvisY, 13, 16, torsoAngle, 0, Math.PI*2); ctxS.fill();
+    drawSegment(ctxS, sPelvisX, pelvisY, torsoAngle, torsoL*0.4, 13, 11, P.R, true);
+    drawSegment(ctxS, midTorsoX, midTorsoY, torsoAngle, torsoL*0.6, 12, 15, P.R, true);
+
+    ctxS.save();
+    ctxS.translate(sNeck.x + Math.sin(torsoAngle)*18, sNeck.y + Math.cos(torsoAngle)*18);
+    ctxS.rotate(lean + headLookDown + (headTremor > 0 ? Math.sin(gt*headTremorRate)*headTremor : 0));
+    ctxS.beginPath(); ctxS.moveTo(10,-4); ctxS.lineTo(150,-4);
+    ctxS.strokeStyle = hexA(P.gaze, 0.75); ctxS.lineWidth = 2; ctxS.setLineDash([6,4]); ctxS.stroke(); ctxS.setLineDash([]);
+    ctxS.fillStyle = P.R; ctxS.beginPath(); safeEllipse(ctxS, 0, 0, 11, 15, 0, 0, Math.PI*2); ctxS.fill();
+    ctxS.fillStyle = P.stage; ctxS.beginPath(); safeEllipse(ctxS, 4, -4, 3, 3, 0, 0, Math.PI*2); ctxS.fill();
+    ctxS.fillStyle = P.ink; ctxS.beginPath(); safeEllipse(ctxS, 5, -4, 1.5, 1.5, 0, 0, Math.PI*2); ctxS.fill();
+    ctxS.fillStyle = P.R; ctxS.beginPath(); safeEllipse(ctxS, 11, 1, 3, 3, 0, 0, Math.PI*2); ctxS.fill();
+    ctxS.restore();
+    drawJoint(ctxS, sNeck.x, sNeck.y, 7, P.R, true);
+
+    var rKneeSide = drawSegment(ctxS, sPelvisX, pelvisY, rHipAngle, thighL, 11, 9, P.R, true);
+    var rAnkleSide = drawSegment(ctxS, rKneeSide.x, rKneeSide.y, rHipAngle + rKneeAngle, calfL, 8, 6, P.R, true);
+    drawFootSide(ctxS, rAnkleSide, rHipAngle + rKneeAngle, rAnkleAngle, P.R);
+    var rElbowSide = drawSegment(ctxS, sNeck.x, sNeck.y, rShoulderAngle, bicepL, 8, 7, P.R, true);
+    var rWristSide = drawSegment(ctxS, rElbowSide.x, rElbowSide.y, rShoulderAngle + rElbowAngle, forearmL, 6, 5, P.R, true);
+    drawHandSide(ctxS, rWristSide, rShoulderAngle + rElbowAngle, P.R);
+
+    function drawRomArc(c,x,y,a1,a2,r,colorHex){
+      var diff = a2 - a1;
+      if (Math.abs(diff) < 0.08) return;
+      var cA1 = Math.PI/2 - a1, cA2 = Math.PI/2 - a2;
+      c.beginPath(); c.moveTo(x,y); c.arc(x,y,r,cA1,cA2,a2 > a1); c.closePath();
+      c.fillStyle = hexA(colorHex, 0.18); c.fill();
+      c.beginPath(); c.arc(x,y,r,cA1,cA2,a2 > a1);
+      c.strokeStyle = hexA(colorHex, 0.65); c.lineWidth = 1.5; c.stroke();
+      var midA = (cA1 + cA2)/2, textR = r + 14;
+      var txtX = x + Math.cos(midA)*textR, txtY = y + Math.sin(midA)*textR;
+      c.font = mono(600, 11);
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.strokeStyle = hexA(P.stage, 0.85); c.lineWidth = 3;
+      c.strokeText(Math.abs(diff*180/Math.PI).toFixed(0) + '°', txtX, txtY);
+      c.fillStyle = colorHex;
+      c.fillText(Math.abs(diff*180/Math.PI).toFixed(0) + '°', txtX, txtY);
+    }
+
+    if (S.rom) {
+      drawRomArc(ctxS, sPelvisX, pelvisY, -lean, lHipAngle, 28, P.L);
+      drawRomArc(ctxS, lKneeSide.x, lKneeSide.y, lHipAngle, lHipAngle + lKneeAngle, 22, P.L);
+      drawRomArc(ctxS, lAnkleSide.x, lAnkleSide.y, lHipAngle + lKneeAngle + Math.PI/2, lHipAngle + lKneeAngle + Math.PI/2 - lAnkleAngle, 18, P.L);
+      drawRomArc(ctxS, sPelvisX, pelvisY, -lean, rHipAngle, 38, P.R);
+      drawRomArc(ctxS, rKneeSide.x, rKneeSide.y, rHipAngle, rHipAngle + rKneeAngle, 30, P.R);
+      drawRomArc(ctxS, rAnkleSide.x, rAnkleSide.y, rHipAngle + rKneeAngle + Math.PI/2, rHipAngle + rKneeAngle + Math.PI/2 - rAnkleAngle, 25, P.R);
+    }
+
+    drawCOM(ctxS, s_COM_X, s_COM_Y);
+
+    /* phase bars */
+    function phaseInfo(isSwingPhase){
+      if (A.freezeTimer > 0) return { text:'FROZEN', color:P.freeze, tone:'freeze' };
+      if (gait === 'running' && flightPhaseLift > 5) return { text:'FLIGHT', color:P.flight, tone:'flight' };
+      if (isSwingPhase) return { text:'SWING', color:P.swing, tone:'swing' };
+      return { text:'STANCE', color:P.stance, tone:'stance' };
+    }
+    function phaseBar(c, cX, cY, progPct, isSwingPhase, legColor, legLabel){
+      var barW = 176, barH = 10, bX = cX - 46, bY = cY;
+      var pd = phaseInfo(isSwingPhase);
+      c.fillStyle = P['surface-2']; c.fillRect(bX, bY, barW, barH);
+      c.fillStyle = pd.color; c.fillRect(bX, bY, Math.max(0.1, barW*progPct), barH);
+      c.fillStyle = P.stage; c.beginPath(); c.arc(bX + progPct*barW, bY + barH/2, 5, 0, Math.PI*2); c.fill();
+      c.strokeStyle = P.ink; c.lineWidth = 1.6; c.stroke();
+      c.font = mono(500, 11);
+      c.fillStyle = P['ink-3']; c.textAlign = 'right'; c.textBaseline = 'alphabetic';
+      c.fillText(legLabel, bX - 12, bY + 9);
+      c.fillStyle = pd.color; c.textAlign = 'left';
+      c.fillText(pd.text, bX + barW + 12, bY + 9);
+      c.textAlign = 'left';
+    }
+    var normalizedR = (cycle + 0.5*Math.PI) % (2*Math.PI); if (normalizedR < 0) normalizedR += 2*Math.PI;
+    var normalizedL = (cycle + 1.5*Math.PI) % (2*Math.PI); if (normalizedL < 0) normalizedL += 2*Math.PI;
+    var pctR = isNaN(normalizedR) ? 0 : normalizedR/(2*Math.PI);
+    var pctL = isNaN(normalizedL) ? 0 : normalizedL/(2*Math.PI);
+    phaseBar(ctxS, centerX, groundY + 52, pctL, isLeftSwing, P.L, 'LEFT');
+    phaseBar(ctxS, centerX, groundY + 76, pctR, isRightSwing, P.R, 'RIGHT');
+    var rInfo = phaseInfo(isRightSwing);
+    A.phaseText = rInfo.text; A.phaseTone = rInfo.tone;
+
+    ctxS.font = mono(500, 11);
+    ctxS.fillStyle = P['ink-3']; ctxS.textAlign = 'left';
+    ctxS.fillText('WALKING DIRECTION →', 18, 26);
+
+    /* ---------------- CORONAL ---------------- */
+    drawEnv(ctxF);
+    var fPelvisWidth = 15, fShoulderWidth = 20;
+
+    function drawPlantedLegIK(c, hipX, hipY, targetAnx, targetAny, pThigh, pCalf, color, fg){
+      var dx = targetAnx - hipX, dy = targetAny - hipY, d = Math.hypot(dx, dy);
+      var safeD = Math.max(0.1, Math.min(d, pThigh + pCalf - 0.1));
+      var angle1 = Math.acos(Math.max(-1, Math.min(1, (pThigh*pThigh + safeD*safeD - pCalf*pCalf)/(2*pThigh*safeD))));
+      var baseAngle = Math.atan2(dx, dy);
+      var bendDir = hipX < centerX ? -1 : 1;
+      var hipJointAngle = baseAngle + (angle1*bendDir);
+      var kx = hipX + Math.sin(hipJointAngle)*pThigh, ky = hipY + Math.cos(hipJointAngle)*pThigh;
+      drawSegment(c, hipX, hipY, Math.atan2(kx-hipX, ky-hipY), pThigh, 11, 9, color, fg);
+      drawSegment(c, kx, ky, Math.atan2(targetAnx-kx, targetAny-ky), pCalf, 8, 6, color, fg);
+      var extRot = 0;
+      if (gait === 'nph') extRot = (hipX < centerX) ? -6 : 6;
+      if (gait === 'paraparetic' || gait === 'pls') extRot = (hipX < centerX) ? 4 : -4;
+      c.fillStyle = color; c.beginPath(); safeEllipse(c, targetAnx + extRot, targetAny + 4, 9, 6, 0, 0, Math.PI*2); c.fill();
+    }
+    function drawFrontArm(c, startX, startY, thighDrop, calfDrop, dev, color, fg){
+      var kx = startX + dev, ky = startY + thighDrop;
+      var ax = kx + dev*0.4, ay = ky + calfDrop;
+      drawSegment(c, startX, startY, Math.atan2(kx-startX, ky-startY), Math.hypot(kx-startX, ky-startY), 8, 7, color, fg);
+      drawSegment(c, kx, ky, Math.atan2(ax-kx, ay-ky), Math.hypot(ax-kx, ay-ky), 6, 5, color, fg);
+      var isRightArm = color === P.R;
+      var hTrem = handTremor > 0 ? Math.sin(gt*handTremorRate + (isRightArm ? 0 : 2))*handTremor : 0;
+      c.fillStyle = color; c.beginPath(); safeEllipse(c, ax + hTrem, ay + 5, 4, 8, Math.atan2(ax-kx, ay-ky), 0, Math.PI*2); c.fill();
+      c.strokeStyle = color; c.lineWidth = 4; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(ax + hTrem || 0, ay || 0); c.lineTo(ax + hTrem + (dev < 0 ? 5 : -5) || 0, ay + 5 || 0); c.stroke();
+    }
+
+    ctxF.fillStyle = hexA(P.com, 0.16);
+    ctxF.fillRect(Math.min(rAnkleTargetX, lAnkleTargetX) - 15, groundY+5, Math.abs(lAnkleTargetX - rAnkleTargetX) + 30, 20);
+
+    function drawLLeg(){ drawPlantedLegIK(ctxF, fPelvisX + 14, pelvisY, lAnkleTargetX, lAnkleTargetY, pL_ThighApp, pL_CalfApp, P.L, isLeftLegFront); }
+    function drawRLeg(){ drawPlantedLegIK(ctxF, fPelvisX - 14, pelvisY, rAnkleTargetX, rAnkleTargetY, pR_ThighApp, pR_CalfApp, P.R, !isLeftLegFront); }
+    function drawTorsoHead(){
+      ctxF.fillStyle = P.R;
+      ctxF.beginPath(); safeEllipse(ctxF, fPelvisX, pelvisY, fPelvisWidth, 13, 0, 0, Math.PI*2); ctxF.fill();
+      ctxF.beginPath();
+      ctxF.moveTo(fPelvisX - fPelvisWidth*0.8 || 0, pelvisY || 0);
+      ctxF.lineTo(fNeckX - fShoulderWidth || 0, fNeckY || 0);
+      ctxF.lineTo(fNeckX + fShoulderWidth || 0, fNeckY || 0);
+      ctxF.lineTo(fPelvisX + fPelvisWidth*0.8 || 0, pelvisY || 0);
+      ctxF.fill();
+      drawJoint(ctxF, fNeckX - fShoulderWidth, fNeckY, 10, P.R, true);
+      drawJoint(ctxF, fNeckX + fShoulderWidth, fNeckY, 10, P.R, true);
+      ctxF.save(); ctxF.translate(fHeadX, fNeckY - 24); ctxF.rotate(-frontalLean + headT);
+      if (headLookDown > 0.1) {
+        ctxF.beginPath(); ctxF.moveTo(0,-4); ctxF.lineTo(0,80);
+        ctxF.strokeStyle = hexA(P.gaze, 0.65); ctxF.lineWidth = 2; ctxF.setLineDash([6,4]); ctxF.stroke(); ctxF.setLineDash([]);
+      }
+      ctxF.fillStyle = P.R; ctxF.beginPath(); safeEllipse(ctxF, 0, 0, 12, 16, 0, 0, Math.PI*2); ctxF.fill();
+      ctxF.fillStyle = P.stage;
+      ctxF.beginPath(); safeEllipse(ctxF, -4, -4, 2.5, 2.5, 0, 0, Math.PI*2); ctxF.fill();
+      ctxF.beginPath(); safeEllipse(ctxF, 4, -4, 2.5, 2.5, 0, 0, Math.PI*2); ctxF.fill();
+      ctxF.fillStyle = P.ink;
+      ctxF.beginPath(); safeEllipse(ctxF, -4, -4, 1, 1, 0, 0, Math.PI*2); ctxF.fill();
+      ctxF.beginPath(); safeEllipse(ctxF, 4, -4, 1, 1, 0, 0, Math.PI*2); ctxF.fill();
+      ctxF.restore();
+    }
+    var pR_WristDev = gait === 'hemiparetic' ? 18 : null;
+    var pL_WristDev = gait === 'cbs' ? -18 : null;
+    function drawRArm(){ drawFrontArm(ctxF, fNeckX - fShoulderWidth, fNeckY, pR_BicepApp, pR_ForearmApp, pR_WristDev !== null ? pR_WristDev : -8, P.R, !isLeftLegFront); }
+    function drawLArm(){ drawFrontArm(ctxF, fNeckX + fShoulderWidth, fNeckY, pL_BicepApp, pL_ForearmApp, pL_WristDev !== null ? pL_WristDev : 8, P.L, isLeftLegFront); }
+
+    drawTorsoHead();
+    if (isLeftLegFront) { drawRArm(); drawRLeg(); drawLLeg(); drawLArm(); }
+    else { drawLArm(); drawLLeg(); drawRLeg(); drawRArm(); }
+
+    drawCOM(ctxF, f_COM_X, s_COM_Y);
+
+    ctxF.font = mono(500, 11);
+    ctxF.fillStyle = P['ink-3']; ctxF.textAlign = 'left';
+    ctxF.fillText('LEFT LIMB →', 18, 26);
+    ctxF.textAlign = 'right';
+    ctxF.fillText('← RIGHT LIMB', W - 18, 26);
+    ctxF.textAlign = 'left';
+
+    /* ---------------- HEIGHT GRAPH ---------------- */
+    ctxG.clearRect(0,0,GW,GH);
+    ctxG.fillStyle = P.surface; ctxG.fillRect(0,0,GW,GH);
+    ctxG.strokeStyle = P.rule; ctxG.lineWidth = gScale;
+    var yFloor = GH - 22, pxPerCm = 2.0;
+    var gut = Math.round(30 * gScale) + 16;
+    ctxG.font = mono(400, 11, gScale);
+    ctxG.textBaseline = 'middle';
+    for (var cm = 0; cm <= 100; cm += 20){
+      var gy = yFloor - cm*pxPerCm;
+      if (gy < 12) break;
+      ctxG.beginPath(); ctxG.moveTo(gut, gy + 0.5); ctxG.lineTo(GW - 8, gy + 0.5); ctxG.stroke();
+      ctxG.fillStyle = P['ink-3']; ctxG.textAlign = 'right';
+      ctxG.fillText(cm + '', gut - 8, gy);
+    }
+    ctxG.textAlign = 'left';
+    ctxG.fillStyle = P['ink-3'];
+    ctxG.fillText('cm above floor', gut, 8 * gScale + 4);
+    ctxG.strokeStyle = P['rule-2']; ctxG.lineWidth = 1.5 * gScale;
+    ctxG.beginPath(); ctxG.moveTo(gut, yFloor + 0.5); ctxG.lineTo(GW - 8, yFloor + 0.5); ctxG.stroke();
+
+    function plot(key, color, thickness){
+      if (!A.graph.length) return;
+      ctxG.beginPath(); ctxG.strokeStyle = color; ctxG.lineWidth = thickness * gScale;
+      ctxG.lineJoin = 'round'; ctxG.lineCap = 'round';
+      for (var k = 0; k < A.graph.length; k++){
+        var x = gut + (k/500)*(GW - gut - 8);
+        var y = yFloor - (A.graph[k][key]*pxPerCm);
+        if (k === 0) ctxG.moveTo(x,y); else ctxG.lineTo(x,y);
+      }
+      ctxG.stroke();
+    }
+    plot('hip', P.hipline, 2);
+    plot('lKnee', P['knee-l'], 1.6);
+    plot('rKnee', P['knee-r'], 2);
+    plot('lAnkle', P.L, 1.8);
+    plot('rAnkle', P.R, 2.4);
+
+    /* ---------------- READOUTS ---------------- */
+    A.uiTick += dt;
+    if (A.uiTick >= 5 || !S.playing) {
+      A.uiTick = 0;
+      $('aLHip').textContent = (lHipAngle*180/Math.PI).toFixed(1) + '°';
+      $('aRHip').textContent = (rHipAngle*180/Math.PI).toFixed(1) + '°';
+      $('aLKnee').textContent = Math.abs(lKneeAngle*180/Math.PI).toFixed(1) + '°';
+      $('aRKnee').textContent = Math.abs(rKneeAngle*180/Math.PI).toFixed(1) + '°';
+      $('aLAnk').textContent = (lAnkleAngle*180/Math.PI).toFixed(1) + '°';
+      $('aRAnk').textContent = (rAnkleAngle*180/Math.PI).toFixed(1) + '°';
+      $('aLClr').textContent = (lFootClearance / PX_PER_CM).toFixed(1) + ' cm';
+      $('aRClr').textContent = (rFootClearance / PX_PER_CM).toFixed(1) + ' cm';
+
+      var v = A.freezeTimer > 0 ? 0 : (A.smoothedSpeed || 0);
+      $('mVel').innerHTML = v.toFixed(2) + ' <span class="u">m/s</span>';
+      $('mCad').innerHTML = Math.round(A.cadence) + ' <span class="u">steps/min</span>';
+      var stepCm = A.cadence > 1 ? (v*6000)/A.cadence : 0;
+      $('mStep').innerHTML = Math.round(stepCm) + ' <span class="u">cm</span>';
+      $('mBase').innerHTML = Math.round(A.baseWidth) + ' <span class="u">cm</span>';
+      var pillEl = $('mPhase');
+      pillEl.className = 'pill ' + A.phaseTone;
+      pillEl.textContent = A.phaseText === 'FROZEN' ? 'Frozen' :
+                           A.phaseText === 'FLIGHT' ? 'Flight' :
+                           A.phaseText === 'SWING' ? 'Swing' : 'Stance';
+      $('mPhaseN').textContent = A.phaseTone === 'freeze' ? 'Momentum has stopped' :
+                                 A.phaseTone === 'flight' ? 'Neither foot is loaded' :
+                                 A.phaseTone === 'swing' ? 'Limb advancing, toe clearing' : 'Foot loaded, body passing over';
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  render();
+  requestAnimationFrame(draw);
+})();
+</script>
+
+<script>
+/* ---------- sun/moon theme button (drives the app's own light/dark controls, kept hidden) ---------- */
+(function(){
+var C={"hide":".themeswitch","light":"[data-theme-set=\"light\"]","dark":"[data-theme-set=\"dark\"]"},root=document.documentElement;
+var old=document.querySelector(C.hide);if(old&&C.parent)old=old.parentElement;if(!old)return;
+var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+var MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+var btn=document.createElement('button');btn.type='button';btn.className='zth';
+old.classList.add('zth-hidden');old.insertAdjacentElement('afterend',btn);
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+function cur(){var a=root.getAttribute('data-theme');if(a==='light'||a==='dark')return a;return mq&&mq.matches?'dark':'light';}
+function thai(){return (root.getAttribute('lang')||'').slice(0,2)==='th';}
+function paint(){var d=cur()==='dark';btn.innerHTML=d?SUN:MOON;
+  var l=d?(thai()?'เปลี่ยนเป็นโหมดสว่าง':'Switch to light mode'):(thai()?'เปลี่ยนเป็นโหมดมืด':'Switch to dark mode');
+  btn.setAttribute('aria-label',l);btn.title=l;}
+btn.addEventListener('click',function(){var t=document.querySelector(cur()==='dark'?C.light:C.dark);if(t)t.click();paint();});
+new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['data-theme','lang']});
+if(mq){if(mq.addEventListener)mq.addEventListener('change',paint);else if(mq.addListener)mq.addListener(paint);}
+paint();
+})();
+</script>

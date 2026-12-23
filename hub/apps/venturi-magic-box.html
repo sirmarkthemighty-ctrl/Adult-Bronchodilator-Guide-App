@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Venturi Magic Box</title>
+<script>
+/* Resolve theme + language before first paint so a saved choice never flashes. */
+(function(){
+  var r = document.documentElement, t = null, l = null;
+  try { t = localStorage.getItem("mbox-theme"); l = localStorage.getItem("mbox-lang"); } catch(e){}
+  if(t !== "light" && t !== "dark"){
+    t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  }
+  r.setAttribute("data-theme", t);
+  r.setAttribute("data-lang", l === "th" ? "th" : "en");
+  r.setAttribute("lang", l === "th" ? "th" : "en");
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style id="zcol-style">
+[data-zk]{border-left:5px solid var(--zk)!important}
+[data-zk] .panel-head{background-image:linear-gradient(color-mix(in srgb,var(--zk) 14%,transparent),color-mix(in srgb,var(--zk) 14%,transparent));border-bottom-color:color-mix(in srgb,var(--zk) 30%,transparent)}
+[data-zk]:not(:has(.panel-head)){background-image:linear-gradient(color-mix(in srgb,var(--zk) 6%,transparent),color-mix(in srgb,var(--zk) 6%,transparent))}
+@media print{[data-zk],[data-zk] *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<style>
+:root{
+  color-scheme: light;
+  --ground:#F1F4F3; --surface:#FFFFFF; --surface-2:#E9EEEC; --surface-3:#DEE6E2;
+  --ink:#121A19; --ink-2:#46544F; --ink-3:#6F7E78;
+  --rule:#D3DCD8; --rule-2:#B7C3BE;
+  --o2:#0E6B62; --o2-wash:#E1EFED;
+  --air:#54707F; --air-wash:#E7EDF0;
+  --good:#0B7045; --good-wash:#E3F1E9; --good-line:#BADBC9;
+  --warn:#8D6100; --warn-wash:#F7EEDA; --warn-line:#E4D2A8;
+  --bad:#AC2229;  --bad-wash:#FAE9E9;  --bad-line:#EBC4C5;
+  --on-accent:#FFFFFF;
+  --scrim:rgba(18,26,25,.62);
+  --shadow:0 1px 2px rgba(18,26,25,.06);
+  --shadow-lg:0 12px 32px rgba(18,26,25,.22);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"IBM Plex Sans","IBM Plex Sans Thai",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans","IBM Plex Sans Thai",-apple-system,"Segoe UI",sans-serif;
+  /* labels carry translated words: mono in English, Thai-capable sans in Thai */
+  --label:var(--mono);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --ground:#0D1413; --surface:#151D1B; --surface-2:#1C2523; --surface-3:#25302D;
+    --ink:#EAF1EF; --ink-2:#A3B0AB; --ink-3:#7A8882;
+    --rule:#26312E; --rule-2:#3A4743;
+    --o2:#4CC0B2; --o2-wash:#11312E;
+    --air:#9DB8C6; --air-wash:#1B262C;
+    --good:#45C585; --good-wash:#102C1E; --good-line:#1F4A33;
+    --warn:#E0A93C; --warn-wash:#2E2412; --warn-line:#50401B;
+    --bad:#EE7A76;  --bad-wash:#301715;  --bad-line:#522522;
+    --on-accent:#0D1413;
+    --scrim:rgba(0,0,0,.72);
+    --shadow:0 1px 2px rgba(0,0,0,.45);
+    --shadow-lg:0 12px 32px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --ground:#0D1413; --surface:#151D1B; --surface-2:#1C2523; --surface-3:#25302D;
+  --ink:#EAF1EF; --ink-2:#A3B0AB; --ink-3:#7A8882;
+  --rule:#26312E; --rule-2:#3A4743;
+  --o2:#4CC0B2; --o2-wash:#11312E;
+  --air:#9DB8C6; --air-wash:#1B262C;
+  --good:#45C585; --good-wash:#102C1E; --good-line:#1F4A33;
+  --warn:#E0A93C; --warn-wash:#2E2412; --warn-line:#50401B;
+  --bad:#EE7A76;  --bad-wash:#301715;  --bad-line:#522522;
+  --on-accent:#0D1413;
+  --scrim:rgba(0,0,0,.72);
+  --shadow:0 1px 2px rgba(0,0,0,.45);
+  --shadow-lg:0 12px 32px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+.wrap{max-width:900px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--cond);font-weight:700;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:27px;line-height:1.1}
+h2{font-size:17px;line-height:1.2}
+h3{font-size:14px;line-height:1.25}
+p{margin:0}
+.eyebrow{font-family:var(--label);font-size:10px;font-weight:500;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3)}
+:focus-visible{outline:2px solid var(--o2);outline-offset:2px;border-radius:3px}
+
+/* ---------- Thai typography: no uppercasing (it would wreck FiO₂), no tracking, more leading ---------- */
+:root[data-lang="th"]{--label:var(--sans)}
+:root[data-lang="th"] body{line-height:1.65}
+:root[data-lang="th"] h1{line-height:1.3}
+:root[data-lang="th"] h2,:root[data-lang="th"] h3{line-height:1.38}
+:root[data-lang="th"] .eyebrow,
+:root[data-lang="th"] .mb-lab,
+:root[data-lang="th"] .res .k,
+:root[data-lang="th"] th,
+:root[data-lang="th"] .tag,
+:root[data-lang="th"] .pill,
+:root[data-lang="th"] .cl-kind,
+:root[data-lang="th"] .cl-latest,
+:root[data-lang="th"] .swipe{letter-spacing:normal;text-transform:none}
+:root[data-lang="th"] .mb-lab{font-size:10px;line-height:1.3}
+:root[data-lang="th"] .eyebrow{font-size:11px}
+
+/* ---------- masthead + house control cluster ---------- */
+.mast{display:flex;flex-direction:column;gap:5px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.mast-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ctl-cluster{display:flex;align-items:center;gap:6px;flex:none}
+.chipbtn{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--rule-2);
+  box-shadow:var(--shadow);color:var(--ink-2);font-family:var(--label);font-size:10.5px;font-weight:700;
+  padding:5px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;min-height:28px;line-height:1}
+.chipbtn:hover{background:var(--surface-2);color:var(--ink);border-color:var(--o2)}
+.chipbtn.lang{font-size:11px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--good);flex:none;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.iconbtn{width:28px;height:28px;padding:0;border-radius:50%;background:var(--surface);border:1px solid var(--rule-2);
+  box-shadow:var(--shadow);color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.iconbtn:hover{background:var(--surface-2);color:var(--o2);border-color:var(--o2)}
+.iconbtn svg{width:14px;height:14px}
+.byline{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--o2)}
+.mast .sub{color:var(--ink-2);font-size:13px;max-width:62ch}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+
+/* ---------- panels ---------- */
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:9px;box-shadow:var(--shadow)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.panel-head>*{min-width:0}
+.panel-body{padding:13px;display:flex;flex-direction:column;gap:13px}
+
+/* ---------- controls ---------- */
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+@media (max-width:760px){.controls{grid-template-columns:1fr 1fr}.controls .ctl:last-child{grid-column:1 / -1}}
+@media (max-width:460px){.controls{grid-template-columns:1fr}.controls .ctl:last-child{grid-column:auto}}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.ctl label{font-size:11.5px;font-weight:600;color:var(--ink-2);display:block}
+.stepper{display:flex;align-items:stretch;border:1px solid var(--rule-2);border-radius:6px;overflow:hidden;background:var(--surface);width:100%}
+.stepper button{width:36px;min-height:34px;border:0;background:var(--surface-2);color:var(--ink-2);font-family:var(--mono);font-size:15px;cursor:pointer;line-height:1;padding:0;flex:none}
+.stepper button:hover{background:var(--surface-3);color:var(--ink)}
+.stepper input{flex:1 1 auto;width:100%;min-width:0;border:0;border-left:1px solid var(--rule);background:transparent;color:var(--ink);
+  font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:16px;font-weight:600;text-align:center;padding:5px 2px;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.unit{font-family:var(--mono);font-size:10px;color:var(--ink-3);padding:0 7px;display:flex;align-items:center;background:var(--surface-2);border-left:1px solid var(--rule);border-right:1px solid var(--rule);flex:none}
+input[type=range]{width:100%;accent-color:var(--o2);height:20px;margin:0}
+.hint{font-size:11.5px;color:var(--ink-3);line-height:1.4}
+
+.seg{display:inline-flex;border:1px solid var(--rule-2);border-radius:6px;overflow:hidden;flex:none}
+.seg button{border:0;background:var(--surface);color:var(--ink-2);font-family:var(--label);font-size:11px;padding:5px 9px;min-height:28px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--o2);color:var(--on-accent);font-weight:600}
+
+/* ---------- figures ---------- */
+figure{margin:0;display:flex;flex-direction:column;gap:9px}
+figcaption{font-size:12px;color:var(--ink-2);max-width:74ch;line-height:1.5}
+.svg-scroll{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.svg-scroll svg{display:block;width:100%;height:auto;min-width:500px;max-width:600px;margin:0 auto}
+.swipe{display:none;font-family:var(--label);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+
+/* ---------- the magic box: CSS grid so its type never shrinks ---------- */
+.mbox{position:relative;display:grid;max-width:480px;margin:0 auto;
+  grid-template-columns:minmax(42px,auto) minmax(86px,1fr) minmax(98px,auto);
+  grid-template-rows:auto auto;gap:16px 8px;align-items:center;justify-items:center;padding:6px 0}
+.mbox-lines{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.mbox>div{position:relative;z-index:1}
+.mb-src{grid-column:1;display:flex;flex-direction:column;align-items:center;gap:0;background:var(--surface);padding:2px 4px;border-radius:5px}
+.mb-src.top{grid-row:1}
+.mb-src.bot{grid-row:2}
+.mb-dial{grid-column:2;grid-row:1 / span 2;width:92px;height:92px;border-radius:50%;
+  background:var(--surface-2);border:1px solid var(--rule-2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.mb-chip{grid-column:3;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 8px;border-radius:9px;width:100%}
+.mb-chip.top{grid-row:1;background:var(--o2-wash);border:1px solid var(--o2)}
+.mb-chip.bot{grid-row:2;background:var(--air-wash);border:1px dashed var(--air)}
+.mb-big{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:24px;font-weight:600;line-height:1.1}
+.mb-dial .mb-big{font-size:22px}
+.mb-lab{font-family:var(--label);font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);text-align:center;line-height:1.2}
+.mb-calc{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.o2tone .mb-big{color:var(--o2)}
+.airtone .mb-big{color:var(--air)}
+
+/* ---------- results ---------- */
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border-radius:7px;overflow:hidden;border:1px solid var(--rule)}
+.res>div{background:var(--surface);padding:9px 11px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.res .k{font-family:var(--label);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);line-height:1.3}
+.res .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:22px;font-weight:600;line-height:1.2}
+.res .v .u{font-size:11px;font-weight:500;color:var(--ink-3);font-family:var(--sans)}
+.res .n{font-size:11px;color:var(--ink-3);line-height:1.35}
+@media (max-width:620px){
+  .res{grid-template-columns:1fr}
+  .res>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;padding:8px 11px}
+  .res .k{grid-column:1;grid-row:1;align-self:end}
+  .res .n{grid-column:1;grid-row:2;align-self:start}
+  .res .v{grid-column:2;grid-row:1 / span 2;text-align:right;font-size:21px}
+}
+
+/* ---------- verdict ---------- */
+.verdict{display:flex;flex-direction:column;gap:9px;padding:11px 13px;border-radius:8px;border:1px solid}
+.verdict.ok{background:var(--good-wash);border-color:var(--good-line)}
+.verdict.mg{background:var(--warn-wash);border-color:var(--warn-line)}
+.verdict.no{background:var(--bad-wash);border-color:var(--bad-line)}
+.verdict .line1{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.pill{font-family:var(--label);font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:2px 8px;border-radius:999px;color:var(--on-accent);white-space:nowrap}
+.verdict.ok .pill{background:var(--good)}
+.verdict.mg .pill{background:var(--warn)}
+.verdict.no .pill{background:var(--bad)}
+.verdict .msg{font-size:12.5px;font-weight:500;flex:1 1 220px;min-width:0;line-height:1.45}
+.verdict.ok .msg{color:var(--good)}
+.verdict.mg .msg{color:var(--warn)}
+.verdict.no .msg{color:var(--bad)}
+.meter{position:relative;height:24px;margin:4px 0 2px}
+.track{position:absolute;inset:0;background:var(--surface);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;transition:width .22s ease}
+.verdict.ok .fill{background:var(--good)}
+.verdict.mg .fill{background:var(--warn)}
+.verdict.no .fill{background:var(--bad)}
+.dmd{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.8;transition:left .22s ease}
+.dmd span{position:absolute;top:0;font-family:var(--label);font-size:9.5px;white-space:nowrap;color:var(--ink-2)}
+.fill-lab{position:absolute;left:8px;top:5px;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--on-accent)}
+@media (prefers-reduced-motion:reduce){.fill,.dmd{transition:none}}
+
+.work{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--label);font-size:12px;color:var(--ink-2);
+  background:var(--surface-2);border:1px solid var(--rule);border-radius:7px;padding:10px 12px}
+.work .step{display:flex;gap:7px;align-items:baseline}
+.work .step i{font-style:normal;color:var(--ink-3);font-family:var(--mono);font-size:10px}
+.work b{color:var(--ink);font-weight:600;font-family:var(--mono)}
+
+/* ---------- table ---------- */
+.t-scroll{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:420px}
+th,td{text-align:right;padding:7px 9px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-family:var(--label);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:500;border-bottom:1px solid var(--rule-2)}
+th:first-child,td:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--surface-2)}
+tbody tr[aria-current=true]{background:var(--o2-wash)}
+tbody tr[aria-current=true] td:first-child{box-shadow:inset 3px 0 0 var(--o2)}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.valve{display:flex;align-items:center;gap:7px;font-weight:600}
+.chip{width:11px;height:11px;border-radius:3px;border:1px solid var(--rule-2);flex:none}
+.tag{font-family:var(--label);font-size:9.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:4px;border:1px solid}
+.tag.ok{color:var(--good);background:var(--good-wash);border-color:var(--good-line)}
+.tag.mg{color:var(--warn);background:var(--warn-wash);border-color:var(--warn-line)}
+.tag.no{color:var(--bad);background:var(--bad-wash);border-color:var(--bad-line)}
+
+/* ---------- notes ---------- */
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 18px}
+@media (max-width:700px){.notes{grid-template-columns:1fr}}
+.note{display:flex;flex-direction:column;gap:3px}
+.note p{font-size:12px;color:var(--ink-2);line-height:1.45}
+.copy{border:1px solid var(--rule-2);background:var(--surface);color:var(--ink-2);font-family:var(--label);font-size:11px;
+  padding:7px 12px;min-height:34px;border-radius:6px;cursor:pointer}
+.copy:hover{background:var(--surface-2);color:var(--ink);border-color:var(--o2)}
+footer{font-size:11px;color:var(--ink-3);border-top:1px solid var(--rule);padding-top:11px;max-width:80ch;display:flex;flex-direction:column;gap:4px;line-height:1.45}
+
+/* ---------- changelog modal ---------- */
+/* Visibility is driven by .open, never by the hidden attribute alone — a bare
+   `display:flex` here outranks [hidden] and the modal would sit open on load. */
+.modal{position:fixed;inset:0;z-index:100;background:var(--scrim);display:none;align-items:center;justify-content:center;padding:12px}
+.modal.open{display:flex}
+.modal[hidden]{display:none}
+.modal[hidden]{display:none}
+.modal-card{background:var(--surface);border:1px solid var(--rule);border-radius:12px;box-shadow:var(--shadow-lg);
+  width:100%;max-width:580px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;
+  border-bottom:1px solid var(--rule);background:var(--surface-2);flex:none}
+.modal-head .ic{width:32px;height:32px;border-radius:8px;background:var(--o2-wash);color:var(--o2);
+  display:flex;align-items:center;justify-content:center;flex:none}
+.modal-head .ic svg{width:17px;height:17px}
+.modal-head h2{font-size:16px}
+.modal-head p{font-size:11.5px;color:var(--ink-3)}
+.modal-x{width:30px;height:30px;border:0;background:transparent;color:var(--ink-3);border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex:none}
+.modal-x:hover{background:var(--surface);color:var(--ink)}
+.modal-x svg{width:17px;height:17px}
+.modal-body{padding:13px;overflow-y:auto;display:flex;flex-direction:column;gap:11px;background:var(--ground)}
+.cl-card{position:relative;background:var(--surface);border:1px solid var(--rule);border-radius:9px;padding:12px}
+.cl-latest{position:absolute;top:0;right:0;background:var(--good-wash);color:var(--good);border-bottom-left-radius:7px;
+  border-top-right-radius:8px;font-family:var(--label);font-size:8.5px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;padding:3px 7px}
+.cl-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:7px;margin-bottom:8px;
+  border-bottom:1px solid var(--rule);padding-right:62px}
+.cl-ver{font-family:var(--cond);font-size:16px;font-weight:700}
+.cl-date{font-family:var(--label);font-size:10px;color:var(--ink-3);white-space:nowrap}
+.cl-kind{display:flex;align-items:center;gap:5px;font-family:var(--label);font-size:9px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.cl-kind.feat{color:var(--o2)}
+.cl-kind.bug{color:var(--bad)}
+.cl-kind svg{width:11px;height:11px}
+.cl-card ul{margin:0 0 9px;padding-left:17px;display:flex;flex-direction:column;gap:4px}
+.cl-card ul:last-child{margin-bottom:0}
+.cl-card li{font-size:12px;color:var(--ink-2);line-height:1.45}
+
+/* ---------- phone ---------- */
+@media (max-width:640px){
+  .wrap{padding:14px 11px 34px;gap:12px}
+  h1{font-size:23px}
+  h2{font-size:15.5px}
+  .mast{padding-bottom:10px}
+  .mast .sub{font-size:12.5px}
+  .panel-head{padding:9px 11px}
+  .panel-body{padding:11px;gap:11px}
+  .work{font-size:11.5px;padding:9px 10px;gap:3px 12px}
+  th,td{padding:9px 8px}
+  .copy{width:100%}
+  .swipe{display:block}
+  .mbox{grid-template-columns:minmax(38px,auto) minmax(78px,1fr) minmax(88px,auto);gap:13px 6px}
+  .mb-big{font-size:21px}
+  .mb-dial{width:80px;height:80px}
+  .mb-dial .mb-big{font-size:19px}
+  .mb-lab{font-size:8.5px;letter-spacing:.06em}
+  :root[data-lang="th"] .mb-lab{font-size:9.5px}
+  .modal{padding:0;align-items:stretch}
+  .modal-card{max-width:none;max-height:100vh;border-radius:0;border:0}
+}
+@media (max-width:360px){
+  .mb-big{font-size:19px}
+  .mb-dial{width:72px;height:72px}
+  .mbox{gap:11px 4px}
+  .chipbtn{padding:5px 7px;font-size:10px}
+}
+</style>
+
+<div class="wrap">
+
+  <header class="mast">
+    <div class="mast-top">
+      <div>
+        <h1>Venturi Magic Box</h1>
+        <p class="byline">Made by Warodom Phaenthong, M.D.</p>
+      </div>
+      <div class="ctl-cluster">
+        <button type="button" class="chipbtn" id="verBtn" data-i18n-aria="ariaChangelog" aria-label="Update changelog">
+          <span class="dot"></span><span id="verLab">v1.3.0</span>
+        </button>
+        <button type="button" class="chipbtn lang" id="langBtn" data-i18n-aria="ariaLang" aria-label="Switch to Thai">🇹🇭 TH</button>
+        <button type="button" class="iconbtn" id="themeBtn" aria-label="Switch to dark mode"></button>
+      </div>
+    </div>
+    <p class="sub" data-i18n="sub">Cross-multiply a target FiO₂ into an air-to-oxygen ratio — then check the thing the box itself never tells you: whether the total flow it produces is enough to feed the patient.</p>
+  </header>
+
+  <!-- ===================== calculator ===================== -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2 data-i18n="pnCalc">Set the target</h2>
+      <div class="seg" role="group" data-i18n-aria="ariaBase" aria-label="Room air value used in the box">
+        <button type="button" id="b21" data-i18n="base21" aria-pressed="true">21% base</button>
+        <button type="button" id="b20" data-i18n="base20" aria-pressed="false">20% base</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="controls">
+        <div class="ctl">
+          <label for="fio2n" data-i18n="lbFio2">Target FiO₂</label>
+          <div class="stepper">
+            <button type="button" data-step="fio2:-1" data-i18n-aria="ariaFio2Dn" aria-label="Decrease FiO₂">&minus;</button>
+            <input id="fio2n" type="number" min="22" max="99" step="1" value="40" inputmode="numeric" data-i18n-aria="ariaFio2" aria-label="Target FiO₂ percent">
+            <span class="unit">%</span>
+            <button type="button" data-step="fio2:1" data-i18n-aria="ariaFio2Up" aria-label="Increase FiO₂">+</button>
+          </div>
+          <input id="fio2r" type="range" min="22" max="99" step="1" value="40" data-i18n-aria="ariaFio2" aria-label="Target FiO₂ percent">
+        </div>
+        <div class="ctl">
+          <label for="flown" data-i18n="lbFlow">O₂ flow set</label>
+          <div class="stepper">
+            <button type="button" data-step="flow:-1" data-i18n-aria="ariaFlowDn" aria-label="Decrease oxygen flow">&minus;</button>
+            <input id="flown" type="number" min="1" max="60" step="1" value="12" inputmode="numeric" data-i18n-aria="ariaFlow" aria-label="Oxygen flow in litres per minute">
+            <span class="unit">L/min</span>
+            <button type="button" data-step="flow:1" data-i18n-aria="ariaFlowUp" aria-label="Increase oxygen flow">+</button>
+          </div>
+          <input id="flowr" type="range" min="1" max="30" step="1" value="12" data-i18n-aria="ariaFlow" aria-label="Oxygen flow in litres per minute">
+        </div>
+        <div class="ctl">
+          <label for="dmdn" data-i18n="lbDemand">Patient demand</label>
+          <div class="stepper">
+            <button type="button" data-step="demand:-5" data-i18n-aria="ariaDmdDn" aria-label="Decrease demand">&minus;</button>
+            <input id="dmdn" type="number" min="10" max="120" step="5" value="60" inputmode="numeric" data-i18n-aria="ariaDmd" aria-label="Patient inspiratory demand in litres per minute">
+            <span class="unit">L/min</span>
+            <button type="button" data-step="demand:5" data-i18n-aria="ariaDmdUp" aria-label="Increase demand">+</button>
+          </div>
+          <p class="hint" data-i18n="hintDemand">Peak inspiratory flow. About 60 L/min covers most adults; more if distressed.</p>
+        </div>
+      </div>
+
+      <div class="res">
+        <div>
+          <span class="k" data-i18n="kRatio">Air : O₂ ratio</span>
+          <span class="v" id="rRatio">3.2 : 1</span>
+          <span class="n" id="rRatioNote"></span>
+        </div>
+        <div>
+          <span class="k" data-i18n="kTotal">Total flow delivered</span>
+          <span class="v" id="rTotal">50 <span class="u">L/min</span></span>
+          <span class="n" id="rTotalNote"></span>
+        </div>
+        <div>
+          <span class="k" id="rNeedK"></span>
+          <span class="v" id="rNeed">15 <span class="u">L/min</span></span>
+          <span class="n" id="rNeedNote"></span>
+        </div>
+      </div>
+
+      <div class="verdict no" id="verdict">
+        <div class="line1">
+          <span class="pill" id="vPill"></span>
+          <span class="msg" id="vMsg"></span>
+        </div>
+        <div class="meter">
+          <div class="track"><div class="fill" id="vFill" style="width:47%"></div></div>
+          <span class="fill-lab" id="vFillLab">50 L/min</span>
+          <div class="dmd" id="vDmd" style="left:57%"><span id="vDmdLab"></span></div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end">
+        <button type="button" class="copy" id="copyBtn" data-i18n="btnCopy">Copy the order line</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== the box ===================== -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2 data-i18n="pnBox">The box</h2>
+      <span class="eyebrow" data-i18n="eyBox">alligation, drawn out</span>
+    </div>
+    <div class="panel-body">
+      <figure>
+        <div class="mbox" role="img" data-i18n-aria="ariaMbox" aria-label="Magic box: 100 for pure oxygen and the room air value on the left, target FiO2 in the centre, and the two diagonal subtractions giving parts of oxygen and parts of air on the right.">
+          <svg class="mbox-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <line x1="5" y1="26" x2="95" y2="74" stroke="var(--air)" stroke-width="2" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"></line>
+            <line x1="5" y1="74" x2="95" y2="26" stroke="var(--o2)" stroke-width="2" vector-effect="non-scaling-stroke"></line>
+          </svg>
+          <div class="mb-src top o2tone">
+            <span class="mb-big">100</span>
+            <span class="mb-lab" data-i18n="mbPureO2">pure O₂</span>
+          </div>
+          <div class="mb-dial">
+            <span class="mb-big" id="mbFio2">40%</span>
+            <span class="mb-lab" data-i18n="mbTarget">target FiO₂</span>
+          </div>
+          <div class="mb-chip top o2tone">
+            <span class="mb-calc" id="mbCalcO2">40 − 21</span>
+            <span class="mb-big" id="mbPartsO2">19</span>
+            <span class="mb-lab" data-i18n="mbPartsO2">parts oxygen</span>
+          </div>
+          <div class="mb-src bot airtone">
+            <span class="mb-big" id="mbBase">21</span>
+            <span class="mb-lab" data-i18n="mbRoomAir">room air</span>
+          </div>
+          <div class="mb-chip bot airtone">
+            <span class="mb-calc" id="mbCalcAir">100 − 40</span>
+            <span class="mb-big" id="mbPartsAir">60</span>
+            <span class="mb-lab" data-i18n="mbPartsAir">parts air</span>
+          </div>
+        </div>
+        <figcaption data-i18n="capBox">Subtract along each diagonal. The answer lands in the row of the gas it counts: the figure beside pure O₂ is the parts of oxygen, the figure beside room air is the parts of air. Both flow through the valve together, so every 1 part of oxygen brings its share of air with it.</figcaption>
+      </figure>
+      <div class="work" id="work"></div>
+    </div>
+  </section>
+
+  <!-- ===================== why flow matters ===================== -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2 data-i18n="pnWhy">Why total flow decides the real FiO₂</h2>
+      <span class="swipe" data-i18n="swipe">swipe the diagram →</span>
+    </div>
+    <div class="panel-body">
+      <figure>
+        <div class="svg-scroll">
+          <svg viewBox="0 0 560 196" role="img" aria-labelledby="scTitle" preserveAspectRatio="xMidYMid meet">
+            <title id="scTitle" data-i18n="scTitle">Oxygen from the flowmeter passes through the jet, drags room air in through the entrainment ports, and leaves as a single larger total flow to the mask.</title>
+            <defs>
+              <marker id="h2Air" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--air)"></path>
+              </marker>
+            </defs>
+
+            <rect x="6" y="64" width="104" height="62" rx="7" fill="var(--surface-2)" stroke="var(--rule-2)"></rect>
+            <text x="58" y="85" text-anchor="middle" font-family="var(--label)" font-size="10.5" fill="var(--ink-3)" data-i18n="scFlowmeter">FLOWMETER</text>
+            <text x="58" y="109" text-anchor="middle" font-family="var(--mono)" font-size="18" font-weight="600" fill="var(--o2)"><tspan id="scO2">12</tspan> L/min</text>
+
+            <path d="M 118 80 L 190 90 L 190 104 L 118 114 Z" fill="var(--o2-wash)" stroke="var(--o2)" stroke-width="1.5"></path>
+            <text x="152" y="70" text-anchor="middle" font-family="var(--label)" font-size="11" fill="var(--ink-3)" data-i18n="scJet">jet</text>
+
+            <rect x="196" y="50" width="150" height="94" rx="8" fill="var(--surface-2)" stroke="var(--rule-2)"></rect>
+            <text x="271" y="76" text-anchor="middle" font-family="var(--label)" font-size="10.5" fill="var(--ink-3)" data-i18n="scPorts">ENTRAINMENT PORTS</text>
+            <text x="271" y="100" text-anchor="middle" font-family="var(--sans)" font-size="13" fill="var(--ink-2)" data-i18n="scFixed">fixed ratio</text>
+            <text x="271" y="125" text-anchor="middle" font-family="var(--mono)" font-size="16" font-weight="600" fill="var(--ink)" id="scRatio">3.2 : 1</text>
+
+            <line x1="240" y1="12" x2="252" y2="44" stroke="var(--air)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#h2Air)"></line>
+            <line x1="240" y1="184" x2="252" y2="152" stroke="var(--air)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#h2Air)"></line>
+            <text x="262" y="17" font-family="var(--label)" font-size="11.5" fill="var(--ink-3)" data-i18n="scAirIn">room air pulled in</text>
+            <text x="262" y="34" font-family="var(--mono)" font-size="15" font-weight="600" fill="var(--air)"><tspan id="scAir">38</tspan> L/min</text>
+
+            <path d="M 352 80 L 406 80 L 406 66 L 438 97 L 406 128 L 406 114 L 352 114 Z" fill="var(--surface-3)" stroke="var(--rule-2)"></path>
+            <text x="395" y="54" text-anchor="middle" font-family="var(--mono)" font-size="15" font-weight="600" fill="var(--ink)"><tspan id="scTotal">50</tspan> <tspan id="scTotalUnit" data-i18n="scTotalUnit">L/min total</tspan></text>
+            <text x="395" y="148" text-anchor="middle" font-family="var(--mono)" font-size="12" fill="var(--ink-3)"><tspan id="scAt" data-i18n="scAt">at</tspan> <tspan id="scFio2">40</tspan>% FiO₂</text>
+
+            <rect x="446" y="62" width="108" height="66" rx="8" fill="var(--surface)" stroke="var(--rule-2)"></rect>
+            <text x="500" y="84" text-anchor="middle" font-family="var(--label)" font-size="10.5" fill="var(--ink-3)" data-i18n="scPatient">PATIENT DRAWS</text>
+            <text x="500" y="108" text-anchor="middle" font-family="var(--mono)" font-size="18" font-weight="600" fill="var(--ink)"><tspan id="scDmd">60</tspan> L/min</text>
+          </svg>
+        </div>
+        <figcaption data-i18n="capWhy">The valve holds the ratio steady, so the gas leaving it is always the FiO₂ you dialled. That only reaches the patient while total flow meets or exceeds what they draw in. Fall short and the shortfall is made up by room air pulled in around the mask — the delivered FiO₂ drops, and it drops furthest in exactly the breathless patient you set the number for.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===================== valves ===================== -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2 data-i18n="pnValves">Standard valves</h2>
+      <span class="eyebrow" data-i18n="eyValves">tap a row to load it</span>
+    </div>
+    <div class="panel-body">
+      <div class="t-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thValve">Valve</th>
+              <th>FiO₂</th>
+              <th data-i18n="thRatio">Air : O₂</th>
+              <th data-i18n="thFlow">O₂ flow</th>
+              <th data-i18n="thTotal">Total</th>
+              <th data-i18n="thCheck">Check</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="hint" data-i18n="hintValves">Colours follow the common UK/EU valve set; codes and minimum flows vary between manufacturers, so read the valve in your hand.</p>
+    </div>
+  </section>
+
+  <!-- ===================== notes ===================== -->
+  <section class="panel">
+    <div class="panel-head"><h2 data-i18n="pnNotes">Notes for the bedside</h2></div>
+    <div class="panel-body notes">
+      <div class="note">
+        <h3 data-i18n="n1h">21 or 20 in the corner?</h3>
+        <p data-i18n="n1p">21% is the real oxygen content of air and reproduces the published valve ratios — 28% comes out at 10:1, 35% at about 5:1. The 20% version is a teaching shortcut that keeps the mental arithmetic clean at 40% and above, but it undercounts the ratio at 28–35%. Use 21 when the number matters.</p>
+      </div>
+      <div class="note">
+        <h3 data-i18n="n2h">High FiO₂ is not high flow</h3>
+        <p data-i18n="n2p">The ratio shrinks fast as FiO₂ rises. A 60% valve entrains only about 1 part air per part oxygen, so even at 15 L/min it delivers roughly 30 L/min — half of what an adult in respiratory distress draws. If you need both a high FiO₂ and a flow that meets demand, the answer is a high-flow nasal cannula, not a bigger valve.</p>
+      </div>
+      <div class="note">
+        <h3 data-i18n="n3h">Same box, aerosol systems</h3>
+        <p data-i18n="n3p">Large-volume nebulisers and air-entrainment humidifiers work on the same arithmetic. When one cannot make enough total flow, run two in tandem into the same aerosol tubing rather than opening the entrainment port and losing the FiO₂ you set.</p>
+      </div>
+      <div class="note">
+        <h3 data-i18n="n4h">What the box does not model</h3>
+        <p data-i18n="n4p">Downstream resistance — a kinked tube, water pooling in the corrugated tubing, a partly blocked port — back-pressures the jet, cuts entrainment and pushes FiO₂ above target. And nothing here substitutes for measuring: confirm with SpO₂ and, where it matters, a blood gas.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p data-i18n="ft1">Air:O₂ ratio = (100 − FiO₂) : (FiO₂ − base). Total flow = set oxygen flow × (ratio + 1). Rounded to whole L/min.</p>
+    <p data-i18n="ft2">Educational tool for calculation and teaching. It does not account for an individual patient's breathing pattern or the performance of a particular device — clinical judgement and local guidance come first.</p>
+  </footer>
+
+</div>
+
+<!-- ===================== changelog modal ===================== -->
+<div class="modal" id="clModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="clTitle">
+    <div class="modal-head">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"></path><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"></path><path d="M12 7v5l4 2"></path></svg></span>
+        <div style="min-width:0">
+          <h2 id="clTitle" data-i18n="clTitle">Update Changelog</h2>
+          <p data-i18n="clSub">Version history and features</p>
+        </div>
+      </div>
+      <button type="button" class="modal-x" id="clClose" data-i18n-aria="clClose" aria-label="Close">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="clBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================ changelog ============================ */
+  var changelogData = [
+    { version:"v1.3.2", date:"October 11, 2026", dateTh:"11 ตุลาคม 2569",
+      features:{ en:[], th:[] },
+      bugs:{
+        en:["The changelog still opened by itself in front of the app on every load, and the × button, the backdrop and the Escape key all appeared to do nothing. The root cause was in the stylesheet, not the buttons: the window's own display:flex outranked the hidden attribute, so it was painted whatever the close code did. Visibility is now driven by a class, and a click anywhere outside the white card closes it."],
+        th:["หน้าต่างประวัติการอัปเดตยังเปิดขึ้นมาบังแอปเองทุกครั้งที่เข้าแอป และกดปุ่ม × กดพื้นหลัง หรือกด Escape ก็เหมือนไม่มีอะไรเกิดขึ้น ต้นเหตุอยู่ที่สไตล์ชีต ไม่ใช่ที่ปุ่ม เพราะ display:flex ของหน้าต่างมีน้ำหนักมากกว่าแอตทริบิวต์ hidden จึงถูกวาดอยู่เสมอไม่ว่าโค้ดปิดจะทำงานหรือไม่ ตอนนี้ควบคุมการแสดงผลด้วยคลาส และกดที่ใดก็ได้นอกกรอบสีขาวเพื่อปิด"]
+      }
+    },
+    { version:"v1.3.1", date:"October 7, 2026", dateTh:"7 ตุลาคม 2569", features:{ en:["Colour-coded panels for easier reading: each panel has its own colour edge and a tinted header, so sections are easier to tell apart at a glance."], th:["แต่ละกล่องมีสีประจำของตัวเอง (ขอบสีและหัวข้อสีอ่อน) ทำให้แยกแต่ละส่วนได้ง่ายขึ้น"] }, bugs:{ en:["The changelog window could not be closed and covered the app: it now closes with the × button."], th:["หน้าต่างบันทึกการเปลี่ยนแปลงปิดไม่ได้และบังหน้าแอป ตอนนี้ปิดได้ด้วยปุ่ม ×"] } },
+    {
+      version:"v1.3.0", date:"October 6, 2026", dateTh:"6 ตุลาคม 2569",
+      features:{
+        en:[
+          "House-standard controls: a version pill with a live dot opens this changelog, a flag pill switches Thai and English, and a round sun/moon button toggles the theme — the same cluster as the Bronchodilator Device Guide.",
+          "Theme is now a single sun/moon toggle instead of a three-way switch. The app follows your device until you choose, then remembers your choice.",
+          "Compacted the whole interface: the target controls and the results now share one panel, FiO₂, O₂ flow and patient demand sit in one row, and type, padding and both diagrams were tightened.",
+          "On a phone each result is now a single row — label and note on the left, the number on the right — instead of a tall stacked card."
+        ],
+        th:[
+          "แถบควบคุมมาตรฐานเดียวกับแอปอื่น: ปุ่มเวอร์ชันที่มีจุดกระพริบเปิดประวัติการอัปเดต ปุ่มธงสลับไทย-อังกฤษ และปุ่มกลมพระอาทิตย์/พระจันทร์สลับธีม เหมือนกับ Bronchodilator Device Guide",
+          "เปลี่ยนการสลับธีมเป็นปุ่มพระอาทิตย์/พระจันทร์ปุ่มเดียว แอปจะตามการตั้งค่าของเครื่องจนกว่าจะเลือกเอง แล้วจะจำค่าที่เลือกไว้",
+          "ย่อหน้าจอทั้งหมดให้กระชับขึ้น ส่วนตั้งค่าและผลลัพธ์รวมอยู่ในแผงเดียว FiO₂ อัตราไหล O₂ และความต้องการของผู้ป่วยอยู่ในแถวเดียวกัน พร้อมลดขนาดตัวอักษร ระยะขอบ และแผนภาพทั้งสอง",
+          "บนมือถือ ผลลัพธ์แต่ละค่าแสดงเป็นแถวเดียว ชื่อและคำอธิบายอยู่ซ้าย ตัวเลขอยู่ขวา แทนการ์ดสูงแบบเดิม"
+        ]
+      },
+      bugs:{ en:[], th:[] }
+    },
+    {
+      version:"v1.2.0", date:"September 12, 2026", dateTh:"12 กันยายน 2569",
+      features:{
+        en:[
+          "Full Thai translation — headings, hints, figure captions, bedside notes, the live verdict sentences, the working-out steps, valve colour names and the copied order line.",
+          "Thai typography handled properly: IBM Plex Sans Thai, uppercasing switched off so FiO₂ is not mangled, letter-spacing dropped and line-height opened for tone marks."
+        ],
+        th:[
+          "แปลภาษาไทยครบทั้งแอป ทั้งหัวข้อ คำแนะนำ คำบรรยายภาพ บันทึกข้างเตียง ข้อความสรุปที่คำนวณสด ขั้นตอนการคิดเลข ชื่อสีวาล์ว และข้อความที่คัดลอก",
+          "จัดการตัวอักษรไทยอย่างเหมาะสม ใช้ IBM Plex Sans Thai ปิดการเปลี่ยนเป็นตัวพิมพ์ใหญ่เพื่อไม่ให้ FiO₂ เสีย ลดการขยายช่องไฟ และเพิ่มระยะบรรทัดให้วรรณยุกต์"
+        ]
+      },
+      bugs:{ en:[], th:[] }
+    },
+    {
+      version:"v1.1.0", date:"September 12, 2026", dateTh:"12 กันยายน 2569",
+      features:{
+        en:[
+          "Light and dark mode throughout, following the device setting.",
+          "Rebuilt the magic box as a CSS grid with a stretching line overlay, so its labels stay readable on a phone instead of shrinking or forcing a sideways scroll.",
+          "Phone layout: stacked controls with large tap targets, 16px number inputs so iOS does not zoom on focus, and a swipe hint on the wide valve diagram."
+        ],
+        th:[
+          "เพิ่มโหมดสว่างและมืดทั้งแอป โดยตามการตั้งค่าของเครื่อง",
+          "สร้างกล่องคำนวณใหม่ด้วย CSS grid และเส้นทแยงที่ยืดตามขนาด ทำให้ตัวอักษรอ่านได้บนมือถือ ไม่เล็กลงและไม่ต้องเลื่อนด้านข้าง",
+          "ปรับหน้าจอมือถือ ปุ่มเรียงเป็นแนวตั้งและกดง่าย ช่องกรอกเลขขนาด 16px เพื่อไม่ให้ iOS ซูม และมีคำแนะนำให้เลื่อนแผนภาพที่กว้าง"
+        ]
+      },
+      bugs:{ en:[], th:[] }
+    },
+    {
+      version:"v1.0.0", date:"September 10, 2026", dateTh:"10 กันยายน 2569",
+      features:{
+        en:[
+          "First release: the Venturi magic box as a live calculator — target FiO₂ and set O₂ flow give the air:O₂ ratio, the total flow delivered and the O₂ flow needed to meet the patient's inspiratory demand.",
+          "A flow-adequacy verdict and meter, because total flow is what decides the FiO₂ the patient actually receives.",
+          "The six standard valves with their colour codes and usual flows, each row computed live and tappable to load."
+        ],
+        th:[
+          "เวอร์ชันแรก กล่องคำนวณ Venturi แบบคำนวณสด ใส่ FiO₂ เป้าหมายและอัตราไหล O₂ แล้วได้อัตราส่วนอากาศ:O₂ อัตราการไหลรวมที่ได้ และอัตราไหล O₂ ที่ต้องใช้เพื่อให้พอกับความต้องการของผู้ป่วย",
+          "มีคำตัดสินและแถบวัดความเพียงพอของอัตราไหล เพราะอัตราการไหลรวมคือสิ่งที่กำหนด FiO₂ ที่ผู้ป่วยได้รับจริง",
+          "ตารางวาล์วมาตรฐานหกชนิดพร้อมรหัสสีและอัตราไหลที่ใช้ทั่วไป คำนวณสดทุกแถวและแตะเพื่อโหลดค่าได้"
+        ]
+      },
+      bugs:{ en:[], th:[] }
+    }
+  ];
+  var APP_VERSION = changelogData[0].version;
+
+  var S = { fio2:40, flow:12, base:21, demand:60, lang:"en", theme:"light" };
+
+  var VALVES = [
+    { fio2:24, key:"blue",   hex:"#2E6DB4", flow:2  },
+    { fio2:28, key:"white",  hex:"#F4F6F5", flow:4  },
+    { fio2:31, key:"orange", hex:"#D97B2B", flow:6  },
+    { fio2:35, key:"yellow", hex:"#E3B93C", flow:8  },
+    { fio2:40, key:"red",    hex:"#C1443E", flow:12 },
+    { fio2:60, key:"green",  hex:"#2F8B5A", flow:15 }
+  ];
+
+  /* ============================ strings ============================ */
+  var T = {
+    en: {
+      sub:"Cross-multiply a target FiO₂ into an air-to-oxygen ratio — then check the thing the box itself never tells you: whether the total flow it produces is enough to feed the patient.",
+      langBtn:"🇹🇭 TH", ariaLang:"Switch to Thai", ariaChangelog:"Update changelog",
+      themeToDark:"Switch to dark mode", themeToLight:"Switch to light mode",
+      clTitle:"Update Changelog", clSub:"Version history and features", clClose:"Close",
+      clLatest:"Latest", clFeatures:"New features", clBugs:"Bug fixes",
+
+      pnCalc:"Set the target",
+      base21:"21% base", base20:"20% base",
+      ariaBase:"Room air value used in the box",
+      lbFio2:"Target FiO₂", lbFlow:"O₂ flow set", lbDemand:"Patient demand",
+      hintDemand:"Peak inspiratory flow. About 60 L/min covers most adults; more if distressed.",
+      ariaFio2:"Target FiO₂ percent", ariaFio2Dn:"Decrease FiO₂", ariaFio2Up:"Increase FiO₂",
+      ariaFlow:"Oxygen flow in litres per minute", ariaFlowDn:"Decrease oxygen flow", ariaFlowUp:"Increase oxygen flow",
+      ariaDmd:"Patient inspiratory demand in litres per minute", ariaDmdDn:"Decrease demand", ariaDmdUp:"Increase demand",
+
+      kRatio:"Air : O₂ ratio", kTotal:"Total flow delivered",
+      btnCopy:"Copy the order line", copied:"Copied", copyFail:"Press Ctrl+C",
+
+      pnBox:"The box", eyBox:"alligation, drawn out",
+      mbPureO2:"pure O₂", mbTarget:"target FiO₂", mbPartsO2:"parts oxygen",
+      mbRoomAir:"room air", mbPartsAir:"parts air",
+      ariaMbox:"Magic box: 100 for pure oxygen and the room air value on the left, target FiO2 in the centre, and the two diagonal subtractions giving parts of oxygen and parts of air on the right.",
+      capBox:"Subtract along each diagonal. The answer lands in the row of the gas it counts: the figure beside pure O₂ is the parts of oxygen, the figure beside room air is the parts of air. Both flow through the valve together, so every 1 part of oxygen brings its share of air with it.",
+
+      pnWhy:"Why total flow decides the real FiO₂",
+      swipe:"swipe the diagram →",
+      scTitle:"Oxygen from the flowmeter passes through the jet, drags room air in through the entrainment ports, and leaves as a single larger total flow to the mask.",
+      scFlowmeter:"FLOWMETER", scJet:"jet", scPorts:"ENTRAINMENT PORTS", scFixed:"fixed ratio",
+      scAirIn:"room air pulled in", scTotalUnit:"L/min total", scAt:"at", scPatient:"PATIENT DRAWS",
+      capWhy:"The valve holds the ratio steady, so the gas leaving it is always the FiO₂ you dialled. That only reaches the patient while total flow meets or exceeds what they draw in. Fall short and the shortfall is made up by room air pulled in around the mask — the delivered FiO₂ drops, and it drops furthest in exactly the breathless patient you set the number for.",
+
+      pnValves:"Standard valves", eyValves:"tap a row to load it",
+      thValve:"Valve", thRatio:"Air : O₂", thFlow:"O₂ flow", thTotal:"Total", thCheck:"Check",
+      hintValves:"Colours follow the common UK/EU valve set; codes and minimum flows vary between manufacturers, so read the valve in your hand.",
+      valve:{ blue:"Blue", white:"White", orange:"Orange", yellow:"Yellow", red:"Red", green:"Green" },
+      tagOk:"meets demand", tagMg:"marginal", tagNo:"below demand",
+
+      pnNotes:"Notes for the bedside",
+      n1h:"21 or 20 in the corner?",
+      n1p:"21% is the real oxygen content of air and reproduces the published valve ratios — 28% comes out at 10:1, 35% at about 5:1. The 20% version is a teaching shortcut that keeps the mental arithmetic clean at 40% and above, but it undercounts the ratio at 28–35%. Use 21 when the number matters.",
+      n2h:"High FiO₂ is not high flow",
+      n2p:"The ratio shrinks fast as FiO₂ rises. A 60% valve entrains only about 1 part air per part oxygen, so even at 15 L/min it delivers roughly 30 L/min — half of what an adult in respiratory distress draws. If you need both a high FiO₂ and a flow that meets demand, the answer is a high-flow nasal cannula, not a bigger valve.",
+      n3h:"Same box, aerosol systems",
+      n3p:"Large-volume nebulisers and air-entrainment humidifiers work on the same arithmetic. When one cannot make enough total flow, run two in tandem into the same aerosol tubing rather than opening the entrainment port and losing the FiO₂ you set.",
+      n4h:"What the box does not model",
+      n4p:"Downstream resistance — a kinked tube, water pooling in the corrugated tubing, a partly blocked port — back-pressures the jet, cuts entrainment and pushes FiO₂ above target. And nothing here substitutes for measuring: confirm with SpO₂ and, where it matters, a blood gas.",
+
+      ft1:"Air:O₂ ratio = (100 − FiO₂) : (FiO₂ − base). Total flow = set oxygen flow × (ratio + 1). Rounded to whole L/min.",
+      ft2:"Educational tool for calculation and teaching. It does not account for an individual patient's breathing pattern or the performance of a particular device — clinical judgement and local guidance come first.",
+
+      ratioNote: function(a,o){ return a + " parts air to " + o + " part" + (o===1?"":"s") + " oxygen"; },
+      totalNote: function(f,a){ return f + " O₂ + " + a + " entrained air"; },
+      kNeed:     function(d){ return "O₂ flow to reach " + d + " L/min"; },
+      needOver:  "past a standard 15 L/min flowmeter",
+      needMore:  function(n){ return n + " L/min more than set"; },
+      needExact: "exactly what you have set",
+      needAbove: function(n){ return n + " L/min above the minimum"; },
+      pillOk:"Flow adequate", pillMg:"Marginal", pillNo:"Flow too low",
+      msgOk: function(t,d,f){ return "Total flow of " + t + " L/min covers the " + d + " L/min you set, so the valve should hold FiO₂ at " + f + "%."; },
+      msgMg: function(t,d,f,n){ return "At " + t + " L/min there is little margin over " + d +
+        " L/min. If the patient's effort rises, room air will be drawn in around the mask and real FiO₂ will drift below " + f + "%. " +
+        (n <= 15 ? "Turning oxygen up to " + n + " L/min closes the gap." : "No flowmeter setting closes the gap on this valve."); },
+      msgNo: function(t,d,f,n){ return "Total flow of " + t + " L/min is well under " + d +
+        " L/min. The patient makes up the difference with room air around the mask and receives less than " + f + "%. " +
+        (n <= 15 ? "Turn oxygen up to " + n + " L/min." : "This valve cannot reach the target flow — drop the FiO₂ or move to a high-flow nasal cannula."); },
+      dmdLab: function(d){ return "demand " + d; },
+      w1:"parts air", w2:"parts O₂", w3:"ratio", w4:"total parts", w5:"total flow",
+      copyText: function(f,fl,r,t,d){ return f + "% air-entrainment (Venturi) mask, oxygen at " + fl +
+        " L/min. Air:O₂ " + r + ":1, total flow ≈ " + t + " L/min against an assumed inspiratory demand of " + d + " L/min."; }
+    },
+
+    th: {
+      sub:"คำนวณไขว้จาก FiO₂ เป้าหมายให้เป็นอัตราส่วนอากาศต่อออกซิเจน แล้วตรวจสิ่งที่ตัวกล่องไม่เคยบอก: อัตราการไหลรวมที่ได้นั้นเพียงพอกับที่ผู้ป่วยหายใจเข้าหรือไม่",
+      langBtn:"🇬🇧 EN", ariaLang:"เปลี่ยนเป็นภาษาอังกฤษ", ariaChangelog:"ประวัติการอัปเดต",
+      themeToDark:"เปลี่ยนเป็นโหมดมืด", themeToLight:"เปลี่ยนเป็นโหมดสว่าง",
+      clTitle:"ประวัติการอัปเดต", clSub:"ประวัติเวอร์ชันและฟีเจอร์", clClose:"ปิด",
+      clLatest:"ล่าสุด", clFeatures:"ฟีเจอร์ใหม่", clBugs:"แก้ข้อผิดพลาด",
+
+      pnCalc:"ตั้งค่าเป้าหมาย",
+      base21:"ฐาน 21%", base20:"ฐาน 20%",
+      ariaBase:"ค่าอากาศห้องที่ใช้ในกล่อง",
+      lbFio2:"FiO₂ เป้าหมาย", lbFlow:"อัตราไหล O₂ ที่ตั้ง", lbDemand:"ความต้องการของผู้ป่วย",
+      hintDemand:"อัตราไหลสูงสุดขณะหายใจเข้า ประมาณ 60 L/min พอสำหรับผู้ใหญ่ส่วนใหญ่ ถ้าเหนื่อยมากต้องมากกว่านี้",
+      ariaFio2:"FiO₂ เป้าหมาย หน่วยเปอร์เซ็นต์", ariaFio2Dn:"ลด FiO₂", ariaFio2Up:"เพิ่ม FiO₂",
+      ariaFlow:"อัตราไหลออกซิเจน หน่วยลิตรต่อนาที", ariaFlowDn:"ลดอัตราไหลออกซิเจน", ariaFlowUp:"เพิ่มอัตราไหลออกซิเจน",
+      ariaDmd:"อัตราไหลที่ผู้ป่วยต้องการขณะหายใจเข้า หน่วยลิตรต่อนาที", ariaDmdDn:"ลดค่าความต้องการ", ariaDmdUp:"เพิ่มค่าความต้องการ",
+
+      kRatio:"อัตราส่วน อากาศ : O₂", kTotal:"อัตราการไหลรวมที่ได้",
+      btnCopy:"คัดลอกข้อความสั่งการรักษา", copied:"คัดลอกแล้ว", copyFail:"กด Ctrl+C",
+
+      pnBox:"กล่องคำนวณ", eyBox:"วิธีคำนวณไขว้ ทีละขั้น",
+      mbPureO2:"O₂ บริสุทธิ์", mbTarget:"FiO₂ เป้าหมาย", mbPartsO2:"ส่วนออกซิเจน",
+      mbRoomAir:"อากาศห้อง", mbPartsAir:"ส่วนอากาศ",
+      ariaMbox:"กล่องคำนวณ ด้านซ้ายมี 100 สำหรับออกซิเจนบริสุทธิ์ และค่าอากาศห้อง ตรงกลางเป็น FiO2 เป้าหมาย ด้านขวาเป็นผลลบตามแนวทแยงสองเส้น ให้จำนวนส่วนของออกซิเจนและจำนวนส่วนของอากาศ",
+      capBox:"ลบตามแนวทแยงแต่ละเส้น คำตอบจะอยู่ในแถวเดียวกับก๊าซที่มันนับ ตัวเลขข้าง O₂ บริสุทธิ์ คือจำนวนส่วนของออกซิเจน ตัวเลขข้างอากาศห้อง คือจำนวนส่วนของอากาศ ทั้งสองไหลผ่านวาล์วไปด้วยกัน ออกซิเจนทุก 1 ส่วนจึงพาอากาศตามสัดส่วนของมันไปด้วย",
+
+      pnWhy:"ทำไมอัตราการไหลรวมจึงกำหนด FiO₂ ที่ได้จริง",
+      swipe:"เลื่อนแผนภาพ →",
+      scTitle:"ออกซิเจนจากฟลิวมิเตอร์พุ่งผ่านช่องเจ็ท ดึงอากาศห้องเข้ามาทางช่องดึงอากาศ แล้วออกไปเป็นอัตราการไหลรวมที่มากขึ้นสู่หน้ากาก",
+      scFlowmeter:"ฟลิวมิเตอร์", scJet:"ช่องเจ็ท", scPorts:"ช่องดึงอากาศ", scFixed:"อัตราส่วนคงที่",
+      scAirIn:"อากาศห้องถูกดึงเข้า", scTotalUnit:"L/min รวม", scAt:"ที่", scPatient:"ผู้ป่วยดึงเข้า",
+      capWhy:"วาล์วคงอัตราส่วนไว้เท่าเดิม ก๊าซที่ออกจากวาล์วจึงมี FiO₂ ตามที่ตั้งไว้เสมอ แต่ค่านั้นจะถึงผู้ป่วยเฉพาะเมื่ออัตราการไหลรวมเท่ากับหรือมากกว่าที่ผู้ป่วยดึงเข้าไป หากไม่ถึง ส่วนที่ขาดจะถูกชดเชยด้วยอากาศห้องที่ถูกดึงเข้ารอบหน้ากาก FiO₂ ที่ได้จริงจะลดลง และลดมากที่สุดในผู้ป่วยที่หายใจหอบ ซึ่งเป็นคนที่เราตั้งค่านั้นไว้เพื่อเขาพอดี",
+
+      pnValves:"วาล์วมาตรฐาน", eyValves:"แตะแถวเพื่อโหลดค่า",
+      thValve:"วาล์ว", thRatio:"อากาศ : O₂", thFlow:"O₂ L/min", thTotal:"รวม", thCheck:"ตรวจ",
+      hintValves:"สีตามชุดวาล์วที่ใช้กันทั่วไปในอังกฤษและยุโรป รหัสสีและอัตราไหลต่ำสุดต่างกันไปตามผู้ผลิต ควรอ่านที่ตัววาล์วจริง",
+      valve:{ blue:"น้ำเงิน", white:"ขาว", orange:"ส้ม", yellow:"เหลือง", red:"แดง", green:"เขียว" },
+      tagOk:"เพียงพอ", tagMg:"เฉียดฉิว", tagNo:"ต่ำกว่าที่ต้องการ",
+
+      pnNotes:"บันทึกสำหรับข้างเตียง",
+      n1h:"มุมกล่องใช้ 21 หรือ 20?",
+      n1p:"21% คือปริมาณออกซิเจนจริงในอากาศ และให้อัตราส่วนตรงกับตารางวาล์วที่ตีพิมพ์ไว้ คือ 28% ได้ 10:1 และ 35% ได้ประมาณ 5:1 ส่วน 20% เป็นทางลัดเพื่อการสอนที่ทำให้คิดเลขในใจง่ายที่ 40% ขึ้นไป แต่จะให้อัตราส่วนต่ำกว่าความจริงในช่วง 28–35% เมื่อค่าที่ได้มีผลต่อการรักษา ให้ใช้ 21",
+      n2h:"FiO₂ สูง ไม่ได้แปลว่าอัตราไหลสูง",
+      n2p:"อัตราส่วนลดลงเร็วเมื่อ FiO₂ สูงขึ้น วาล์ว 60% ดึงอากาศเข้าเพียงประมาณ 1 ส่วนต่อออกซิเจน 1 ส่วน ดังนั้นแม้ตั้งไว้ที่ 15 L/min ก็ให้อัตราการไหลรวมเพียงราว 30 L/min ซึ่งเป็นครึ่งเดียวของที่ผู้ใหญ่ซึ่งหายใจลำบากดึงเข้าไป หากต้องการทั้ง FiO₂ สูงและอัตราไหลที่พอกับความต้องการ คำตอบคือ HFNC ไม่ใช่วาล์วที่ใหญ่ขึ้น",
+      n3h:"กล่องเดียวกัน ใช้กับระบบละอองได้",
+      n3p:"เครื่องพ่นละอองปริมาตรมากและเครื่องให้ความชื้นแบบดึงอากาศใช้การคำนวณเดียวกัน เมื่อเครื่องเดียวทำอัตราการไหลรวมไม่พอ ให้ต่อสองเครื่องขนานเข้าสายเดียวกัน ดีกว่าการเปิดช่องดึงอากาศซึ่งจะทำให้เสีย FiO₂ ที่ตั้งไว้",
+      n4h:"สิ่งที่กล่องนี้ไม่ได้คำนวณ",
+      n4p:"แรงต้านปลายทาง เช่น สายหักพับ น้ำขังในสายลูกฟูก หรือช่องดึงอากาศอุดบางส่วน จะดันความดันย้อนกลับเข้าช่องเจ็ท ลดการดึงอากาศ และทำให้ FiO₂ สูงกว่าเป้าหมาย และไม่มีอะไรแทนการวัดได้ ควรยืนยันด้วย SpO₂ และตรวจก๊าซในเลือดเมื่อจำเป็น",
+
+      ft1:"อัตราส่วน อากาศ:O₂ = (100 − FiO₂) : (FiO₂ − ฐาน) · อัตราการไหลรวม = อัตราไหลออกซิเจนที่ตั้ง × (อัตราส่วน + 1) · ปัดเป็นจำนวนเต็ม L/min",
+      ft2:"เครื่องมือเพื่อการศึกษาและการคำนวณ ไม่ได้คำนึงถึงรูปแบบการหายใจของผู้ป่วยแต่ละราย หรือสมรรถนะของอุปกรณ์รุ่นใดรุ่นหนึ่ง การตัดสินใจทางคลินิกและแนวทางของสถานพยาบาลสำคัญกว่า",
+
+      ratioNote: function(a,o){ return "อากาศ " + a + " ส่วน ต่อ ออกซิเจน " + o + " ส่วน"; },
+      totalNote: function(f,a){ return "O₂ " + f + " + อากาศที่ดึงเข้า " + a; },
+      kNeed:     function(d){ return "อัตราไหล O₂ เพื่อให้ถึง " + d + " L/min"; },
+      needOver:  "เกินฟลิวมิเตอร์มาตรฐาน 15 L/min",
+      needMore:  function(n){ return "มากกว่าที่ตั้งไว้ " + n + " L/min"; },
+      needExact: "เท่ากับที่ตั้งไว้พอดี",
+      needAbove: function(n){ return "สูงกว่าค่าต่ำสุด " + n + " L/min"; },
+      pillOk:"อัตราไหลเพียงพอ", pillMg:"เฉียดฉิว", pillNo:"อัตราไหลต่ำเกินไป",
+      msgOk: function(t,d,f){ return "อัตราการไหลรวม " + t + " L/min ครอบคลุม " + d + " L/min ที่ตั้งไว้ วาล์วจึงควรคง FiO₂ ไว้ที่ " + f + "% ได้"; },
+      msgMg: function(t,d,f,n){ return "ที่ " + t + " L/min เหลือเผื่อเหนือ " + d +
+        " L/min ไม่มาก หากผู้ป่วยหายใจแรงขึ้น อากาศห้องจะถูกดึงเข้ารอบหน้ากาก และ FiO₂ ที่ได้จริงจะลดต่ำกว่า " + f + "% " +
+        (n <= 15 ? "เพิ่มออกซิเจนเป็น " + n + " L/min จะปิดช่องว่างนี้ได้" : "ไม่มีค่าบนฟลิวมิเตอร์ใดที่ปิดช่องว่างนี้ได้บนวาล์วนี้"); },
+      msgNo: function(t,d,f,n){ return "อัตราการไหลรวม " + t + " L/min ต่ำกว่า " + d +
+        " L/min อยู่มาก ผู้ป่วยจะชดเชยส่วนที่ขาดด้วยอากาศห้องรอบหน้ากาก และได้รับน้อยกว่า " + f + "% " +
+        (n <= 15 ? "เพิ่มออกซิเจนเป็น " + n + " L/min" : "วาล์วนี้ไปไม่ถึงอัตราไหลเป้าหมาย ควรลด FiO₂ ลง หรือเปลี่ยนไปใช้ HFNC"); },
+      dmdLab: function(d){ return "ต้องการ " + d; },
+      w1:"ส่วนอากาศ", w2:"ส่วน O₂", w3:"อัตราส่วน", w4:"ส่วนรวม", w5:"อัตราการไหลรวม",
+      copyText: function(f,fl,r,t,d){ return "หน้ากากระบบดึงอากาศ (Venturi) " + f + "% ออกซิเจน " + fl +
+        " L/min, อากาศ:O₂ " + r + ":1, อัตราการไหลรวม ≈ " + t + " L/min เทียบกับความต้องการขณะหายใจเข้าที่สมมติไว้ " + d + " L/min"; }
+    }
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  function L(){ return T[S.lang]; }
+
+  var SUN = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>';
+  var MOON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>';
+  var SPARK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"></path></svg>';
+  var XMARK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>';
+
+  /* ============================ theme ============================ */
+  function applyTheme(){
+    document.documentElement.setAttribute("data-theme", S.theme);
+    var btn = $("themeBtn");
+    btn.innerHTML = S.theme === "dark" ? SUN : MOON;
+    var lab = S.theme === "dark" ? L().themeToLight : L().themeToDark;
+    btn.setAttribute("aria-label", lab);
+    btn.setAttribute("title", lab);
+  }
+
+  $("themeBtn").addEventListener("click", function(){
+    S.theme = S.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("mbox-theme", S.theme); } catch(e){}
+    applyTheme();
+  });
+
+  /* ============================ language ============================ */
+  function applyLang(){
+    var dict = L();
+    var root = document.documentElement;
+    root.setAttribute("data-lang", S.lang);
+    root.setAttribute("lang", S.lang);
+
+    /* Every translated string is plain text, so textContent is safe for HTML
+       and SVG nodes alike. */
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function(el){
+      var v = dict[el.getAttribute("data-i18n")];
+      if(typeof v === "string") el.textContent = v;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-aria]"), function(el){
+      var v = dict[el.getAttribute("data-i18n-aria")];
+      if(typeof v === "string") el.setAttribute("aria-label", v);
+    });
+
+    $("langBtn").textContent = dict.langBtn;
+    $("verLab").textContent = APP_VERSION;
+    applyTheme();
+    renderChangelog();
+  }
+
+  $("langBtn").addEventListener("click", function(){
+    S.lang = S.lang === "en" ? "th" : "en";
+    try { localStorage.setItem("mbox-lang", S.lang); } catch(e){}
+    applyLang();
+    render();
+  });
+
+  /* ============================ changelog modal ============================ */
+  function renderChangelog(){
+    var d = L();
+    $("clBody").innerHTML = changelogData.map(function(log, i){
+      var feats = log.features[S.lang] || log.features.en;
+      var bugs  = log.bugs[S.lang] || log.bugs.en;
+      var html = '<div class="cl-card">';
+      if(i === 0) html += '<span class="cl-latest">' + d.clLatest + '</span>';
+      html += '<div class="cl-top"><span class="cl-ver">' + log.version + '</span>' +
+              '<span class="cl-date">' + (S.lang === "th" ? log.dateTh : log.date) + '</span></div>';
+      if(feats.length){
+        html += '<div class="cl-kind feat">' + SPARK + d.clFeatures + '</div><ul>' +
+                feats.map(function(f){ return '<li>' + f + '</li>'; }).join("") + '</ul>';
+      }
+      if(bugs.length){
+        html += '<div class="cl-kind bug">' + XMARK + d.clBugs + '</div><ul>' +
+                bugs.map(function(b){ return '<li>' + b + '</li>'; }).join("") + '</ul>';
+      }
+      return html + '</div>';
+    }).join("");
+  }
+
+  function modalOpen(){ return $("clModal").classList.contains("open"); }
+  function openModal(){
+    var m = $("clModal");
+    m.hidden = false;
+    m.classList.add("open");
+    document.body.style.overflow = "hidden";
+    $("clClose").focus();
+  }
+  function closeModal(){
+    var m = $("clModal");
+    m.classList.remove("open");
+    m.hidden = true;
+    document.body.style.overflow = "";
+    $("verBtn").focus();
+  }
+  $("verBtn").addEventListener("click", openModal);
+  $("clClose").addEventListener("click", closeModal);
+  /* Click anywhere on the backdrop — but not inside the card — closes it. */
+  $("clModal").addEventListener("click", function(e){
+    if(!e.target.closest(".modal-card")) closeModal();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && modalOpen()) closeModal();
+  });
+
+  /* ============================ maths ============================ */
+  function model(fio2, flow, base){
+    var airParts = 100 - fio2;
+    var o2Parts  = fio2 - base;
+    if(o2Parts < 1) o2Parts = 1;
+    var ratio = airParts / o2Parts;
+    var totalParts = ratio + 1;
+    return { airParts:airParts, o2Parts:o2Parts, ratio:ratio, totalParts:totalParts,
+             total:flow * totalParts, air:flow * totalParts - flow };
+  }
+  function fmtRatio(r){ return r >= 10 ? String(Math.round(r)) : r.toFixed(1); }
+  function r0(n){ return Math.round(n); }
+  function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
+  function status(total, demand){
+    if(total >= demand) return "ok";
+    if(total >= demand * 0.8) return "mg";
+    return "no";
+  }
+
+  /* ============================ render ============================ */
+  function render(){
+    var d = L();
+    var m = model(S.fio2, S.flow, S.base);
+    var ratioTxt = fmtRatio(m.ratio) + " : 1";
+
+    $("mbBase").textContent     = String(S.base);
+    $("mbFio2").textContent     = S.fio2 + "%";
+    $("mbCalcO2").textContent   = S.fio2 + " − " + S.base;
+    $("mbPartsO2").textContent  = String(m.o2Parts);
+    $("mbCalcAir").textContent  = "100 − " + S.fio2;
+    $("mbPartsAir").textContent = String(m.airParts);
+
+    $("rRatio").textContent     = ratioTxt;
+    $("rRatioNote").textContent = d.ratioNote(m.airParts, m.o2Parts);
+    $("rTotal").innerHTML       = r0(m.total) + ' <span class="u">L/min</span>';
+    $("rTotalNote").textContent = d.totalNote(S.flow, r0(m.air));
+
+    var need = Math.ceil(S.demand / m.totalParts);
+    $("rNeedK").textContent = d.kNeed(S.demand);
+    $("rNeed").innerHTML    = need + ' <span class="u">L/min</span>';
+    $("rNeedNote").textContent =
+      need > 15       ? d.needOver :
+      need > S.flow   ? d.needMore(need - S.flow) :
+      need === S.flow ? d.needExact :
+                        d.needAbove(S.flow - need);
+
+    var st = status(m.total, S.demand);
+    $("verdict").className = "verdict " + st;
+    $("vPill").textContent = st === "ok" ? d.pillOk : (st === "mg" ? d.pillMg : d.pillNo);
+    $("vMsg").textContent  = st === "ok" ? d.msgOk(r0(m.total), S.demand, S.fio2)
+                          : st === "mg" ? d.msgMg(r0(m.total), S.demand, S.fio2, need)
+                          :               d.msgNo(r0(m.total), S.demand, S.fio2, need);
+
+    var scale = Math.max(m.total, S.demand) * 1.2;
+    var pctTotal = clamp(m.total / scale * 100, 0, 100);
+    var pctDmd   = clamp(S.demand / scale * 100, 0, 100);
+    $("vFill").style.width = pctTotal.toFixed(1) + "%";
+    $("vDmd").style.left   = pctDmd.toFixed(1) + "%";
+
+    var dl = $("vDmdLab");
+    dl.textContent = d.dmdLab(S.demand);
+    if(pctDmd > 55){ dl.style.left = "auto"; dl.style.right = "7px"; }
+    else { dl.style.left = "7px"; dl.style.right = "auto"; }
+
+    var lab = $("vFillLab");
+    lab.textContent = r0(m.total) + " L/min";
+    lab.style.display = pctTotal > 24 ? "block" : "none";
+
+    $("work").innerHTML = [
+      step(1, d.w1, "100 − " + S.fio2 + " = <b>" + m.airParts + "</b>"),
+      step(2, d.w2, S.fio2 + " − " + S.base + " = <b>" + m.o2Parts + "</b>"),
+      step(3, d.w3, m.airParts + " ÷ " + m.o2Parts + " = <b>" + ratioTxt + "</b>"),
+      step(4, d.w4, fmtRatio(m.ratio) + " + 1 = <b>" + m.totalParts.toFixed(1) + "</b>"),
+      step(5, d.w5, S.flow + " × " + m.totalParts.toFixed(1) + " = <b>" + r0(m.total) + "</b>")
+    ].join("");
+
+    $("scO2").textContent    = String(S.flow);
+    $("scAir").textContent   = String(r0(m.air));
+    $("scTotal").textContent = String(r0(m.total));
+    $("scFio2").textContent  = String(S.fio2);
+    $("scRatio").textContent = ratioTxt;
+    $("scDmd").textContent   = String(S.demand);
+
+    $("fio2n").value = S.fio2;  $("fio2r").value = S.fio2;
+    $("flown").value = S.flow;  $("flowr").value = clamp(S.flow, 1, 30);
+    $("dmdn").value  = S.demand;
+    $("b21").setAttribute("aria-pressed", S.base === 21 ? "true" : "false");
+    $("b20").setAttribute("aria-pressed", S.base === 20 ? "true" : "false");
+
+    renderTable();
+  }
+
+  function step(i, label, math){
+    return '<div class="step"><i>' + i + '</i><span>' + label + '&nbsp;' + math + '</span></div>';
+  }
+
+  function renderTable(){
+    var d = L();
+    $("tbody").innerHTML = VALVES.map(function(v){
+      var m = model(v.fio2, v.flow, S.base);
+      var st = status(m.total, S.demand);
+      var tag = st === "ok" ? d.tagOk : (st === "mg" ? d.tagMg : d.tagNo);
+      var cur = (v.fio2 === S.fio2 && v.flow === S.flow) ? ' aria-current="true"' : "";
+      return '<tr tabindex="0" role="button"' + cur +
+        ' data-fio2="' + v.fio2 + '" data-flow="' + v.flow + '"' +
+        ' aria-label="' + d.valve[v.key] + ' ' + v.fio2 + '% · ' + v.flow + ' L/min">' +
+        '<td><span class="valve"><span class="chip" style="background:' + v.hex + '"></span>' + d.valve[v.key] + '</span></td>' +
+        '<td class="n">' + v.fio2 + '%</td>' +
+        '<td class="n">' + fmtRatio(m.ratio) + ' : 1</td>' +
+        '<td class="n">' + v.flow + '</td>' +
+        '<td class="n">' + r0(m.total) + '</td>' +
+        '<td><span class="tag ' + st + '">' + tag + '</span></td></tr>';
+    }).join("");
+  }
+
+  /* ============================ events ============================ */
+  function setFio2(v){ S.fio2 = clamp(Math.round(v) || 40, 22, 99); render(); }
+  function setFlow(v){ S.flow = clamp(Math.round(v) || 1, 1, 60); render(); }
+  function setDmd(v){ S.demand = clamp(Math.round(v) || 60, 10, 120); render(); }
+
+  $("fio2n").addEventListener("input", function(){ if(this.value !== "") setFio2(+this.value); });
+  $("fio2r").addEventListener("input", function(){ setFio2(+this.value); });
+  $("flown").addEventListener("input", function(){ if(this.value !== "") setFlow(+this.value); });
+  $("flowr").addEventListener("input", function(){ setFlow(+this.value); });
+  $("dmdn").addEventListener("input",  function(){ if(this.value !== "") setDmd(+this.value); });
+  ["fio2n","flown","dmdn"].forEach(function(id){ $(id).addEventListener("blur", render); });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-step]"), function(btn){
+    btn.addEventListener("click", function(){
+      var parts = btn.getAttribute("data-step").split(":");
+      var delta = +parts[1];
+      if(parts[0] === "fio2") setFio2(S.fio2 + delta);
+      else if(parts[0] === "flow") setFlow(S.flow + delta);
+      else setDmd(S.demand + delta);
+    });
+  });
+
+  $("b21").addEventListener("click", function(){ S.base = 21; render(); });
+  $("b20").addEventListener("click", function(){ S.base = 20; render(); });
+
+  function loadRow(tr){
+    if(!tr) return;
+    S.fio2 = +tr.getAttribute("data-fio2");
+    S.flow = +tr.getAttribute("data-flow");
+    render();
+  }
+  $("tbody").addEventListener("click", function(e){ loadRow(e.target.closest("tr")); });
+  $("tbody").addEventListener("keydown", function(e){
+    if(e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    loadRow(e.target.closest("tr"));
+  });
+
+  $("copyBtn").addEventListener("click", function(){
+    var m = model(S.fio2, S.flow, S.base);
+    var txt = L().copyText(S.fio2, S.flow, fmtRatio(m.ratio), r0(m.total), S.demand);
+    var btn = this;
+    var done = function(ok){
+      btn.textContent = ok ? L().copied : L().copyFail;
+      setTimeout(function(){ btn.textContent = L().btnCopy; }, 1800);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(true); } catch(err){ done(false); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  /* ============================ boot ============================ */
+  (function init(){
+    var savedTheme = null, savedLang = null;
+    try {
+      savedTheme = localStorage.getItem("mbox-theme");
+      savedLang  = localStorage.getItem("mbox-lang");
+    } catch(e){}
+    if(savedTheme !== "light" && savedTheme !== "dark"){
+      savedTheme = document.documentElement.getAttribute("data-theme");
+      if(savedTheme !== "light" && savedTheme !== "dark"){
+        savedTheme = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+      }
+    }
+    S.theme = savedTheme;
+    S.lang  = savedLang === "th" ? "th" : "en";
+    applyLang();
+    render();
+  })();
+})();
+</script>
+<script id="zcol">
+/* ---------- colour-coded panels ---------- */
+(function(){
+  var P={blue:'#4C6EDB',green:'#1E9E63',red:'#D64545',amber:'#D18A1C',teal:'#1C9AB3',violet:'#8A6AD9'};
+  var KW=[[/risk|contraind|warn|danger|hazard|complication|safety|red flag|alarm|trouble/i,'red'],
+          [/drug|medic|intervention|treatment|dose|dosing|programm/i,'amber'],
+          [/history|findings|reference|notes|logic|reading|bedside|explain/i,'teal']];
+  var CYC=['blue','green','violet','teal'];
+  var SEL="section.panel",HEAD=".panel-head";
+  function paint(){
+    var i=0,prev=null;
+    document.querySelectorAll(SEL).forEach(function(b){
+      if(b.closest('[role=dialog],dialog,.modal,.zcl-modal,.zcl-back,.sheet-doc,.sheet-bar'))return;
+      if(b.parentElement&&b.parentElement.closest(SEL))return;
+      var h=b.querySelector(HEAD)||b.querySelector('h1,h2,h3,h4'),tx=(h?h.textContent:b.textContent.slice(0,60))||'',k=null;
+      for(var j=0;j<KW.length;j++)if(KW[j][0].test(tx)){k=KW[j][1];break;}
+      if(!k||(k===prev&&k!=='red'&&k!=='amber')){k=CYC[i++%CYC.length];if(k===prev)k=CYC[i++%CYC.length];}
+      prev=k;
+      if(b.dataset.zk!==k){b.dataset.zk=k;b.style.setProperty('--zk',P[k]);}
+    });
+  }
+  var q=0;function later(){if(q)return;q=1;requestAnimationFrame(function(){q=0;paint();});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint);else paint();
+  new MutationObserver(later).observe(document.body,{childList:true,subtree:true});
+})();
+</script>

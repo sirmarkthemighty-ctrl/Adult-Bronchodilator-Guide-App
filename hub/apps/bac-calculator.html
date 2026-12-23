@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ethanol Load Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  --ground:#F2F3F0; --surface:#FFFFFF; --surface-2:#EAEBE6; --surface-3:#E0E2DB;
+  --ink:#1A1814; --ink-2:#524E45; --ink-3:#7C776C;
+  --rule:#DBDCD4; --rule-2:#BFC1B7;
+  --acc:#8A5712; --acc-wash:#F4EBDD; --acc-line:#E2CFAE;
+  --on-accent:#FFFFFF;
+  --s0:#0B7045; --s0-wash:#E4F1E9; --s0-line:#BCDCCA;
+  --s1:#8D6100; --s1-wash:#F7EFDB; --s1-line:#E5D3AA;
+  --s2:#A9541B; --s2-wash:#F8EBE1; --s2-line:#E9CDB6;
+  --s3:#AC2229; --s3-wash:#FAE9E9; --s3-line:#EBC4C5;
+  --s4:#7B1418; --s4-wash:#F3DEDF; --s4-line:#DDB3B5;
+  --shadow:0 1px 2px rgba(26,24,20,.06);
+  --mono:"IBM Plex Mono","IBM Plex Sans Thai",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"IBM Plex Sans","IBM Plex Sans Thai",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans","IBM Plex Sans Thai",-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --ground:#12110E; --surface:#1A1915; --surface-2:#22211C; --surface-3:#2B2A23;
+    --ink:#F0EEE8; --ink-2:#AEA99C; --ink-3:#847F73;
+    --rule:#2C2B24; --rule-2:#413F36;
+    --acc:#DCA24E; --acc-wash:#2E2313; --acc-line:#4E3C1C;
+    --on-accent:#12110E;
+    --s0:#45C585; --s0-wash:#102C1E; --s0-line:#1F4A33;
+    --s1:#E0A93C; --s1-wash:#2E2412; --s1-line:#50401B;
+    --s2:#EA9059; --s2-wash:#301F13; --s2-line:#54371F;
+    --s3:#EE7A76; --s3-wash:#301715; --s3-line:#522522;
+    --s4:#F0908C; --s4-wash:#3A1614; --s4-line:#5E2320;
+    --shadow:0 1px 2px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --ground:#12110E; --surface:#1A1915; --surface-2:#22211C; --surface-3:#2B2A23;
+  --ink:#F0EEE8; --ink-2:#AEA99C; --ink-3:#847F73;
+  --rule:#2C2B24; --rule-2:#413F36;
+  --acc:#DCA24E; --acc-wash:#2E2313; --acc-line:#4E3C1C;
+  --on-accent:#12110E;
+  --s0:#45C585; --s0-wash:#102C1E; --s0-line:#1F4A33;
+  --s1:#E0A93C; --s1-wash:#2E2412; --s1-line:#50401B;
+  --s2:#EA9059; --s2-wash:#301F13; --s2-line:#54371F;
+  --s3:#EE7A76; --s3-wash:#301715; --s3-line:#522522;
+  --s4:#F0908C; --s4-wash:#3A1614; --s4-line:#5E2320;
+  --shadow:0 1px 2px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:30px 20px 64px;display:flex;flex-direction:column;gap:26px}
+h1,h2,h3{font-family:var(--cond);font-weight:700;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:34px;line-height:1.08}
+h2{font-size:20px;line-height:1.2}
+h3{font-size:15px;line-height:1.3}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
+
+.mast{display:flex;flex-direction:column;gap:9px;padding-bottom:22px;border-bottom:1px solid var(--rule)}
+.mast-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.seg.sm button{flex:0 0 auto;padding:5px 10px;font-size:11.5px;min-width:34px}
+.seg.sm #thL,.seg.sm #thD{font-size:13px;line-height:1.1}
+
+/* Thai needs more leading than Latin, and tracked-out uppercase does not apply to it */
+:root[lang=th] body{line-height:1.72}
+:root[lang=th] .eyebrow,:root[lang=th] .seg-lab,:root[lang=th] .res .k,:root[lang=th] .f span.k,:root[lang=th] .tag,:root[lang=th] .pill{letter-spacing:.02em}
+:root[lang=th] h1{line-height:1.25}
+:root[lang=th] h2,:root[lang=th] h3{line-height:1.4}
+.mast .sub{color:var(--ink-2);max-width:66ch}
+.byline{font-size:13.5px;color:var(--ink-3)}
+.byline b{color:var(--ink-2);font-weight:600}
+
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 18px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.panel-body{padding:18px;display:flex;flex-direction:column;gap:18px}
+
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+@media (max-width:860px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.controls{grid-template-columns:1fr}}
+.ctl{display:flex;flex-direction:column;gap:8px}
+.ctl label{font-size:13px;font-weight:600;color:var(--ink-2)}
+.stepper{display:flex;align-items:stretch;border:1px solid var(--rule-2);border-radius:7px;overflow:hidden;background:var(--surface)}
+.stepper button{width:31px;flex:none;border:0;background:var(--surface-2);color:var(--ink-2);font-family:var(--mono);font-size:15px;cursor:pointer;line-height:1;padding:0}
+.stepper button:hover{background:var(--surface-3);color:var(--ink)}
+.stepper input{width:100%;min-width:0;border:0;border-left:1px solid var(--rule);border-right:1px solid var(--rule);background:transparent;color:var(--ink);font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:16px;font-weight:600;text-align:center;padding:7px 2px;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.unit{font-family:var(--mono);font-size:11px;color:var(--ink-3);padding:0 8px;display:flex;align-items:center;background:var(--surface-2);border-left:1px solid var(--rule);white-space:nowrap}
+.hint{font-size:12px;color:var(--ink-3)}
+.seg-wrap{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.seg-lab{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
+.seg{display:flex;border:1px solid var(--rule-2);border-radius:7px;overflow:hidden}
+.seg button{flex:1 1 0;border:0;background:var(--surface);color:var(--ink-2);font-family:var(--mono);font-size:12px;padding:8px 9px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--on-accent);font-weight:600}
+select{width:100%;border:1px solid var(--rule-2);border-radius:7px;background:var(--surface);color:var(--ink);font-family:var(--sans);font-size:14px;padding:8px 9px}
+input[type=text]{width:100%;border:1px solid var(--rule-2);border-radius:7px;background:var(--surface);color:var(--ink);font-family:var(--sans);font-size:14px;padding:8px 9px}
+
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.preset{border:1px solid var(--rule-2);background:var(--surface);color:var(--ink-2);font-family:var(--sans);font-size:13px;font-weight:500;padding:7px 12px;border-radius:999px;cursor:pointer}
+.preset:hover{background:var(--acc-wash);border-color:var(--acc-line);color:var(--ink)}
+.preset.add{background:var(--surface-2);font-family:var(--mono);font-size:12px}
+.preset .abv{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+
+.empty{text-align:center;padding:26px 16px;border:1px dashed var(--rule-2);border-radius:9px;color:var(--ink-3);font-size:13.5px;background:var(--surface-2)}
+.rows{display:flex;flex-direction:column;gap:10px}
+.row{border:1px solid var(--rule);border-radius:9px;background:var(--surface-2);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.row-grid{display:grid;grid-template-columns:minmax(0,3fr) 92px 92px minmax(0,2.4fr) auto;gap:10px;align-items:end}
+@media (max-width:760px){
+  .row-grid{grid-template-columns:1fr 1fr auto;gap:9px}
+  .row-grid .f-name{grid-column:1 / -1}
+  .row-grid .f-unit{grid-column:1 / 3}
+  .row-grid .f-del{grid-column:3 / 4;align-self:end}
+}
+.f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.f span.k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.del{border:1px solid var(--rule-2);background:var(--surface);color:var(--ink-3);border-radius:7px;padding:9px 11px;cursor:pointer;font-size:13px;line-height:1.35;white-space:nowrap}
+.del:hover{color:var(--s3);border-color:var(--s3-line);background:var(--s3-wash)}
+.row-read{display:flex;flex-wrap:wrap;gap:14px;padding-top:9px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.row-read b{color:var(--ink);font-weight:600}
+
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border-radius:8px;overflow:hidden;border:1px solid var(--rule)}
+@media (max-width:760px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.res{grid-template-columns:1fr}}
+.res>div{background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.res .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3)}
+.res .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:27px;font-weight:600;line-height:1.25}
+.res .v .u{font-size:12.5px;font-weight:500;color:var(--ink-3);font-family:var(--sans)}
+.res .n{font-size:12px;color:var(--ink-3);line-height:1.4}
+
+.verdict{display:flex;flex-direction:column;gap:12px;padding:15px 17px;border-radius:9px;border:1px solid}
+.verdict .line1{display:flex;align-items:baseline;gap:11px;flex-wrap:wrap}
+.pill{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;color:var(--on-accent);white-space:nowrap}
+.verdict .msg{font-size:13.5px;font-weight:500;flex:1 1 260px;min-width:0}
+.v0{background:var(--s0-wash);border-color:var(--s0-line)} .v0 .pill{background:var(--s0)} .v0 .msg{color:var(--s0)}
+.v1{background:var(--s1-wash);border-color:var(--s1-line)} .v1 .pill{background:var(--s1)} .v1 .msg{color:var(--s1)}
+.v2{background:var(--s2-wash);border-color:var(--s2-line)} .v2 .pill{background:var(--s2)} .v2 .msg{color:var(--s2)}
+.v3{background:var(--s3-wash);border-color:var(--s3-line)} .v3 .pill{background:var(--s3)} .v3 .msg{color:var(--s3)}
+.v4{background:var(--s4-wash);border-color:var(--s4-line)} .v4 .pill{background:var(--s4)} .v4 .msg{color:var(--s4)}
+
+.scale{display:flex;flex-direction:column;gap:7px}
+.scale-wrap{position:relative;padding-top:18px}
+.bands{display:flex;height:26px;border-radius:5px;overflow:hidden;border:1px solid var(--rule)}
+.bands i{display:block;opacity:.34}
+.bands i.on{opacity:1}
+.mark{position:absolute;top:13px;bottom:-5px;width:2px;background:var(--ink);transition:left .22s ease}
+.mark span{position:absolute;top:-16px;transform:translateX(-50%);font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+.ticks{display:flex;font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.ticks span{text-align:center}
+@media (max-width:640px){.ticks .t-min{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.mark{transition:none}}
+
+figure{margin:0;display:flex;flex-direction:column;gap:10px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:12.5px;color:var(--ink-3);max-width:74ch}
+.svg-scroll{overflow-x:auto}
+.svg-scroll svg{min-width:460px}
+
+.work{display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:13px;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--rule);border-radius:8px;padding:14px 16px}
+.work .step{display:flex;gap:11px}
+.work .step i{font-style:normal;color:var(--ink-3);min-width:13px}
+.work b{color:var(--ink);font-weight:600}
+
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:680px){.notes{grid-template-columns:1fr}}
+.note{display:flex;flex-direction:column;gap:5px}
+.note p{font-size:13.5px;color:var(--ink-2)}
+.note .hd{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:4px;border:1px solid;white-space:nowrap}
+.tag.ok{color:var(--s0);background:var(--s0-wash);border-color:var(--s0-line)}
+.tag.mid{color:var(--s1);background:var(--s1-wash);border-color:var(--s1-line)}
+.tag.hi{color:var(--s3);background:var(--s3-wash);border-color:var(--s3-line)}
+.copy{border:1px solid var(--rule-2);background:var(--surface);color:var(--ink-2);font-family:var(--mono);font-size:11.5px;padding:6px 11px;border-radius:6px;cursor:pointer}
+.copy:hover{background:var(--surface-2);color:var(--ink)}
+footer{font-size:12px;color:var(--ink-3);border-top:1px solid var(--rule);padding-top:16px;max-width:82ch;display:flex;flex-direction:column;gap:6px}
+
+/* running total, pinned to the bottom of the phone screen */
+.dock{display:none}
+.dock[hidden]{display:none !important}   /* the media query below would otherwise win over [hidden] */
+.dock button{width:100%;border:0;border-top:3px solid var(--acc);background:var(--surface);color:var(--ink);
+  padding:10px 15px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:baseline;gap:8px;cursor:pointer;font-family:var(--mono);text-align:left;
+  box-shadow:0 -2px 12px rgba(0,0,0,.12)}
+.dock .dv{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;flex:none}
+.dock .du{font-size:11px;color:var(--ink-3);flex:none}
+.dock .dn{font-size:11px;color:var(--ink-2);flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dock .dgo{font-size:11px;font-weight:600;color:var(--acc);flex:none;white-space:nowrap}
+.dock.d0 button{border-top-color:var(--s0)} .dock.d0 .dv{color:var(--s0)}
+.dock.d1 button{border-top-color:var(--s1)} .dock.d1 .dv{color:var(--s1)}
+.dock.d2 button{border-top-color:var(--s2)} .dock.d2 .dv{color:var(--s2)}
+.dock.d3 button{border-top-color:var(--s3)} .dock.d3 .dv{color:var(--s3)}
+.dock.d4 button{border-top-color:var(--s4)} .dock.d4 .dv{color:var(--s4)}
+
+@media (max-width:760px){
+  body{-webkit-text-size-adjust:100%}
+  .wrap{padding:20px 14px 34px;gap:18px}
+  h1{font-size:27px}
+  h2{font-size:18px}
+  .mast{gap:7px;padding-bottom:18px}
+  .panel-head{padding:12px 14px;gap:9px}
+  .panel-body{padding:14px;gap:16px}
+  .panel-head .seg-wrap{width:100%;gap:7px}
+  .panel-head .seg{width:100%}
+  .panel-head .copy{width:100%;padding:9px 11px;font-size:12px}
+  select,input[type=text]{font-size:16px;padding:9px}      /* 16px keeps iOS from zooming on focus */
+  .stepper button{width:46px;font-size:19px}
+  .stepper input{font-size:16px;padding:9px 2px}
+  .seg button{padding:10px 8px}
+  .preset{padding:9px 13px;font-size:13.5px}
+  .del{padding:11px 12px}
+  .row{padding:11px 12px;gap:9px}
+  .row-read{gap:12px}
+  .verdict{padding:13px 14px}
+  .work{font-size:12px;padding:12px 13px;gap:7px}
+  .notes{gap:16px}
+  .dock{display:block;position:fixed;left:0;right:0;bottom:0;z-index:20}
+  body{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:520px){
+  .res>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:12px 14px}
+  .res .k{grid-column:1;grid-row:1}
+  .res .v{grid-column:2;grid-row:1;font-size:23px;text-align:right}
+  .res .n{grid-column:1 / -1;grid-row:2}
+  .svg-scroll svg{min-width:0}
+  figcaption{font-size:12px}
+}
+</style>
+
+<script>
+/* restore the saved theme before first paint, so a dark phone does not flash white */
+try {
+  var _m = localStorage.getItem("bac.theme");
+  if(_m === "light" || _m === "dark") document.documentElement.setAttribute("data-theme", _m);
+  var _l = localStorage.getItem("bac.lang");
+  if(_l === "th" || _l === "en") document.documentElement.setAttribute("lang", _l);
+} catch(e){}
+</script>
+
+<div class="wrap">
+
+  <header class="mast">
+    <div class="mast-top">
+      <p class="eyebrow" data-i18n="mast.eyebrow"></p>
+      <div class="tools">
+        <div class="seg sm" role="group" id="langSeg">
+          <button type="button" id="lgEn" aria-pressed="true">EN</button>
+          <button type="button" id="lgTh" aria-pressed="false">ไทย</button>
+        </div>
+        <div class="seg sm" role="group" id="themeSeg">
+          <button type="button" id="thL" aria-pressed="false" data-i18n-aria="theme.light" title="Light">☀</button>
+          <button type="button" id="thD" aria-pressed="false" data-i18n-aria="theme.dark" title="Dark">☾</button>
+          <button type="button" id="thA" aria-pressed="true" data-i18n-aria="theme.auto" data-i18n="theme.autoShort">Auto</button>
+        </div>
+      </div>
+    </div>
+    <h1 data-i18n="mast.title"></h1>
+    <p class="byline"><span data-i18n="mast.madeBy"></span> <b>Warodom Phaenthong, M.D.</b></p>
+    <p class="sub" data-i18n="mast.sub"></p>
+  </header>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2 data-i18n="p1.title"></h2>
+      <p class="eyebrow" data-i18n="p1.eyebrow"></p>
+    </div>
+    <div class="panel-body">
+      <div class="controls">
+        <div class="ctl">
+          <label for="wKg" data-i18n="p1.weight"></label>
+          <div class="stepper">
+            <button type="button" data-step="w:-1" data-i18n-aria="p1.weightDown">&minus;</button>
+            <input id="wKg" type="number" min="20" max="250" step="1" value="70" inputmode="decimal">
+            <span class="unit">kg</span>
+            <button type="button" data-step="w:1" data-i18n-aria="p1.weightUp">+</button>
+          </div>
+          <p class="hint" data-i18n="p1.weightHint"></p>
+        </div>
+
+        <div class="ctl">
+          <label id="sexLab" data-i18n="p1.sex"></label>
+          <div class="seg" role="group" aria-labelledby="sexLab">
+            <button type="button" id="sexM" aria-pressed="true" data-i18n="p1.male"></button>
+            <button type="button" id="sexF" aria-pressed="false" data-i18n="p1.female"></button>
+          </div>
+          <p class="hint" data-i18n="p1.sexHint"></p>
+        </div>
+
+        <div class="ctl">
+          <label for="hrs" data-i18n="p1.time"></label>
+          <div class="stepper">
+            <button type="button" data-step="h:-0.5" data-i18n-aria="p1.timeDown">&minus;</button>
+            <input id="hrs" type="number" min="0" max="48" step="0.5" value="2" inputmode="decimal">
+            <span class="unit">h</span>
+            <button type="button" data-step="h:0.5" data-i18n-aria="p1.timeUp">+</button>
+          </div>
+          <p class="hint" data-i18n="p1.timeHint"></p>
+        </div>
+
+        <div class="ctl">
+          <label id="betaLab" data-i18n="p1.beta"></label>
+          <div class="seg" role="group" aria-labelledby="betaLab">
+            <button type="button" id="b010" aria-pressed="false">0.010</button>
+            <button type="button" id="b015" aria-pressed="true">0.015</button>
+            <button type="button" id="b025" aria-pressed="false">0.025</button>
+          </div>
+          <p class="hint" data-i18n="p1.betaHint"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2 data-i18n="p2.title"></h2>
+      <div class="seg-wrap">
+        <span class="seg-lab" data-i18n="p2.sdLabel"></span>
+        <div class="seg" role="group" data-i18n-aria="p2.sdAria">
+          <button type="button" id="sd14" aria-pressed="true">US 14 g</button>
+          <button type="button" id="sd10" aria-pressed="false">EU 10 g</button>
+          <button type="button" id="sd8" aria-pressed="false">UK 8 g</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div>
+        <p class="eyebrow" style="margin-bottom:9px" data-i18n="p2.quickAdd"></p>
+        <div class="presets" id="presets"></div>
+      </div>
+      <div class="rows" id="rows"></div>
+      <div class="res">
+        <div>
+          <span class="k" data-i18n="t.load"></span>
+          <span class="v" id="tGrams">0<span class="u"> g</span></span>
+          <span class="n" data-i18n="t.loadNote"></span>
+        </div>
+        <div>
+          <span class="k" data-i18n="t.std"></span>
+          <span class="v" id="tStd">0.0</span>
+          <span class="n" id="tStdNote"></span>
+        </div>
+        <div>
+          <span class="k" data-i18n="t.vol"></span>
+          <span class="v" id="tVol">0<span class="u"> ml</span></span>
+          <span class="n" data-i18n="t.volNote"></span>
+        </div>
+        <div>
+          <span class="k" data-i18n="t.daily"></span>
+          <span class="v" id="tDaily">0<span class="u"> g/day</span></span>
+          <span class="n" id="tDailyNote"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="estimate">
+    <div class="panel-head">
+      <h2 data-i18n="p3.title"></h2>
+      <button type="button" class="copy" id="copyBtn" data-i18n="p3.copy"></button>
+    </div>
+    <div class="panel-body">
+      <div class="verdict v0" id="verdict">
+        <div class="line1">
+          <span class="pill" id="vPill">No alcohol</span>
+          <span class="msg" id="vMsg">Nothing entered yet.</span>
+        </div>
+        <div class="scale">
+          <div class="scale-wrap">
+            <div class="bands" id="bands"></div>
+            <div class="mark" id="mark" style="left:0%"><span id="markLab">0.000</span></div>
+          </div>
+          <div class="ticks" id="ticks"></div>
+        </div>
+      </div>
+
+      <div class="res">
+        <div>
+          <span class="k" data-i18n="r.bac"></span>
+          <span class="v" id="rBac">0.000<span class="u"> g/dL</span></span>
+          <span class="n" id="rBacNote"></span>
+        </div>
+        <div>
+          <span class="k" data-i18n="r.same"></span>
+          <span class="v" id="rMg">0<span class="u"> mg/dL</span></span>
+          <span class="n" id="rSerum"></span>
+        </div>
+        <div>
+          <span class="k" data-i18n="r.molar"></span>
+          <span class="v" id="rMm">0.0<span class="u"> mmol/L</span></span>
+          <span class="n" id="rOsm"></span>
+        </div>
+        <div>
+          <span class="k" data-i18n="r.zero"></span>
+          <span class="v" id="rSober">&mdash;</span>
+          <span class="n" id="rSoberNote"></span>
+        </div>
+      </div>
+
+      <figure>
+        <div class="svg-scroll"><div id="chart"></div></div>
+        <figcaption id="chartCap" data-i18n="p3.cap"></figcaption>
+      </figure>
+
+      <div class="work" id="work"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2 data-i18n="p4.title"></h2>
+      <p class="eyebrow" data-i18n="p4.eyebrow"></p>
+    </div>
+    <div class="panel-body">
+      <div class="notes">
+        <div class="note">
+          <div class="hd"><h3 data-i18n="n1.h"></h3><span class="tag mid" data-i18n="n1.tag"></span></div>
+          <p data-i18n="n1.p"></p>
+        </div>
+        <div class="note">
+          <div class="hd"><h3 data-i18n="n2.h"></h3><span class="tag hi" data-i18n="n2.tag"></span></div>
+          <p data-i18n="n2.p"></p>
+        </div>
+        <div class="note">
+          <div class="hd"><h3 data-i18n="n3.h"></h3><span class="tag hi" data-i18n="n3.tag"></span></div>
+          <p data-i18n="n3.p"></p>
+        </div>
+        <div class="note">
+          <div class="hd"><h3 data-i18n="n4.h"></h3><span class="tag ok" data-i18n="n4.tag"></span></div>
+          <p data-i18n="n4.p"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p data-i18n="foot.formula"></p>
+    <p data-i18n="foot.disclaimer"></p>
+  </footer>
+
+</div>
+
+<div class="dock d0" id="dock" hidden>
+  <button type="button" id="dockBtn" data-i18n-aria="dock.aria">
+    <span class="dv" id="dockBac">0.000</span>
+    <span class="du">g/dL</span>
+    <span class="dn" id="dockNote"></span>
+    <span class="dgo" data-i18n="dock.go"></span>
+  </button>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- strings ---------- */
+  var I18N = {
+    en: {
+      "mast.eyebrow":"Widmark estimate · intake history · bedside teaching",
+      "mast.title":"Ethanol Load Calculator",
+      "mast.madeBy":"Made by",
+      "mast.sub":"Turn a drinking history taken in real-world containers — pegs, cans, pints, soju shots, a bottle of whisky — into grams of ethanol, standard drinks, and an estimated blood alcohol concentration. Built for the history that actually gets taken in clinic, where nobody reports their intake in grams.",
+      "theme.light":"Light theme","theme.dark":"Dark theme","theme.auto":"Match the system theme","theme.autoShort":"AUTO",
+
+      "p1.title":"Patient parameters","p1.eyebrow":"Widmark inputs",
+      "p1.weight":"Body weight","p1.weightHint":"Total body weight, not lean mass.",
+      "p1.weightDown":"Decrease weight","p1.weightUp":"Increase weight",
+      "p1.sex":"Biological sex","p1.male":"Male · 0.68","p1.female":"Female · 0.55",
+      "p1.sexHint":"r is the volume of distribution — body water as a fraction of weight.",
+      "p1.time":"Time since first drink","p1.timeHint":"Elimination runs from this point onward.",
+      "p1.timeDown":"Decrease hours","p1.timeUp":"Increase hours",
+      "p1.beta":"Elimination rate β","p1.betaHint":"g/dL per hour. Naive drinker → typical → induced by chronic use.",
+
+      "p2.title":"Alcohol intake history","p2.sdLabel":"1 standard drink =",
+      "p2.sdAria":"Grams of ethanol in one standard drink","p2.quickAdd":"Quick add",
+      "sd.14":"US / NIAAA","sd.10":"European / EASL","sd.8":"UK unit",
+
+      "preset.beer_can":"Beer (can)","preset.beer_pint":"Beer (US pint)","preset.wine_glass":"Wine (glass)",
+      "preset.wine_bottle":"Wine (bottle)","preset.whisky_peg":"Whisky (peg)","preset.soju":"Soju (shot)",
+      "preset.custom":"+ Custom drink","drink.custom":"Custom drink",
+
+      "unit.ml":"Millilitres (ml)","unit.oz":"Fluid ounces (oz)","unit.shot":"Peg / shot (45 ml)",
+      "unit.soju":"Soju shot (50 ml)","unit.glass":"Wine glass (150 ml)","unit.go":"Sake go / tokkuri (180 ml)",
+      "unit.can":"Can (330 ml)","unit.pintus":"US pint (473 ml)","unit.pintuk":"UK pint (568 ml)","unit.bottle":"Bottle (750 ml)",
+
+      "row.drink":"Drink","row.qty":"Qty","row.abv":"ABV","row.unit":"Unit","row.remove":"Remove",
+      "row.nameAria":"Drink name","row.qtyAria":"Quantity","row.abvAria":"Alcohol by volume, percent",
+      "row.unitAria":"Unit","row.removeAria":"Remove {name}",
+      "row.read":"volume <b>{ml} ml</b><span>ethanol <b>{g} g</b></span><span>= <b>{s}</b> standard drinks</span>",
+      "rows.empty":"No drinks yet. Add from the presets above, or start a custom drink and set the volume and ABV yourself.",
+
+      "t.load":"Ethanol load","t.loadNote":"Pure ethanol, all drinks combined.",
+      "t.std":"Standard drinks","t.stdNote":"At {g} g per standard drink ({src}).",
+      "t.vol":"Total volume","t.volNote":"Liquid, not ethanol.",
+      "t.daily":"As a daily habit","t.dailyIdle":"If this were a typical day.",
+      "t.dailyOver":"Above the {g} g/day mark where liver risk climbs steeply.",
+      "t.dailyUnder":"Under the {g} g/day mark for liver risk, sustained.",
+
+      "p3.title":"Estimated blood alcohol","p3.copy":"Copy the note line","p3.copied":"Copied","p3.copyFail":"Press Ctrl+C",
+      "p3.cap":"Widmark treats the whole dose as absorbed at time zero, then falls at a fixed rate — zero-order kinetics. A real curve rises over 30–90 minutes first, and food flattens that rise.",
+
+      "band.none":"No alcohol","band.nothing":"Nothing entered yet.","band.cleared":"All of it is estimated to have been cleared by {h} h.",
+      "band.0.pill":"Low","band.0.msg":"Below the usual impairment thresholds — judgement and reaction time can still be affected.",
+      "band.1.pill":"Impaired","band.1.msg":"Measurable impairment of reaction time and judgement, still under the 0.08 g/dL driving limit.",
+      "band.2.pill":"Over the limit","band.2.msg":"At or above the 0.08 g/dL legal driving limit in most jurisdictions. Expect ataxia and poor judgement.",
+      "band.3.pill":"Marked intoxication","band.3.msg":"Vomiting, ataxia, blackouts. Protect the airway, check a glucose, watch for injury.",
+      "band.4.pill":"Severe","band.4.msg":"Stupor to coma, respiratory depression, hypothermia. Airway, glucose, thiamine, consider monitored care — unless tolerance is masking it.",
+
+      "r.bac":"BAC now","r.bacNote":"Whole blood, {h} h after the first drink. Peak {p}.",
+      "r.same":"Same number","r.serum":"Serum ≈ {v} mg/dL (×1.15).",
+      "r.molar":"Molar","r.osm":"Adds ≈ {v} mOsm/kg to measured osmolality.",
+      "r.zero":"Time to zero","r.zeroNothing":"Nothing left to clear.",
+      "r.zeroUnder":"Already under 0.08 g/dL.","r.zeroTo08":"Under 0.08 g/dL in {t}, at {b}/h.",
+      "hm.h":"h","hm.m":"m",
+
+      "work.dose":"dose","work.doseVal":"{n} {drinks} → <b>{g} g</b> ethanol",
+      "work.drink":"drink","work.drinks":"drinks",
+      "work.vd":"V<sub>d</sub>","work.vdVal":"{kg} kg × 1000 × r {r} = <b>{v} g</b> body water",
+      "work.peak":"peak","work.burn":"burn-off","work.now":"now",
+
+      "chart.now":"now","chart.axis":"HOURS SINCE FIRST DRINK","chart.axisShort":"HOURS",
+      "chart.aria":"Estimated blood alcohol against time since the first drink",
+
+      "dock.go":"Estimate ↓","dock.aria":"Jump to the estimate","dock.note":"{n} {drinks} · {g} g · {s} std",
+
+      "p4.title":"Reading the number","p4.eyebrow":"GI / hepatology pearls",
+      "n1.h":"A standard drink is not a drink","n1.tag":"unit trap",
+      "n1.p":"The US (NIAAA) standard drink is <b>14 g</b> of ethanol; most European guidance, EASL included, counts <b>10 g</b>, and a UK unit is <b>8 g</b>. Three 330 ml cans of 5% lager is about 3 US standard drinks. Three US pints of 7% IPA is closer to 6. Always ask what was in the glass, and how big the glass was.",
+      "n2.h":"Thresholds for liver risk","n2.tag":"chronic",
+      "n2.p":"Risk of alcohol-related liver disease climbs steeply above roughly <b>20–30 g/day in women</b> and <b>40–50 g/day in men</b>, sustained over years. The daily-habit tile converts this session into that currency — for hepatology it is the number that belongs in the chart, not the BAC.",
+      "n3.h":"Tolerance breaks the correlation","n3.tag":"assess the patient",
+      "n3.p":"A naive drinker can be obtunded at 0.30 g/dL; a chronic drinker may be walking and conversant at 0.40. If the level is low and the patient is not, look for head injury, hypoglycaemia, sepsis, co-ingestion, or hepatic encephalopathy. If the level is high and the patient looks well, expect withdrawal as it falls.",
+      "n4.h":"Serum, whole blood, and the osmolal gap","n4.tag":"lab",
+      "n4.p":"Labs usually report <b>serum</b> ethanol, which runs about <b>1.15×</b> the whole-blood value that legal limits are written in. Ethanol also opens an osmolal gap: divide mg/dL by 3.7 for the bedside estimate. A gap much wider than ethanol alone explains should raise methanol, ethylene glycol, or isopropanol.",
+
+      "foot.formula":"Widmark: BAC (g/dL) = dose (g) ÷ (weight in kg × 1000 × r) × 100, then minus β × hours elapsed. Ethanol density 0.789 g/ml. mmol/L = mg/dL ÷ 4.61 (MW 46.07); osmolal contribution uses the /3.7 bedside convention.",
+      "foot.disclaimer":"An estimate, for teaching and for converting a drinking history into grams. It is not a measured level, it does not account for absorption time, food, vomiting, or an individual’s own kinetics, and it must never be used to decide that someone is fit to drive. A real blood level and clinical judgement come first.",
+
+      "copy.line":"Alcohol history: {std} standard drinks ({sd} g) = {g} g ethanol. Estimated whole-blood alcohol by Widmark ({kg} kg, {sex}, r {r}, beta {b}/h, {h} h since first drink): {bac} g/dL ({mg} mg/dL, {mm} mmol/L). Estimate only, not a measured level.",
+      "copy.male":"male","copy.female":"female"
+    },
+
+    th: {
+      "mast.eyebrow":"ประมาณด้วยสูตร Widmark · ประวัติการดื่ม · ใช้สอนข้างเตียง",
+      "mast.title":"เครื่องคำนวณปริมาณแอลกอฮอล์",
+      "mast.madeBy":"จัดทำโดย",
+      "mast.sub":"แปลงประวัติการดื่มที่ผู้ป่วยเล่ามาเป็นภาชนะจริง — เป๊ก กระป๋อง ไพนต์ ช็อตโซจู หรือวิสกี้ทั้งขวด — ให้เป็นกรัมของเอทานอล จำนวนดื่มมาตรฐาน และระดับแอลกอฮอล์ในเลือดโดยประมาณ ออกแบบมาเพื่อการซักประวัติจริงในคลินิก ที่ไม่มีผู้ป่วยคนไหนบอกปริมาณการดื่มมาเป็นกรัม",
+      "theme.light":"ธีมสว่าง","theme.dark":"ธีมมืด","theme.auto":"ตามการตั้งค่าของเครื่อง","theme.autoShort":"ตามระบบ",
+
+      "p1.title":"ข้อมูลผู้ป่วย","p1.eyebrow":"ตัวแปรของสูตร Widmark",
+      "p1.weight":"น้ำหนักตัว","p1.weightHint":"ใช้น้ำหนักตัวทั้งหมด ไม่ใช่มวลกายไร้ไขมัน",
+      "p1.weightDown":"ลดน้ำหนัก","p1.weightUp":"เพิ่มน้ำหนัก",
+      "p1.sex":"เพศทางชีววิทยา","p1.male":"ชาย · 0.68","p1.female":"หญิง · 0.55",
+      "p1.sexHint":"r คือปริมาตรการกระจายตัว เท่ากับสัดส่วนน้ำในร่างกายต่อน้ำหนักตัว",
+      "p1.time":"เวลาตั้งแต่แก้วแรก","p1.timeHint":"เริ่มนับการกำจัดแอลกอฮอล์จากจุดนี้",
+      "p1.timeDown":"ลดจำนวนชั่วโมง","p1.timeUp":"เพิ่มจำนวนชั่วโมง",
+      "p1.beta":"อัตราการกำจัด β","p1.betaHint":"หน่วย g/dL ต่อชั่วโมง — ผู้ที่ไม่ค่อยดื่ม → ทั่วไป → ผู้ดื่มประจำที่มีการเหนี่ยวนำเอนไซม์",
+
+      "p2.title":"ประวัติการดื่มแอลกอฮอล์","p2.sdLabel":"1 ดื่มมาตรฐาน =",
+      "p2.sdAria":"ปริมาณเอทานอลใน 1 ดื่มมาตรฐาน","p2.quickAdd":"เพิ่มอย่างรวดเร็ว",
+      "sd.14":"US / NIAAA","sd.10":"ยุโรป / EASL","sd.8":"หน่วยของ UK",
+
+      "preset.beer_can":"เบียร์ (กระป๋อง)","preset.beer_pint":"เบียร์ (ไพนต์ US)","preset.wine_glass":"ไวน์ (แก้ว)",
+      "preset.wine_bottle":"ไวน์ (ขวด)","preset.whisky_peg":"วิสกี้ (เป๊ก)","preset.soju":"โซจู (ช็อต)",
+      "preset.custom":"+ เพิ่มเอง","drink.custom":"เครื่องดื่มกำหนดเอง",
+
+      "unit.ml":"มิลลิลิตร (ml)","unit.oz":"ออนซ์ของเหลว (oz)","unit.shot":"เป๊ก / ช็อต (45 ml)",
+      "unit.soju":"ช็อตโซจู (50 ml)","unit.glass":"แก้วไวน์ (150 ml)","unit.go":"สาเก 1 โก (180 ml)",
+      "unit.can":"กระป๋อง (330 ml)","unit.pintus":"ไพนต์ US (473 ml)","unit.pintuk":"ไพนต์ UK (568 ml)","unit.bottle":"ขวด (750 ml)",
+
+      "row.drink":"เครื่องดื่ม","row.qty":"จำนวน","row.abv":"ABV","row.unit":"หน่วย","row.remove":"ลบ",
+      "row.nameAria":"ชื่อเครื่องดื่ม","row.qtyAria":"จำนวน","row.abvAria":"เปอร์เซ็นต์แอลกอฮอล์",
+      "row.unitAria":"หน่วย","row.removeAria":"ลบ {name}",
+      "row.read":"ปริมาตร <b>{ml} ml</b><span>เอทานอล <b>{g} g</b></span><span>= <b>{s}</b> ดื่มมาตรฐาน</span>",
+      "rows.empty":"ยังไม่มีเครื่องดื่ม เลือกจากปุ่มด้านบน หรือกดเพิ่มเองแล้วกำหนดปริมาตรและ ABV",
+
+      "t.load":"เอทานอลรวม","t.loadNote":"เอทานอลบริสุทธิ์รวมทุกแก้ว",
+      "t.std":"จำนวนดื่มมาตรฐาน","t.stdNote":"คิดที่ {g} g ต่อ 1 ดื่มมาตรฐาน ({src})",
+      "t.vol":"ปริมาตรรวม","t.volNote":"ปริมาตรของเหลว ไม่ใช่เอทานอล",
+      "t.daily":"ถ้าดื่มเท่านี้ทุกวัน","t.dailyIdle":"หากนี่คือปริมาณที่ดื่มในหนึ่งวันตามปกติ",
+      "t.dailyOver":"เกิน {g} g/วัน ซึ่งเป็นจุดที่ความเสี่ยงต่อโรคตับเพิ่มขึ้นชัดเจน",
+      "t.dailyUnder":"ยังไม่ถึง {g} g/วัน ที่เป็นเกณฑ์ความเสี่ยงต่อโรคตับเมื่อดื่มต่อเนื่อง",
+
+      "p3.title":"ระดับแอลกอฮอล์ในเลือดโดยประมาณ","p3.copy":"คัดลอกข้อความสำหรับบันทึก","p3.copied":"คัดลอกแล้ว","p3.copyFail":"กด Ctrl+C",
+      "p3.cap":"สูตร Widmark ถือว่าดูดซึมหมดตั้งแต่เวลาศูนย์ แล้วลดลงด้วยอัตราคงที่ (zero-order kinetics) ของจริงจะค่อย ๆ ขึ้นในช่วง 30–90 นาทีแรก และอาหารจะทำให้ขึ้นช้าลง",
+
+      "band.none":"ไม่มีแอลกอฮอล์","band.nothing":"ยังไม่ได้กรอกข้อมูล","band.cleared":"คำนวณได้ว่าถูกกำจัดหมดแล้วภายใน {h} ชม.",
+      "band.0.pill":"ต่ำ","band.0.msg":"ต่ำกว่าเกณฑ์ที่มักถือว่าเสียการทำงาน แต่การตัดสินใจและเวลาตอบสนองอาจแย่ลงได้แล้ว",
+      "band.1.pill":"เริ่มเสียการทำงาน","band.1.msg":"เวลาตอบสนองและการตัดสินใจแย่ลงอย่างวัดได้ แต่ยังต่ำกว่าเกณฑ์เมาแล้วขับที่ 0.08 g/dL",
+      "band.2.pill":"เกินเกณฑ์กฎหมาย","band.2.msg":"ถึงหรือเกิน 0.08 g/dL ซึ่งเป็นเกณฑ์เมาแล้วขับในหลายประเทศ คาดว่าจะเดินเซและตัดสินใจแย่ลง",
+      "band.3.pill":"เมาชัดเจน","band.3.msg":"อาเจียน เดินเซ ความจำขาดช่วง ระวังทางเดินหายใจ ตรวจน้ำตาลในเลือด และมองหาการบาดเจ็บ",
+      "band.4.pill":"รุนแรง","band.4.msg":"ซึมจนถึงหมดสติ กดการหายใจ อุณหภูมิกายต่ำ ดูแลทางเดินหายใจ ให้กลูโคสและไทอามีน พิจารณาเฝ้าระวังใกล้ชิด เว้นแต่ผู้ป่วยมี tolerance สูง",
+
+      "r.bac":"BAC ขณะนี้","r.bacNote":"เลือดครบส่วน ที่ {h} ชม. หลังแก้วแรก · ค่าสูงสุด {p}",
+      "r.same":"ค่าเดียวกัน","r.serum":"ซีรัม ≈ {v} mg/dL (×1.15)",
+      "r.molar":"หน่วยโมล","r.osm":"เพิ่ม osmolality ที่วัดได้ประมาณ {v} mOsm/kg",
+      "r.zero":"เวลาจนเหลือศูนย์","r.zeroNothing":"ไม่มีอะไรเหลือให้กำจัดแล้ว",
+      "r.zeroUnder":"ต่ำกว่า 0.08 g/dL แล้ว","r.zeroTo08":"จะต่ำกว่า 0.08 g/dL ในอีก {t} ที่อัตรา {b}/ชม.",
+      "hm.h":"ชม.","hm.m":"นาที",
+
+      "work.dose":"ปริมาณที่ได้รับ","work.doseVal":"{n} {drinks} → <b>{g} g</b> เอทานอล",
+      "work.drink":"แก้ว","work.drinks":"แก้ว",
+      "work.vd":"V<sub>d</sub>","work.vdVal":"{kg} kg × 1000 × r {r} = <b>{v} g</b> น้ำในร่างกาย",
+      "work.peak":"ค่าสูงสุด","work.burn":"ถูกกำจัด","work.now":"ขณะนี้",
+
+      "chart.now":"ขณะนี้","chart.axis":"ชั่วโมงหลังแก้วแรก","chart.axisShort":"ชั่วโมง",
+      "chart.aria":"กราฟระดับแอลกอฮอล์ในเลือดตามเวลาหลังแก้วแรก",
+
+      "dock.go":"ดูผล ↓","dock.aria":"ไปที่ผลการคำนวณ","dock.note":"{n} {drinks} · {g} g · {s} ดื่มมาตรฐาน",
+
+      "p4.title":"การแปลผล","p4.eyebrow":"ข้อสังเกตทาง GI / ตับ",
+      "n1.h":"หนึ่งดื่มมาตรฐานไม่เท่ากับหนึ่งแก้ว","n1.tag":"กับดักของหน่วย",
+      "n1.p":"ดื่มมาตรฐานของสหรัฐ (NIAAA) คือเอทานอล <b>14 g</b> ส่วนแนวทางของยุโรปรวมถึง EASL ส่วนใหญ่ใช้ <b>10 g</b> และ 1 unit ของ UK คือ <b>8 g</b> เบียร์ 5% กระป๋อง 330 ml สามกระป๋องคิดเป็นประมาณ 3 ดื่มมาตรฐานแบบสหรัฐ แต่ IPA 7% สามไพนต์ US ใกล้เคียง 6 เสมอ ๆ ต้องถามว่าดื่มอะไร และแก้วใหญ่แค่ไหน",
+      "n2.h":"เกณฑ์ความเสี่ยงต่อตับ","n2.tag":"การดื่มเรื้อรัง",
+      "n2.p":"ความเสี่ยงของโรคตับจากแอลกอฮอล์เพิ่มขึ้นชัดเจนเมื่อดื่มเกินประมาณ <b>20–30 g/วันในผู้หญิง</b> และ <b>40–50 g/วันในผู้ชาย</b> ต่อเนื่องเป็นปี ช่อง “ถ้าดื่มเท่านี้ทุกวัน” แปลงข้อมูลครั้งนี้ให้เป็นหน่วยนั้น — สำหรับงานโรคตับ นี่คือตัวเลขที่ควรบันทึกไว้ ไม่ใช่ค่า BAC",
+      "n3.h":"Tolerance ทำให้ระดับกับอาการไม่สัมพันธ์กัน","n3.tag":"ดูที่ตัวผู้ป่วย",
+      "n3.p":"ผู้ที่ไม่ค่อยดื่มอาจซึมตั้งแต่ 0.30 g/dL ขณะที่ผู้ดื่มประจำอาจยังเดินและพูดคุยได้ที่ 0.40 ถ้าระดับต่ำแต่ผู้ป่วยซึม ให้มองหาการบาดเจ็บที่ศีรษะ ภาวะน้ำตาลต่ำ การติดเชื้อ สารอื่นที่กินร่วม หรือ hepatic encephalopathy และถ้าระดับสูงแต่ผู้ป่วยดูปกติ ให้เตรียมรับภาวะถอนแอลกอฮอล์เมื่อระดับลดลง",
+      "n4.h":"ซีรัม เลือดครบส่วน และ osmolal gap","n4.tag":"แลป",
+      "n4.p":"ห้องแลปมักรายงานเอทานอลใน <b>ซีรัม</b> ซึ่งสูงกว่าค่าจากเลือดครบส่วนที่ใช้ในเกณฑ์กฎหมายประมาณ <b>1.15 เท่า</b> เอทานอลยังทำให้เกิด osmolal gap โดยประมาณจาก mg/dL หารด้วย 3.7 ถ้า gap กว้างกว่าที่เอทานอลอธิบายได้มาก ให้นึกถึงเมทานอล เอทิลีนไกลคอล หรือไอโซโพรพานอล",
+
+      "foot.formula":"Widmark: BAC (g/dL) = ปริมาณเอทานอล (g) ÷ (น้ำหนัก kg × 1000 × r) × 100 แล้วลบด้วย β × จำนวนชั่วโมง ความหนาแน่นเอทานอล 0.789 g/ml · mmol/L = mg/dL ÷ 4.61 (MW 46.07) ส่วน osmolal contribution ใช้ธรรมเนียมหารด้วย 3.7",
+      "foot.disclaimer":"เป็นค่าประมาณสำหรับการเรียนการสอนและสำหรับแปลงประวัติการดื่มให้เป็นกรัม ไม่ใช่ค่าที่วัดได้จริง ไม่ได้คิดเวลาการดูดซึม อาหาร การอาเจียน หรือลักษณะเฉพาะของแต่ละบุคคล และห้ามใช้ตัดสินว่าผู้ใดขับรถได้ ผลเลือดจริงและวิจารณญาณทางคลินิกต้องมาก่อนเสมอ",
+
+      "copy.line":"ประวัติการดื่ม: {std} ดื่มมาตรฐาน ({sd} g) = เอทานอล {g} g ระดับแอลกอฮอล์ในเลือดโดยประมาณด้วยสูตร Widmark ({kg} kg, {sex}, r {r}, beta {b}/ชม., {h} ชม. หลังแก้วแรก): {bac} g/dL ({mg} mg/dL, {mm} mmol/L) เป็นค่าประมาณ ไม่ใช่ผลตรวจจริง",
+      "copy.male":"ชาย","copy.female":"หญิง"
+    }
+  };
+
+  var LANG = "en";
+  function t(k){
+    var d = I18N[LANG];
+    return (d && d[k] != null) ? d[k] : (I18N.en[k] != null ? I18N.en[k] : k);
+  }
+  function fmt(k, vals){
+    var s = t(k);
+    for(var p in vals){ if(vals.hasOwnProperty(p)) s = s.split("{" + p + "}").join(vals[p]); }
+    return s;
+  }
+  function store(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function recall(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+
+  /* ---------- constants ---------- */
+  var DENSITY = 0.789;            /* g/ml, ethanol */
+  var SERUM_RATIO = 1.15;         /* serum : whole blood */
+  var MW = 4.61;                  /* mg/dL -> mmol/L */
+  var OSM = 3.7;                  /* mg/dL -> mOsm/kg, bedside convention */
+  var SCALE_MAX = 0.40;           /* g/dL, right edge of the band scale */
+
+  var UNITS = [
+    { id:"ml",     ml:1     },
+    { id:"oz",     ml:29.57 },
+    { id:"shot",   ml:45    },
+    { id:"soju",   ml:50    },
+    { id:"glass",  ml:150   },
+    { id:"go",     ml:180   },
+    { id:"can",    ml:330   },
+    { id:"pintus", ml:473   },
+    { id:"pintuk", ml:568   },
+    { id:"bottle", ml:750   }
+  ];
+
+  var PRESETS = [
+    { id:"beer_can",    emoji:"🍺", qty:1, unit:"can",    abv:5 },
+    { id:"beer_pint",   emoji:"🍻", qty:1, unit:"pintus", abv:5 },
+    { id:"wine_glass",  emoji:"🍷", qty:1, unit:"glass",  abv:12 },
+    { id:"wine_bottle", emoji:"🍾", qty:1, unit:"bottle", abv:12 },
+    { id:"whisky_peg",  emoji:"🥃", qty:1, unit:"shot",   abv:40 },
+    { id:"soju",        emoji:"🍶", qty:1, unit:"soju",   abv:20 }
+  ];
+
+  /* upper bound and colour-band class; pill and message come from the dictionary */
+  var BANDS = [
+    { max:0.05, cls:"0" },
+    { max:0.08, cls:"1" },
+    { max:0.15, cls:"2" },
+    { max:0.30, cls:"3" },
+    { max:99,   cls:"4" }
+  ];
+
+  /* ---------- state ---------- */
+  var S = { kg:70, sex:"m", hours:2, beta:0.015, sd:14 };
+  var D = [];        /* drinks */
+  var seq = 0;
+  var LAST = null;   /* most recent model, for the dock and for redraws */
+  var estVisible = false;
+
+  /* ---------- helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
+  function num(v, dflt){ var n = parseFloat(v); return isFinite(n) ? n : dflt; }
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+                    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function unitOf(id){
+    for(var i=0;i<UNITS.length;i++){ if(UNITS[i].id === id) return UNITS[i]; }
+    return UNITS[0];
+  }
+  function hm(h){
+    var H = " " + t("hm.h"), M = " " + t("hm.m");
+    if(!isFinite(h) || h <= 0) return "0" + H;
+    var n = Math.round(h * 60), hh = Math.floor(n / 60), mm = n % 60;
+    return hh ? (hh + H + (mm ? " " + mm + M : "")) : mm + M;
+  }
+
+  /* ---------- model ---------- */
+  function model(){
+    var grams = 0, vol = 0, i, d, u, q, a, g, v;
+    var each = [];
+    for(i=0;i<D.length;i++){
+      d = D[i];
+      u = unitOf(d.unit);
+      q = Math.max(0, num(d.qty, 0));
+      a = clamp(num(d.abv, 0), 0, 100);
+      v = q * u.ml;
+      g = v * (a / 100) * DENSITY;
+      grams += g; vol += v;
+      each.push({ id:d.id, ml:v, g:g });
+    }
+    var kg    = Math.max(1, num(S.kg, 70));
+    var hours = Math.max(0, num(S.hours, 0));
+    var r     = S.sex === "m" ? 0.68 : 0.55;
+    var peak  = (grams / (kg * 1000 * r)) * 100;
+    var bac   = Math.max(0, peak - S.beta * hours);
+
+    return {
+      each:each, grams:grams, vol:vol, std:grams / S.sd,
+      kg:kg, r:r, hours:hours, peak:peak, bac:bac,
+      mg: bac * 1000,
+      toZero: S.beta > 0 ? bac / S.beta : 0,
+      to08:   S.beta > 0 ? Math.max(0, (bac - 0.08) / S.beta) : 0
+    };
+  }
+
+  function bandIndex(bac){
+    for(var i=0;i<BANDS.length;i++){ if(bac < BANDS[i].max) return i; }
+    return BANDS.length - 1;
+  }
+
+  /* ---------- static chrome ---------- */
+  function buildPresets(){
+    var html = PRESETS.map(function(p, i){
+      return '<button type="button" class="preset" data-preset="' + i + '">' +
+             p.emoji + " " + esc(t("preset." + p.id)) +
+             ' <span class="abv">' + p.abv + "%</span></button>";
+    });
+    html.push('<button type="button" class="preset add" data-preset="custom">' + esc(t("preset.custom")) + "</button>");
+    $("presets").innerHTML = html.join("");
+  }
+
+  function buildScale(){
+    var lo = 0, bands = [], ticks = [], i, w;
+    for(i=0;i<BANDS.length;i++){
+      var hi = Math.min(BANDS[i].max, SCALE_MAX);
+      w = ((hi - lo) / SCALE_MAX) * 100;
+      bands.push('<i data-band="' + i + '" style="width:' + w + '%;background:var(--s' + BANDS[i].cls + ')"></i>');
+      ticks.push('<span class="' + (i === 0 ? "t-min" : "") + '" style="width:' + w + '%;text-align:right">' +
+                 (i === BANDS.length - 1 ? "0.40+" : hi.toFixed(2)) + "</span>");
+      lo = hi;
+    }
+    $("bands").innerHTML = bands.join("");
+    $("ticks").innerHTML = ticks.join("");
+  }
+
+  /* ---------- drink rows (structure only) ---------- */
+  function buildRows(){
+    if(!D.length){
+      $("rows").innerHTML = '<div class="empty">' + esc(t("rows.empty")) + "</div>";
+      return;
+    }
+    var opts = UNITS.map(function(u){
+      return '<option value="' + u.id + '">' + esc(t("unit." + u.id)) + "</option>";
+    }).join("");
+
+    $("rows").innerHTML = D.map(function(d){
+      return '<div class="row" data-id="' + d.id + '">' +
+        '<div class="row-grid">' +
+          '<div class="f f-name"><span class="k">' + esc(t("row.drink")) + "</span>" +
+            '<input type="text" data-f="name" value="' + esc(d.name) + '" aria-label="' + esc(t("row.nameAria")) + '"></div>' +
+          '<div class="f"><span class="k">' + esc(t("row.qty")) + "</span>" +
+            '<div class="stepper"><input type="number" data-f="qty" value="' + d.qty + '" step="0.5" min="0" inputmode="decimal" aria-label="' + esc(t("row.qtyAria")) + '"></div></div>' +
+          '<div class="f"><span class="k">' + esc(t("row.abv")) + "</span>" +
+            '<div class="stepper"><input type="number" data-f="abv" value="' + d.abv + '" step="0.5" min="0" max="100" inputmode="decimal" aria-label="' + esc(t("row.abvAria")) + '"><span class="unit">%</span></div></div>' +
+          '<div class="f f-unit"><span class="k">' + esc(t("row.unit")) + "</span>" +
+            '<select data-f="unit" aria-label="' + esc(t("row.unitAria")) + '">' + opts + "</select></div>" +
+          '<div class="f f-del"><button type="button" class="del" data-del="1" aria-label="' +
+            esc(fmt("row.removeAria", { name:d.name })) + '">' + esc(t("row.remove")) + "</button></div>" +
+        "</div>" +
+        '<div class="row-read" id="rd' + d.id + '"></div>' +
+      "</div>";
+    }).join("");
+
+    /* selects cannot carry their value through an attribute string reliably */
+    D.forEach(function(d){
+      var row = $("rows").querySelector('[data-id="' + d.id + '"]');
+      if(row) row.querySelector('[data-f="unit"]').value = d.unit;
+    });
+  }
+
+  /* ---------- render (numbers only, never touches focus) ---------- */
+  function render(){
+    var m = model();
+
+    /* per-drink readouts */
+    m.each.forEach(function(e){
+      var el = $("rd" + e.id);
+      if(!el) return;
+      el.innerHTML = fmt("row.read", {
+        ml: Math.round(e.ml), g: e.g.toFixed(1), s: (e.g / S.sd).toFixed(1)
+      });
+    });
+
+    /* intake totals */
+    $("tGrams").innerHTML = m.grams.toFixed(1) + '<span class="u"> g</span>';
+    $("tStd").textContent = m.std.toFixed(1);
+    $("tStdNote").textContent = fmt("t.stdNote", { g:S.sd, src:t("sd." + S.sd) });
+    $("tVol").innerHTML = Math.round(m.vol) + '<span class="u"> ml</span>';
+    $("tDaily").innerHTML = m.grams.toFixed(0) + '<span class="u"> g/day</span>';
+
+    var limit = S.sex === "m" ? 40 : 20;
+    $("tDailyNote").textContent = m.grams === 0
+      ? t("t.dailyIdle")
+      : fmt(m.grams >= limit ? "t.dailyOver" : "t.dailyUnder", { g:limit });
+
+    /* verdict */
+    var i = bandIndex(m.bac), b = BANDS[i];
+    var v = $("verdict");
+    v.className = "verdict v" + (m.bac === 0 ? "0" : b.cls);
+    $("vPill").textContent = m.bac === 0 ? t("band.none") : t("band." + b.cls + ".pill");
+    $("vMsg").textContent = m.bac === 0
+      ? (m.grams === 0 ? t("band.nothing") : fmt("band.cleared", { h:m.hours.toFixed(1) }))
+      : t("band." + b.cls + ".msg");
+
+    var pct = clamp(m.bac / SCALE_MAX, 0, 1) * 100;
+    $("mark").style.left = pct + "%";
+    $("markLab").textContent = m.bac.toFixed(3);
+    $("markLab").style.transform = pct > 88 ? "translateX(-100%)" : (pct < 6 ? "translateX(0)" : "translateX(-50%)");
+    Array.prototype.forEach.call($("bands").children, function(el, idx){
+      if(m.bac > 0 && idx === i) el.className = "on"; else el.className = "";
+    });
+
+    /* results */
+    $("rBac").innerHTML = m.bac.toFixed(3) + '<span class="u"> g/dL</span>';
+    $("rBacNote").textContent = fmt("r.bacNote", { h:m.hours.toFixed(1), p:m.peak.toFixed(3) });
+    $("rMg").innerHTML = Math.round(m.mg) + '<span class="u"> mg/dL</span>';
+    $("rSerum").textContent = fmt("r.serum", { v:Math.round(m.mg * SERUM_RATIO) });
+    $("rMm").innerHTML = (m.mg / MW).toFixed(1) + '<span class="u"> mmol/L</span>';
+    $("rOsm").textContent = fmt("r.osm", { v:Math.round(m.mg / OSM) });
+    $("rSober").textContent = m.bac === 0 ? "—" : hm(m.toZero);
+    $("rSoberNote").textContent = m.bac === 0
+      ? t("r.zeroNothing")
+      : (m.bac > 0.08
+          ? fmt("r.zeroTo08", { t:hm(m.to08), b:S.beta.toFixed(3) })
+          : t("r.zeroUnder"));
+
+    /* working */
+    var vd = Math.round(m.kg * 1000 * m.r);
+    $("work").innerHTML = [
+      step(1, t("work.dose"), fmt("work.doseVal", {
+        n:D.length, drinks:t(D.length === 1 ? "work.drink" : "work.drinks"), g:m.grams.toFixed(1) })),
+      step(2, t("work.vd"), fmt("work.vdVal", { kg:m.kg, r:m.r, v:vd })),
+      step(3, t("work.peak"), m.grams.toFixed(1) + " ÷ " + vd + " × 100 = <b>" + m.peak.toFixed(3) + " g/dL</b>"),
+      step(4, t("work.burn"), S.beta.toFixed(3) + " × " + m.hours.toFixed(1) + " " + t("hm.h") + " = <b>" + (S.beta * m.hours).toFixed(3) + " g/dL</b>"),
+      step(5, t("work.now"), m.peak.toFixed(3) + " − " + (S.beta * m.hours).toFixed(3) + " = <b>" + m.bac.toFixed(3) + " g/dL</b>")
+    ].join("");
+
+    LAST = m;
+    drawChart(m);
+    updateDock();
+    return m;
+  }
+
+  /* the pinned phone summary: only while drinks exist and the estimate is off screen */
+  function updateDock(){
+    var dock = $("dock");
+    if(!LAST){ dock.hidden = true; return; }
+    var show = D.length > 0 && !estVisible;
+    dock.hidden = !show;
+    if(!show) return;
+    dock.className = "dock d" + (LAST.bac === 0 ? "0" : BANDS[bandIndex(LAST.bac)].cls);
+    $("dockBac").textContent = LAST.bac.toFixed(3);
+    $("dockNote").textContent = fmt("dock.note", {
+      n:D.length, drinks:t(D.length === 1 ? "work.drink" : "work.drinks"),
+      g:LAST.grams.toFixed(0), s:LAST.std.toFixed(1)
+    });
+  }
+
+  function step(i, label, math){
+    return '<div class="step"><i>' + i + '</i><span>' + label + "&nbsp;&nbsp;" + math + "</span></div>";
+  }
+
+  /* ---------- chart ---------- */
+  function drawChart(m){
+    /* the phone gets a narrower viewBox with proportionally larger type,
+       so the labels stay readable instead of scaling down to nothing */
+    var narrow = ($("chart").clientWidth || 640) < 470;
+    var W  = narrow ? 360 : 660, H  = narrow ? 200 : 220;
+    var pl = narrow ? 38  : 48,  pr = narrow ? 10  : 16;
+    var pt = narrow ? 14  : 16,  pb = narrow ? 30  : 34;
+    var fs = narrow ? 12  : 10,  fsNow = narrow ? 13 : 11, lw = narrow ? 3 : 2.5;
+    var tSober = S.beta > 0 ? m.peak / S.beta : 0;
+    var tMax = Math.max(m.hours + 1, tSober + 0.5, 4);
+    var bMax = Math.max(m.peak * 1.15, 0.10);
+    var x = function(hr){ return pl + (hr / tMax) * (W - pl - pr); };
+    var y = function(b){ return pt + (1 - b / bMax) * (H - pt - pb); };
+    var s = [];
+
+    s.push('<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(t("chart.aria")) + '">');
+
+    /* horizontal reference levels */
+    [0.08, 0.30].forEach(function(lv){
+      if(lv > bMax) return;
+      s.push('<line x1="' + pl + '" y1="' + y(lv).toFixed(1) + '" x2="' + (W - pr) + '" y2="' + y(lv).toFixed(1) +
+             '" stroke="var(--rule-2)" stroke-width="1" stroke-dasharray="4 4"/>');
+      s.push('<text x="' + (W - pr) + '" y="' + (y(lv) - 5).toFixed(1) + '" text-anchor="end" font-family="var(--mono)" font-size="' + fs + '" fill="var(--ink-3)">' +
+             lv.toFixed(2) + "</text>");
+    });
+
+    /* axes */
+    s.push('<line x1="' + pl + '" y1="' + pt + '" x2="' + pl + '" y2="' + y(0) + '" stroke="var(--rule-2)" stroke-width="1"/>');
+    s.push('<line x1="' + pl + '" y1="' + y(0) + '" x2="' + (W - pr) + '" y2="' + y(0) + '" stroke="var(--rule-2)" stroke-width="1"/>');
+
+    /* y labels */
+    [0, bMax / 2, bMax].forEach(function(b){
+      s.push('<text x="' + (pl - 7) + '" y="' + (y(b) + 3.5).toFixed(1) + '" text-anchor="end" font-family="var(--mono)" font-size="' + fs + '" fill="var(--ink-3)">' +
+             b.toFixed(2) + "</text>");
+    });
+
+    /* x ticks — fewer of them on a narrow screen */
+    var target = narrow ? 4 : 7, st = 24;
+    [1, 2, 3, 4, 6, 8, 12].some(function(v){ if(tMax / v <= target){ st = v; return true; } return false; });
+    for(var hr = 0; hr <= tMax + 0.001; hr += st){
+      s.push('<line x1="' + x(hr).toFixed(1) + '" y1="' + y(0) + '" x2="' + x(hr).toFixed(1) + '" y2="' + (y(0) + 4) + '" stroke="var(--rule-2)"/>');
+      s.push('<text x="' + x(hr).toFixed(1) + '" y="' + (y(0) + fs + 6) + '" text-anchor="middle" font-family="var(--mono)" font-size="' + fs + '" fill="var(--ink-3)">' + hr + "h</text>");
+    }
+    s.push('<text x="' + ((pl + W - pr) / 2) + '" y="' + (H - 2) + '" text-anchor="middle" font-family="var(--sans)" font-size="' + (fs - 0.5) +
+           '" fill="var(--ink-3)" letter-spacing="' + (LANG === "th" ? 0 : 1.2) + '">' +
+           esc(t(narrow ? "chart.axisShort" : "chart.axis")) + "</text>");
+
+    /* decline curve + fill */
+    if(m.peak > 0){
+      var xs = x(Math.min(tSober, tMax)).toFixed(1);
+      s.push('<path d="M' + x(0).toFixed(1) + " " + y(m.peak).toFixed(1) + " L" + xs + " " + y(0).toFixed(1) +
+             " L" + x(0).toFixed(1) + " " + y(0).toFixed(1) + ' Z" fill="var(--acc)" opacity="0.12"/>');
+      s.push('<polyline points="' + x(0).toFixed(1) + "," + y(m.peak).toFixed(1) + " " + xs + "," + y(0).toFixed(1) +
+             " " + x(tMax).toFixed(1) + "," + y(0).toFixed(1) + '" fill="none" stroke="var(--acc)" stroke-width="' + lw + '" stroke-linejoin="round"/>');
+    }
+
+    /* now marker */
+    var tn = Math.min(m.hours, tMax);
+    s.push('<line x1="' + x(tn).toFixed(1) + '" y1="' + pt + '" x2="' + x(tn).toFixed(1) + '" y2="' + y(0) +
+           '" stroke="var(--ink)" stroke-width="1" opacity="0.55" stroke-dasharray="3 3"/>');
+    s.push('<circle cx="' + x(tn).toFixed(1) + '" cy="' + y(m.bac).toFixed(1) + '" r="' + (narrow ? 5.5 : 4.5) + '" fill="var(--s' +
+           (m.bac === 0 ? "0" : BANDS[bandIndex(m.bac)].cls) + ')" stroke="var(--surface)" stroke-width="1.5"/>');
+    var lx = x(tn), anchor = lx > W * 0.62 ? "end" : "start", dx = lx > W * 0.62 ? -8 : 8;
+    s.push('<text x="' + (lx + dx).toFixed(1) + '" y="' + Math.max(pt + 10, y(m.bac) - 11).toFixed(1) + '" text-anchor="' + anchor +
+           '" font-family="var(--mono)" font-size="' + fsNow + '" font-weight="600" fill="var(--ink)">' +
+           esc(t("chart.now")) + " " + m.bac.toFixed(3) + "</text>");
+
+    s.push("</svg>");
+    $("chart").innerHTML = s.join("");
+  }
+
+  /* ---------- drink list mutations ---------- */
+  function addDrink(p){
+    seq += 1;
+    D.push(p
+      ? { id:seq, key:p.id, name:t("preset." + p.id), qty:p.qty, unit:p.unit, abv:p.abv }
+      : { id:seq, key:"custom", name:t("drink.custom"), qty:1, unit:"glass", abv:12 });
+    buildRows();
+    render();
+  }
+
+  function findDrink(id){
+    for(var i=0;i<D.length;i++){ if(D[i].id === +id) return D[i]; }
+    return null;
+  }
+
+  /* ---------- events ---------- */
+  $("presets").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-preset]");
+    if(!btn) return;
+    var k = btn.getAttribute("data-preset");
+    addDrink(k === "custom" ? null : PRESETS[+k]);
+  });
+
+  $("rows").addEventListener("input", function(e){
+    var f = e.target.getAttribute && e.target.getAttribute("data-f");
+    if(!f) return;
+    var row = e.target.closest("[data-id]");
+    var d = row && findDrink(row.getAttribute("data-id"));
+    if(!d) return;
+    d[f] = e.target.value;
+    if(f === "name") d.key = null;   /* an edited name stops following the language */
+    render();
+  });
+  $("rows").addEventListener("change", function(e){
+    if(e.target.getAttribute && e.target.getAttribute("data-f") === "unit"){
+      var row = e.target.closest("[data-id]");
+      var d = row && findDrink(row.getAttribute("data-id"));
+      if(d){ d.unit = e.target.value; render(); }
+    }
+  });
+
+  $("rows").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-del]");
+    if(!btn) return;
+    var row = btn.closest("[data-id]");
+    var id = +row.getAttribute("data-id");
+    D = D.filter(function(d){ return d.id !== id; });
+    buildRows();
+    render();
+  });
+
+  $("rows").addEventListener("blur", function(e){
+    var f = e.target.getAttribute && e.target.getAttribute("data-f");
+    if(f !== "qty" && f !== "abv") return;
+    var row = e.target.closest("[data-id]");
+    var d = row && findDrink(row.getAttribute("data-id"));
+    if(!d) return;
+    d[f] = f === "abv" ? clamp(num(d[f], 0), 0, 100) : Math.max(0, num(d[f], 0));
+    e.target.value = d[f];
+    render();
+  }, true);
+
+  function setKg(v){ S.kg = clamp(num(v, 70), 20, 300); }
+  function setHours(v){ S.hours = clamp(num(v, 0), 0, 48); }
+
+  $("wKg").addEventListener("input", function(){ if(this.value !== ""){ setKg(this.value); render(); } });
+  $("hrs").addEventListener("input", function(){ if(this.value !== ""){ setHours(this.value); render(); } });
+  $("wKg").addEventListener("blur", function(){ setKg(this.value); this.value = S.kg; render(); });
+  $("hrs").addEventListener("blur", function(){ setHours(this.value); this.value = S.hours; render(); });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-step]"), function(btn){
+    btn.addEventListener("click", function(){
+      var p = btn.getAttribute("data-step").split(":"), d = +p[1];
+      if(p[0] === "w"){ setKg(S.kg + d); $("wKg").value = S.kg; }
+      else { setHours(S.hours + d); $("hrs").value = S.hours; }
+      render();
+    });
+  });
+
+  function segPair(a, b, key, va, vb){
+    function set(val){
+      S[key] = val;
+      $(a).setAttribute("aria-pressed", val === va ? "true" : "false");
+      $(b).setAttribute("aria-pressed", val === vb ? "true" : "false");
+      render();
+    }
+    $(a).addEventListener("click", function(){ set(va); });
+    $(b).addEventListener("click", function(){ set(vb); });
+  }
+  segPair("sexM", "sexF", "sex", "m", "f");
+
+  function segTrio(ids, key, vals){
+    ids.forEach(function(id, i){
+      $(id).addEventListener("click", function(){
+        S[key] = vals[i];
+        ids.forEach(function(other, j){ $(other).setAttribute("aria-pressed", i === j ? "true" : "false"); });
+        render();
+      });
+    });
+  }
+  segTrio(["b010", "b015", "b025"], "beta", [0.010, 0.015, 0.025]);
+  segTrio(["sd14", "sd10", "sd8"], "sd", [14, 10, 8]);
+
+  $("copyBtn").addEventListener("click", function(){
+    var m = model();
+    var txt = fmt("copy.line", {
+      std:m.std.toFixed(1), sd:S.sd, g:m.grams.toFixed(0), kg:m.kg,
+      sex:t(S.sex === "m" ? "copy.male" : "copy.female"), r:m.r, b:S.beta.toFixed(3),
+      h:m.hours.toFixed(1), bac:m.bac.toFixed(3), mg:Math.round(m.mg), mm:(m.mg / MW).toFixed(1)
+    });
+    var btn = this;
+    var done = function(ok){
+      btn.textContent = t(ok ? "p3.copied" : "p3.copyFail");
+      setTimeout(function(){ btn.textContent = t("p3.copy"); }, 1800);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(true); } catch(err){ done(false); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  $("dockBtn").addEventListener("click", function(){
+    var est = $("estimate");
+    if(est.scrollIntoView) est.scrollIntoView({ behavior:"smooth", block:"start" });
+  });
+
+  if(window.IntersectionObserver){
+    new IntersectionObserver(function(entries){
+      estVisible = entries[0].isIntersecting;
+      updateDock();
+    }, { threshold:0.12 }).observe($("estimate"));
+  }
+
+  var redraw = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(redraw);
+    redraw = setTimeout(function(){ if(LAST) drawChart(LAST); }, 150);
+  });
+
+  /* ---------- language ---------- */
+  function applyLang(){
+    document.documentElement.setAttribute("lang", LANG);
+    document.title = t("mast.title");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function(el){
+      el.innerHTML = t(el.getAttribute("data-i18n"));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-aria]"), function(el){
+      el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+    });
+    $("langSeg").setAttribute("aria-label", LANG === "th" ? "ภาษา" : "Language");
+    $("lgEn").setAttribute("aria-pressed", LANG === "en" ? "true" : "false");
+    $("lgTh").setAttribute("aria-pressed", LANG === "th" ? "true" : "false");
+    /* preset-named drinks follow the language; renamed ones keep what was typed */
+    D.forEach(function(d){
+      if(d.key === "custom") d.name = t("drink.custom");
+      else if(d.key) d.name = t("preset." + d.key);
+    });
+    buildPresets();
+    buildRows();
+    render();
+  }
+
+  function setLang(l){
+    LANG = (l === "th") ? "th" : "en";
+    store("bac.lang", LANG);
+    applyLang();
+  }
+  $("lgEn").addEventListener("click", function(){ setLang("en"); });
+  $("lgTh").addEventListener("click", function(){ setLang("th"); });
+
+  /* ---------- theme ---------- */
+  function setTheme(mode){
+    if(mode === "light" || mode === "dark"){
+      document.documentElement.setAttribute("data-theme", mode);
+    } else {
+      mode = "auto";
+      document.documentElement.removeAttribute("data-theme");
+    }
+    store("bac.theme", mode);
+    $("thL").setAttribute("aria-pressed", mode === "light" ? "true" : "false");
+    $("thD").setAttribute("aria-pressed", mode === "dark" ? "true" : "false");
+    $("thA").setAttribute("aria-pressed", mode === "auto" ? "true" : "false");
+  }
+  $("thL").addEventListener("click", function(){ setTheme("light"); });
+  $("thD").addEventListener("click", function(){ setTheme("dark"); });
+  $("thA").addEventListener("click", function(){ setTheme("auto"); });
+
+  /* ---------- init ---------- */
+  $("verdict").setAttribute("aria-live", "polite");
+  $("themeSeg").setAttribute("aria-label", "Theme");
+  setTheme(recall("bac.theme") || "auto");
+  buildScale();
+  LANG = recall("bac.lang") === "th" ? "th" : "en";
+  applyLang();
+})();
+</script>
