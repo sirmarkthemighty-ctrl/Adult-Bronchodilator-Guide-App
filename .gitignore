@@ -6,7 +6,6 @@
 !/index.html
 !/bronchodilator-guide.html
 !/bronchodilator-src/
-!/hub/
 !/.claude/
 /.claude/*
 !/.claude/build-bronchodilator.js
