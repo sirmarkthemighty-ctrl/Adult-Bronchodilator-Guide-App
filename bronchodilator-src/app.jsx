@@ -2360,6 +2360,7 @@ const changelogData = [
     features: [
       "Phones: larger text (12 px or more, 11 px on the six guide tiles) and larger buttons for search, sorting, views, filters, Select, Details and Cautions. Tablets, computers and the printed patient sheet are unchanged.",
       "The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.",
+      "Search for a drug on the MED Library home page and this guide opens with that drug already searched.",
     ],
     bugs: [],
   },
@@ -2841,7 +2842,8 @@ const CHANGELOG_TH = {
  "v1.12.18": {
   "features": [
     "บนโทรศัพท์: ตัวอักษรใหญ่ขึ้น (อย่างน้อย 12 px และ 11 px บนปุ่มคู่มือหกปุ่ม) และปุ่มค้นหา เรียงลำดับ มุมมอง ตัวกรอง เลือก รายละเอียด และข้อควรระวังใหญ่ขึ้น แท็บเล็ต คอมพิวเตอร์ และใบแนะนำผู้ป่วยที่พิมพ์ไม่เปลี่ยน",
-    "เลขเวอร์ชันย้ายไปอยู่ด้านล่างของหน้า เหมือนหน้าแรกของ MED Library แตะเพื่อเปิดประวัติการอัปเดตนี้"
+    "เลขเวอร์ชันย้ายไปอยู่ด้านล่างของหน้า เหมือนหน้าแรกของ MED Library แตะเพื่อเปิดประวัติการอัปเดตนี้",
+    "ค้นหาชื่อยาที่หน้าแรกของ MED Library แล้วคู่มือนี้จะเปิดพร้อมผลการค้นหายานั้น"
   ],
   "bugs": []
  },
@@ -7877,8 +7879,9 @@ const statusIn = (d, r) => {
 const IND_CODE = { A: ['Asthma'], C: ['COPD'], AC: ['Asthma', 'COPD'] };
 // Cards drawn in the very first paint (about one screen); the rest follow immediately after.
 const FIRST_PAINT_CARDS = 6;
-// Deep links: #drug=<id> opens the guide on that product.
+// Deep links: #drug=<id> opens the guide on that product; #find=<name> searches for a drug (from the MED Library home search).
 const drugIdFromHash = () => { const m = /drug=(\d+)/.exec(location.hash || ''); return m ? +m[1] : null; };
+const findFromHash = () => (new URLSearchParams((location.hash || '').slice(1)).get('find') || '').toLowerCase().trim();
 
 // Licensed indications in one country, or null when no product is licensed there
 const licenceIn = (d, r) => { const c = r === 'jp' ? LABELS_JP[d.id] : (LABELS[d.id] || '').split(' ')[LABEL_REGIONS.indexOf(r)]; return c && c !== '-' ? IND_CODE[c] : null; };
@@ -9249,13 +9252,16 @@ function App() {
   useEffect(() => {
     const open = () => {
       const id = drugIdFromHash();
-      const med = id != null && deviceData.find(d => d.id === id);
+      const q = findFromHash();
+      const hits = q ? deviceData.filter(d => drugSearchText(d).includes(q)) : [];
+      const med = q ? hits.find(d => thaiStatus(d) === 'current') || hits.find(thCancelled) || hits[0] : id != null && deviceData.find(d => d.id === id);
       if (!med) return;
       clearFilters();
+      if (q) setSearchTerm(q);
       if (thCancelled(med)) setThStatus(prev => TH_STATUSES.filter(x => x === 'past' || prev.includes(x)));
       const lic = LABEL_REGIONS.filter(r => licenceIn(med, r) || (r === 'th' && thCancelled(med)));
       setCountries(prev => (prev.some(r => lic.includes(r)) ? prev : LABEL_REGIONS.filter(x => prev.includes(x) || x === lic[0])));
-      setHighlightId(id);
+      if (!q) setHighlightId(id);
     };
     open();
     window.addEventListener('hashchange', open);
