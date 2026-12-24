@@ -2359,6 +2359,7 @@ const changelogData = [
     date: "December 24, 2026",
     features: [
       "Phones: larger text (12 px or more, 11 px on the six guide tiles) and larger buttons for search, sorting, views, filters, Select, Details and Cautions. Tablets, computers and the printed patient sheet are unchanged.",
+      "The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.",
     ],
     bugs: [],
   },
@@ -2839,7 +2840,8 @@ const APP_VERSION = changelogData[0].version;
 const CHANGELOG_TH = {
  "v1.12.18": {
   "features": [
-    "บนโทรศัพท์: ตัวอักษรใหญ่ขึ้น (อย่างน้อย 12 px และ 11 px บนปุ่มคู่มือหกปุ่ม) และปุ่มค้นหา เรียงลำดับ มุมมอง ตัวกรอง เลือก รายละเอียด และข้อควรระวังใหญ่ขึ้น แท็บเล็ต คอมพิวเตอร์ และใบแนะนำผู้ป่วยที่พิมพ์ไม่เปลี่ยน"
+    "บนโทรศัพท์: ตัวอักษรใหญ่ขึ้น (อย่างน้อย 12 px และ 11 px บนปุ่มคู่มือหกปุ่ม) และปุ่มค้นหา เรียงลำดับ มุมมอง ตัวกรอง เลือก รายละเอียด และข้อควรระวังใหญ่ขึ้น แท็บเล็ต คอมพิวเตอร์ และใบแนะนำผู้ป่วยที่พิมพ์ไม่เปลี่ยน",
+    "เลขเวอร์ชันย้ายไปอยู่ด้านล่างของหน้า เหมือนหน้าแรกของ MED Library แตะเพื่อเปิดประวัติการอัปเดตนี้"
   ],
   "bugs": []
  },
