@@ -15,7 +15,7 @@ Reference implementation: `app.jsx`, `styles.css`, `tailwind.config.js`, `shell.
 
 ## Tokens
 
-**Type.** `IBM Plex Sans`, then `IBM Plex Sans Thai`, then the system stack (`tailwind.config.js`). Weights 400-800. Smallest text is 10 px (never 9 px). Labels and chips are 10 px bold; body facts 11-12 px; card titles `text-lg font-extrabold`.
+**Type.** `IBM Plex Sans`, then `IBM Plex Sans Thai`, then the system stack (`tailwind.config.js`). Weights 400-800. Smallest text is 10 px (never 9 px) on tablets and computers and 12 px on phones (11 px on the guide tiles); the phone sizes and tap targets (36-44 px) are one block at the end of `styles.css`. Labels and chips are 10 px bold; body facts 11-12 px; card titles `text-lg font-extrabold`.
 
 **Neutrals.** Tailwind `slate`. Page ground `#f1f5f9` light, `#0b1220` dark. Cards are white / `#151f32`; inset panels `slate-50` / `#101a2b`; borders `slate-200` / `#263449`.
 

@@ -2355,6 +2355,14 @@ const getMutuallyExclusiveGroup = (groupTitle) => {
 
 const changelogData = [
   {
+    version: "v1.12.18",
+    date: "December 24, 2026",
+    features: [
+      "Phones: larger text (12 px or more, 11 px on the six guide tiles) and larger buttons for search, sorting, views, filters, Select, Details and Cautions. Tablets, computers and the printed patient sheet are unchanged.",
+    ],
+    bugs: [],
+  },
+  {
     version: "v1.12.17",
     date: "December 15, 2026",
     features: [
@@ -2829,6 +2837,12 @@ const APP_VERSION = changelogData[0].version;
 
 // Thai changelog, keyed by version (same order of features/bugs as changelogData)
 const CHANGELOG_TH = {
+ "v1.12.18": {
+  "features": [
+    "บนโทรศัพท์: ตัวอักษรใหญ่ขึ้น (อย่างน้อย 12 px และ 11 px บนปุ่มคู่มือหกปุ่ม) และปุ่มค้นหา เรียงลำดับ มุมมอง ตัวกรอง เลือก รายละเอียด และข้อควรระวังใหญ่ขึ้น แท็บเล็ต คอมพิวเตอร์ และใบแนะนำผู้ป่วยที่พิมพ์ไม่เปลี่ยน"
+  ],
+  "bugs": []
+ },
  "v1.12.17": {
   "features": [
     "รวมคู่มืออุปกรณ์พ่นยาและคู่มือ Spacer และหน้ากากเป็นคู่มือเดียว \"อุปกรณ์และ Spacer\" มีตัวเลือกด้านบนสลับระหว่าง อุปกรณ์พ่นยา (ขั้นตอนการใช้ รายการตรวจสอบ และข้อผิดพลาดที่พบบ่อยของแต่ละอุปกรณ์) กับ Spacer และหน้ากาก (อายุ หน้ากาก วิธีใช้ และอุปกรณ์ใดที่ต้องใช้ Spacer) แถบคู่มือกลับเป็น 6 ปุ่ม และใช้รายการรูปร่วมกัน",
