@@ -44,7 +44,7 @@ window.__bdgE2E = async function () {
       groups()[0].querySelector('[data-brand-toggle]').click(); await wait(400);
       log('and closes again', groups()[0].dataset.open === '0' && document.querySelectorAll('#printable-drug-list h3').length === 0, ''); }
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(si, ''); si.dispatchEvent(new Event('input', { bubbles: true })); await wait(400);
-    log('brand rule: 131 products make 93 rows; Foster MDI 100/6 and Foster 200/6 share a row; devices stay apart', new Set(deviceData.map(brandKey)).size === 93 && brandKey(deviceData.find(d => d.id === 32)) === brandKey(deviceData.find(d => d.id === 33)) && brandKey(deviceData.find(d => d.id === 61)) !== brandKey(deviceData.find(d => d.id === 41)) && strengthLabel(deviceData.find(d => d.id === 62)) === '50/250' && brandLabel('Qvar 100 Aerosol') === 'Qvar Aerosol', new Set(deviceData.map(brandKey)).size);
+    log('brand rule: 132 products make 93 rows; Foster MDI 100/6 and Foster 200/6 share a row; devices stay apart', new Set(deviceData.map(brandKey)).size === 93 && brandKey(deviceData.find(d => d.id === 32)) === brandKey(deviceData.find(d => d.id === 33)) && brandKey(deviceData.find(d => d.id === 61)) !== brandKey(deviceData.find(d => d.id === 41)) && strengthLabel(deviceData.find(d => d.id === 62)) === '50/250' && brandLabel('Qvar 100 Aerosol') === 'Qvar Aerosol', new Set(deviceData.map(brandKey)).size);
     groupBtn().click(); await wait(500);
     log('Group strengths off: every strength is listed again and the choice is saved', groupBtn().getAttribute('aria-pressed') === 'false' && !document.querySelector('#printable-drug-list [data-brand-group]') && document.querySelectorAll('#printable-drug-list h3').length === 58 && localStorage.getItem('bdg-group-brand') === '0', document.querySelectorAll('#printable-drug-list h3').length); }
   const setInput = (el, v) => {
@@ -83,7 +83,7 @@ window.__bdgE2E = async function () {
     log('guide buttons are pinned with the search row: still at the top after scrolling, with the filter panel right under the bar', bar.querySelectorAll('[data-guide]').length === 6 && !document.querySelector('header [data-guide]') && Math.abs(br.top) < 2 && g.top >= 0 && g.bottom < br.bottom && Math.abs(fb.top - (br.bottom - 1)) < 3, [br.top, g.top, br.bottom, fb.top]);
     window.scrollTo(0, 0); await wait(200); }
   log('every guide figure set points at a known figure with a PDF page, and every guide window set exists', Object.values(GUIDE_FIGURE_SETS).flat().every(k => GUIDELINE_FIGURES[k] && GUIDELINE_FIGURES[k][2] > 0 && GUIDELINE_DOCS[GUIDELINE_FIGURES[k][0]]) && ['diag', 'exac', 'maint', 'follow', 'device', 'steroid'].every(k => GUIDE_FIGURE_SETS[k].length > 0) && !GUIDE_FIGURE_SETS.spacer, '');
-  log('count shows the database total', /\(131 in database\)/.test(countText()), countText());
+  log('count shows the database total', /\(132 in database\)/.test(countText()), countText());
   { const fc = cardFor('Ventolin Evohaler 100 mcg');
     log('tile cards keep the full facts: flow, spacer, price, pack, expiry, dose, last-checked and ventilator use, plus a Details button', !!fc.querySelector('[data-card-facts]') && !!fc.querySelector('[data-flow]') && !!fc.querySelector('[data-card-pack]') && !!fc.querySelector('[data-card-exp]') && /Volumatic/.test(fc.querySelector('[data-spacer]').textContent) && !!fc.querySelector('[data-checked]') && /Ventilator/.test(fc.textContent) && /Rec. Dose/.test(fc.textContent) && !!fc.querySelector('[data-details]'), fc.textContent.slice(0, 200));
     { const ac = fc.querySelector('[data-card-actions]'), sb = ac.querySelector('button').getBoundingClientRect(), db = ac.querySelector('[data-details]').getBoundingClientRect();
@@ -123,7 +123,7 @@ window.__bdgE2E = async function () {
   reg('past').click(); await wait(300); reg('current').click(); await wait(300);
   log('Past only: 43 previously registered, all with the chip', cardNames().length === 43 && document.querySelectorAll('#printable-drug-list [data-th-cancelled="1"]').length === 43, countText());
   reg('never').click(); await wait(300);
-  log('Past + Never: adds the 30 never registered in Thailand (QVAR RediHaler, no chip)', cardNames().length === 73 && cardNames().includes('QVAR RediHaler 40') && !cardFor('QVAR RediHaler 40').querySelector('[data-th-cancelled]'), countText());
+  log('Past + Never: adds the 31 never registered in Thailand (QVAR RediHaler, no chip)', cardNames().length === 74 && cardNames().includes('QVAR RediHaler 40') && !cardFor('QVAR RediHaler 40').querySelector('[data-th-cancelled]'), countText());
   reg('never').click(); await wait(300); reg('current').click(); await wait(300);
   log('Currently + Past shows all 101', cardNames().length === 101 && /101 of 101/.test(countText()), countText());
   log('no-longer-registered products carry the TH † chip', document.querySelectorAll('#printable-drug-list [data-th-cancelled="1"]').length === 43 && !!cardFor('Pulmicort Turbuhaler 200 mcg').querySelector('[data-th-cancelled="1"]') && !cardFor('Spiriva HandiHaler').querySelector('[data-th-cancelled]'), document.querySelectorAll('#printable-drug-list [data-th-cancelled="1"]').length);
@@ -156,9 +156,9 @@ window.__bdgE2E = async function () {
   allBtn().click(); await wait(400);
   log('All pressed again clears every country and lists nothing', allBtn().getAttribute('aria-pressed') === 'false' && ['TH', 'US', 'UK', 'EU'].every(c => btnExact(c).getAttribute('aria-pressed') === 'false') && cardNames().length === 0, cardNames().length);
   allBtn().click(); await wait(400);
-  log('all four countries: all 131 shown', cardNames().length === 131, countText());
+  log('all four countries: all 132 shown', cardNames().length === 132, countText());
 
-  log('app renders 131 drugs', cardNames().length === 131, countText());
+  log('app renders 132 drugs', cardNames().length === 132, countText());
 
   // --- Search synonyms
   for (const [q, mustHave] of [
@@ -189,7 +189,7 @@ window.__bdgE2E = async function () {
   setInput(pif(), '25'); await wait(250);
   log('flow 25 L/min keeps HandiHaler (needs 20), hides other DPIs', cardNames().includes('Spiriva HandiHaler') && !cardNames().some(n => /Accuhaler|Ellipta|Breezhaler|Easyhaler|Turbuhaler|Diskus/.test(n)), countText());
   setInput(pif(), ''); await wait(250);
-  log('clearing flow restores all 131', cardNames().length === 131, countText());
+  log('clearing flow restores all 132', cardNames().length === 132, countText());
 
   // --- NLEM filter, badges, cost range, labels
   btnByText('NLEM only').click(); await wait(250);
@@ -322,7 +322,7 @@ window.__bdgE2E = async function () {
     log('cards show the Thai licence holder under the name', hd('Ventolin Evohaler 100 mcg') === 'GlaxoSmithKline (Thailand) Ltd.' && hd('Aeronide 200 mcg') === 'Inpac Pharma Co., Ltd.' && hd('Budecort-200 Inhaler') === 'Healol Pharmaceuticals Co., Ltd.' && hd('Salbutamol Nebules 2.5 mg') === 'Licence holder: Unknown' && /Glaxo Wellcome S\.A\., Spain/.test(cardFor('Ventolin Evohaler 100 mcg').querySelector('[data-holder]').title), [hd('Ventolin Evohaler 100 mcg'), hd('Aeronide 200 mcg'), hd('Salbutamol Nebules 2.5 mg')]);
     const noHolder = deviceData.filter(d => !LICENCE_HOLDER[d.id]).map(d => d.id).sort((x, y) => x - y);
     const en = { isTh: false, unknown: 'Unknown', holderLabel: 'Licence holder', holderNone: 'No registration found in Thailand' }, th = { ...en, isTh: true };
-    log('no licence holder only where there is no Thai registration; English and Thai names', noHolder.join() === '16,17,33,261,291,501,502,503,504,507,508,509,510,512,513,514,515,516,518,522,524,525,526,527,528,529,530,542,543,544,546' && holderText(deviceData.find(d => d.id === 261), en) === 'No registration found in Thailand' && holderText(deviceData.find(d => d.id === 422), en) === 'Ikaros Pharmaceutical Co., Ltd.' && holderText(deviceData.find(d => d.id === 435), en) === 'Thitiratsanon Co., Ltd.' && holderText(deviceData.find(d => d.id === 422), th) === 'บริษัท อิคารอส ฟาร์มาซูติคัล จำกัด' && holderText(deviceData.find(d => d.id === 1), th) === 'บริษัท แกล็กโซสมิทไคล์น (ประเทศไทย) จำกัด' && deviceData.filter(d => LICENCE_HOLDER[d.id]).every(d => thaiStatus(d) !== 'never'), noHolder);
+    log('no licence holder only where there is no Thai registration; English and Thai names', noHolder.join() === '16,17,33,261,291,501,502,503,504,507,508,509,510,512,513,514,515,516,518,522,524,525,526,527,528,529,530,542,543,544,546,547' && holderText(deviceData.find(d => d.id === 261), en) === 'No registration found in Thailand' && holderText(deviceData.find(d => d.id === 422), en) === 'Ikaros Pharmaceutical Co., Ltd.' && holderText(deviceData.find(d => d.id === 435), en) === 'Thitiratsanon Co., Ltd.' && holderText(deviceData.find(d => d.id === 422), th) === 'บริษัท อิคารอส ฟาร์มาซูติคัล จำกัด' && holderText(deviceData.find(d => d.id === 1), th) === 'บริษัท แกล็กโซสมิทไคล์น (ประเทศไทย) จำกัด' && deviceData.filter(d => LICENCE_HOLDER[d.id]).every(d => thaiStatus(d) !== 'never'), noHolder);
     // marked with its country, also in list view, and can be hidden (remembered on the device)
     const wasOn = ['TH', 'US', 'UK', 'EU'].filter(c => btnExact(c).getAttribute('aria-pressed') === 'true');
     const setCountries = async (want) => { for (const c of ['TH', 'US', 'UK', 'EU', 'JP']) { if ((btnExact(c).getAttribute('aria-pressed') === 'true') !== want.includes(c) && want.includes(c)) await click(c); } for (const c of ['TH', 'US', 'UK', 'EU', 'JP']) { if ((btnExact(c).getAttribute('aria-pressed') === 'true') !== want.includes(c)) await click(c); } };
@@ -692,11 +692,14 @@ window.__bdgE2E = async function () {
   log('spacer fit: Ventolin Volumatic, Trimbow AeroChamber Plus, Aerotamol any, QVAR none, Relvar DPI, Spiriva Respimat SMI, nebules none', spacerFit(byId(1)).names.join() === 'Volumatic' && spacerFit(byId(25)).names.join() === 'AeroChamber Plus' && spacerFit(byId(301)).kind === 'any' && spacerFit(byId(261)).kind === 'breath' && spacerFit(byId(101)).kind === 'dpi' && spacerFit(byId(15)).kind === 'smi' && spacerFit(byId(17)) === null, '');
   log('NLEM: past/never registered products do not count (Pulmicort Turbuhaler 200, Bufomix); Giona 200 does', !nlemOf(byId(92)) && !nlemOf(byId(291)) && nlemOf(byId(294)).list === 'b', '');
   log('TH-cancelled products: shown in TH view only, flagged, never planned', countryView(byId(92), ['th'], ['past']) && !countryView(byId(92), ['th']) && !countryView(byId(16), ['th'], ['current', 'past']) && countryView(byId(16), ['th'], ['never']) && thCancelled(byId(440)) && !thCancelled(byId(72)) && !asthmaPlanDevices(2, false, deviceData.filter(d => countryView(d, ['th'])).map(d => ({ ...d, notRegistered: !licenceIn(d, 'th') })).filter(d => !d.notRegistered)).controllers.some(d => TH_CANCELLED[d.id]), '');
+  log('GINA 2026: budesonide-formoterol 80/4.5 is never MART (adults); 160/4.5 is', [51, 71].every(id => !byId(id).isMart && !byId(id).martMax && byId(id).role.join() === 'Controller') && [52, 72].every(id => byId(id).isMart), '');
+  log('Breztri: 160/18/4.8 is US asthma only, the other strength COPD only', licenceIn(byId(547), 'us').join() === 'Asthma' && !licenceIn(byId(547), 'th') && licenceIn(byId(21), 'us').join() === 'COPD', '');
+  log('severe exacerbation text: both languages give ipratropium 0.25 mg, steroid doses, PaO₂ 60 and an equal life-threatening list', ['en', 'th'].every(l => { const x = translations[l]; return /ipratropium 0\.25 mg/.test(x.asthmaSevSabaSama) && /50 mg/.test(x.asthmaSevCs) && /200 mg/.test(x.asthmaSevCs) && /40 mg/.test(x.copdSevCs) && /PaO₂ ≤ 60/.test(x.copdSevCrit) && /HFNT/.test(x.copdSevVent) && x.asthmaLt.length === translations.en.asthmaLt.length; }), '');
   log('MIMS: DuoResp 160/4.5 is MART, metered 200 mcg, medium ICS; 320/9 high only, not MART', byId(405).isMart && icsInfo(byId(405)).mcg === 200 && icsLevels(byId(406)).join() === 'medium,high' && !byId(406).isMart, '');
   log('MIMS: every new product has a Thai licence and a device technique card', [401,402,403,404,405,406,407,408,409,410,411,412,413,414,415,416,417,418,419,420,421,422,423,424,425,426,427].every(id => byId(id) && licenceIn(byId(id), 'th') && TECHNIQUE[byId(id).shape]), '');
   log('MIMS: Pulvisonide 200 costs band 2 (≈300 THB/month), salbutamol solutions priced per pack', lvl(404) === 2 && byId(426).priceBasis === 'pack' && byId(421).hiddenPrice === 27.5, '');
   log('monthly cost bands: Ventolin 1, Spiriva HandiHaler 2, Relvar 100 3, Spiriva Respimat 4', lvl(1) === 1 && lvl(13) === 2 && lvl(101) === 3 && lvl(15) === 4, [lvl(1), lvl(13), lvl(101), lvl(15)]);
-  log('a price level is shown only where there is a reference price: 68 products priced, 63 Unknown (46 newer additions and the 17 that used to be estimates), no estimates left', deviceData.filter(d => d.priceLevel >= 1 && d.priceLevel <= 4 && d.hiddenPrice > 0).length === 68 && deviceData.filter(d => d.priceLevel == null && d.hiddenPrice == null).length === 63 && deviceData.filter(d => d.priceEst).length === 0 && [8, 16, 23, 201, 203, 437, 439, 261, 51, 440, 407, 33, 21, 25, 12, 103, 24].every(id => deviceData.find(d => d.id === id).priceLevel == null) && lastChecked(deviceData.find(d => d.id === 21)).price === null, [deviceData.filter(d => d.priceLevel >= 1).length, deviceData.filter(d => d.priceLevel == null).length]);
+  log('a price level is shown only where there is a reference price: 68 products priced, 64 Unknown (47 newer additions and the 17 that used to be estimates), no estimates left', deviceData.filter(d => d.priceLevel >= 1 && d.priceLevel <= 4 && d.hiddenPrice > 0).length === 68 && deviceData.filter(d => d.priceLevel == null && d.hiddenPrice == null).length === 64 && deviceData.filter(d => d.priceEst).length === 0 && [8, 16, 23, 201, 203, 437, 439, 261, 51, 440, 407, 33, 21, 25, 12, 103, 24].every(id => deviceData.find(d => d.id === id).priceLevel == null) && lastChecked(deviceData.find(d => d.id === 21)).price === null, [deviceData.filter(d => d.priceLevel >= 1).length, deviceData.filter(d => d.priceLevel == null).length]);
   log('SMI ventilator dose: 3x (in-line) to 4x (T-adapter) the usual puffs, marked not validated', translations.en.ventShortSmi(6, 8) === '6-8 puffs (not validated)' && /nebuliser/.test(translations.en.ventSmiDisc) && /advise against T-adapters/.test(translations.en.ventSmiTee(8)) && defaultRegimen(byId(15)).per === 2 && defaultRegimen(byId(16)).per === 1, '');
 
   // --- Ventilator strip: short label, full note on hover/click
@@ -1007,7 +1010,7 @@ window.__bdgE2E = async function () {
 
   // --- Patient sheet: nebuliser doses written out
   const respules = deviceData.find(d => d.id === 19);
-  log('nebuliser dose in Thai: budesonide respules', patientDose(respules, respules.doseRange, 'th') === 'พ่นยาผ่านเครื่องพ่นละออง 0.25–1 mg วันละ 1–2 ครั้ง', patientDose(respules, respules.doseRange, 'th'));
+  log('nebuliser dose in Thai: budesonide respules', patientDose(respules, respules.doseRange, 'th') === 'พ่นยาผ่านเครื่องพ่นละออง 1–2 mg วันละ 2 ครั้ง', patientDose(respules, respules.doseRange, 'th'));
   const salNeb = deviceData.find(d => d.id === 17);
   log('nebuliser dose in English: salbutamol nebule PRN', patientDose(salNeb, salNeb.doseRange, 'en') === 'Nebulise 2.5 mg every 4–6 hours when needed', patientDose(salNeb, salNeb.doseRange, 'en'));
   const berNeb = deviceData.find(d => d.id === 18);
@@ -1101,7 +1104,7 @@ window.__bdgE2E = async function () {
     await esc(); document.querySelector('[data-clear-filters]').click(); await wait(500); }
 
   // --- Trimbow 172/5/9 and the Japan-market additions
-  { const add = deviceData.filter(d => d.id >= 531);
+  { const add = deviceData.filter(d => d.id >= 531 && d.id <= 546);
     log('16 more products: Trimbow 172/5/9 (Thailand, asthma) and 15 from the Japanese market, all with a technique card and holders where registered', add.length === 16 && thaiStatus(byId(531)) === 'current' && licenceIn(byId(531), 'th').join() === 'Asthma' && add.filter(d => d.id >= 532).every(d => licenceIn(d, 'jp') && HOLDER_ABROAD.jp[d.id] && TECHNIQUE[d.shape]) && statusIn(byId(535), 'eu') === 'past' && statusIn(byId(533), 'th') === 'past' && statusIn(byId(546), 'us') === 'current' && shapeLabel(byId(533)) === 'Swinghaler', add.length);
     { const fb = document.querySelector('[data-top-controls] [data-feedback]'), vb = document.querySelector('[data-top-controls] button');
       log('Meptin Swinghaler has its own picture in its teal colour, not N/A', !ICON_UNKNOWN.has(533) && ICON_SHAPE[533] === 'Swinghaler' && IconMap.Swinghaler === SwinghalerIcon && iconHex(byId(533)) === '#5ecfc9' && !COLOUR_UNKNOWN.has(533), '');
