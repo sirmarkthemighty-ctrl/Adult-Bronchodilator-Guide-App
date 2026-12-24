@@ -685,7 +685,7 @@ const translations = {
       "Patient sheets must be reviewed by the prescriber or pharmacist before they are given to a patient.",
       "The author accepts no responsibility for decisions made using this guide. Report errors so they can be corrected.",
     ],
-    discReviewed: "Content reflects GINA 2026, GOLD 2027 and the Thai NLEM 2569. Last reviewed: 7 October 2026.",
+    discReviewed: "Content reflects GINA 2026, GOLD 2027 and the Thai NLEM 2569. Clinical content last reviewed: 24 December 2026. Thai registrations and prices last checked: October 2026.",
     planRankNote: "Ranked by NLEM status (basic first), then lower cost range.",
     planShowAll: (n) => `Show all ${n} options`,
     planShowFewer: "Show fewer",
@@ -849,7 +849,7 @@ const translations = {
       LABA: ["Not for acute relief, except ICS-formoterol used as reliever (MART / AIR).", "Asthma: never use a LABA without an ICS.", "Use with care in heart disease (arrhythmia, QT prolongation), hyperthyroidism or diabetes; may lower potassium."],
       LAMA: ["Narrow-angle glaucoma: keep spray or powder out of the eyes; seek care for eye pain or blurred vision.", "May worsen urinary retention or prostate enlargement.", "Dry mouth is common; use with care in severe renal impairment.", "Don't use regularly together with ipratropium."],
       SAMA: ["Narrow-angle glaucoma: keep spray or mist out of the eyes (use a mouthpiece rather than a mask when nebulising).", "May worsen urinary retention or prostate enlargement."],
-      ICS: ["Oral thrush and hoarse voice: rinse the mouth and spit after each dose; use a spacer with a pMDI.", "COPD: increases the risk of pneumonia, especially with severe airflow limitation.", "Long-term high doses: adrenal suppression, osteoporosis, cataract, glaucoma.", "Strong CYP3A4 inhibitors (e.g. ritonavir, ketoconazole, itraconazole, clarithromycin) raise systemic steroid levels."],
+      ICS: ["Oral thrush and hoarse voice: rinse the mouth and spit after each dose; use a spacer with a pMDI.", "COPD: increases the risk of pneumonia, especially with severe airflow limitation.", "COPD: a history of mycobacterial infection (e.g. TB) is a factor against ICS (GOLD 2027).", "Long-term high doses: adrenal suppression, osteoporosis, cataract, glaucoma.", "Strong CYP3A4 inhibitors (e.g. ritonavir, ketoconazole, itraconazole, clarithromycin) raise systemic steroid levels."],
     },
     devTipTitle: "Good to know",
     devTeachTitle: "Teaching inhaler technique (GINA 2026)",
@@ -960,7 +960,7 @@ const translations = {
     nStepUp: "This raises the ICS dose level. Review after 2–3 months and step back down once asthma is well controlled.",
     nCopdNotIndicated: (t) => `${t} is not indicated for COPD.`,
     nCopdIcsStopped: "ICS withdrawal (GOLD): reasonable if the patient had pneumonia, an inappropriate original indication, or no response to ICS. Avoid if blood eosinophils are ≥300 cells/µL or exacerbations are frequent, and watch for exacerbations after the switch.",
-    nCopdIcsStarted: "ICS added (GOLD): indicated for exacerbations with blood eosinophils ≥300 cells/µL (consider from ≥100). Watch for pneumonia, especially with severe airflow limitation.",
+    nCopdIcsStarted: "ICS added (GOLD): indicated for exacerbations with blood eosinophils ≥300 cells/µL (consider from ≥100). Watch for pneumonia, especially with severe airflow limitation. A history of mycobacterial infection (e.g. TB) is a factor against ICS.",
     nCopdLamaStopped: "A LAMA is stopped. GOLD maintenance therapy is built on long-acting bronchodilators, so make sure this is an intended step-down.",
     nCopdLabaStopped: "A LABA is stopped. Make sure losing this bronchodilator is an intended step-down.",
     nCopdMart: (t) => `MART is an asthma strategy. In COPD, use ${t} at its maintenance dose and keep a separate SABA/SAMA reliever.`,
@@ -1062,7 +1062,7 @@ const translations = {
     recDevices: "Recommended Devices",
     exacLabels: {
       asthmaMild: { saba: "SABA: salbutamol 4–6 puffs by pMDI + spacer", sabaNeb: "SABA nebulised 2.5 mg (moderate)", icsForm: "Budesonide-formoterol 160/4.5, 2 puffs (alternative reliever)", sama: "Ipratropium 4 puffs (add-on, moderate)", ics: "Maintenance: start or step up ICS" },
-      asthmaSevere: { saba: "SABA: salbutamol 6–10 puffs by pMDI + spacer", sabaNeb: "SABA nebulised 5 mg", ipra: "Plus ipratropium (SAMA or SABA + SAMA)", icsNeb: "High-dose ICS in the ED (nebulised budesonide)" },
+      asthmaSevere: { saba: "SABA: salbutamol 6–10 puffs by pMDI + spacer", sabaNeb: "SABA nebulised 5 mg", ipra: "Plus ipratropium 4 puffs, or 0.25 mg nebulised (SAMA or SABA + SAMA)", icsNeb: "High-dose ICS in the ED (nebulised budesonide)" },
       copdMild: { saba: "SABA", sabaSama: "SABA + SAMA", sama: "SAMA", icsNeb: "Nebulised budesonide (alternative to oral corticosteroid)" },
       copdSevere: { saba: "SABA by pMDI + spacer or nebuliser", sabaSama: "SABA + SAMA by pMDI + spacer or nebuliser", sama: "SAMA", icsNeb: "Nebulised budesonide (alternative to systemic corticosteroid)" },
     },
@@ -1075,7 +1075,7 @@ const translations = {
     nivCaution: "⚠️ NIV Caution",
     nivCautionDesc: "Routine use of Non-Invasive Ventilation (NIV) is NOT recommended in pure asthma exacerbations unless a distinct COPD overlap exists.",
     respSupportProto: "Respiratory Support Protocols",
-    nivIndication: "NIV Indications (First-line support):",
+    nivIndication: "NIV Indications (first line in hypercapnic failure):",
     intubationInd: "Indications for Intubation:",
     disposition: "Disposition Matrix",
     whenDischarge: "When to Discharge",
@@ -1104,28 +1104,38 @@ const translations = {
     // Exac Details - Asthma
     asthmaMildCrit: "Talks in sentences or phrases, prefers sitting, not agitated; little or some accessory muscle use.",
     asthmaMildVit: "RR ≤ 30/min, O₂ Sat ≥ 92% on room air, PEF ≥ 50% of best/predicted (mild: O₂ Sat ≥ 94%, PEF > 70%).",
-    asthmaMildSaba: "Mild: salbutamol 4 puffs by pMDI + spacer (or budesonide-formoterol 160/4.5, 2 puffs); repeat once after 30–60 min if needed. Moderate: 4–6 puffs (or 2.5 mg nebulised) up to 3 times, 20–30 min apart; if needed, add ipratropium 4 puffs with each salbutamol dose, up to 3 times.",
+    asthmaMildSaba: "Mild: salbutamol 4 puffs by pMDI + spacer (or budesonide-formoterol 160/4.5, 2 puffs); repeat once after 30–60 min if needed. Moderate: 4–6 puffs (or 2.5 mg nebulised) up to 3 times, 20–30 min apart; if needed, add ipratropium 4 puffs (or 0.25 mg nebulised) with each salbutamol dose, up to 3 times.",
     asthmaMildCs: "Prednisolone 40–50 mg each morning for 5–7 days (adults); usually not needed for mild exacerbations.",
     asthmaMildOx: "If needed, titrate oxygen to O₂ Sat 92–95%.",
     asthmaMildMart: "Continue maintenance dose, use ICS-formoterol as reliever (max up to 12 puffs/day).",
     avoidLabel: "Avoid:",
-    asthmaAvoid: "Do not routinely order a chest X-ray or blood gases or give antibiotics; do not use sedatives. Consider other causes (e.g. heart failure, upper-airway dysfunction, inhaled foreign body, pulmonary embolism). If anaphylaxis with asthma, give epinephrine first.",
-    asthmaSevCrit: "Unable to speak, drink or lie down; silent or quiet chest. Drowsy, confused or cyanosed = life-threatening.",
+    asthmaAvoid: "Do not routinely order a chest X-ray or blood gases or give antibiotics; do not use sedatives. IV aminophylline or theophylline should not be used. Consider other causes (e.g. heart failure, upper-airway dysfunction, inhaled foreign body, pulmonary embolism). If anaphylaxis with asthma, give epinephrine first.",
+    asthmaSevCrit: "Any of: unable to speak, drink or lie down; accessory muscle use; silent or quiet chest.",
     asthmaSevVit: "RR > 30/min, O₂ Sat < 92% on room air, PEF < 50% of best/predicted.",
-    asthmaSevSabaSama: "Salbutamol 6–10 puffs by pMDI + spacer (or 5 mg nebulised) every 20–30 min, plus ipratropium 4 puffs each time for up to 3 doses.",
-    asthmaSevCs: "Systemic Corticosteroids (IV or Oral).",
+    asthmaSevSabaSama: "By pMDI + spacer: salbutamol 6–10 puffs plus ipratropium 4 puffs. Or nebulised: salbutamol 5 mg plus ipratropium 0.25 mg. If needed, give up to 3 times, 20–30 min apart.",
+    asthmaSevCs: "Within 1 hour: prednisolone 50 mg once daily, or hydrocortisone 200 mg/day in divided doses. Oral is as effective as IV; use IV if too breathless to swallow or vomiting. Prednisolone for 5–7 days.",
     asthmaSevCsAlt: "GINA: in the ED, high-dose ICS within the first hour reduces hospitalisation in patients not given systemic corticosteroids. Added to systemic CS the evidence is conflicting in adults; the best agent and dose are not established.",
     asthmaSevAdj: "Not routine. Consider IV magnesium sulfate 2 g over 20 min if there is no response to initial treatment with persistent hypoxaemia (also adults with FEV₁ < 25–30% predicted at presentation). Nebulised magnesium: no benefit.",
     asthmaSevOx: "Oxygen to target O₂ Sat 92–95%.",
+    asthmaLtTitle: "Life-threatening: drowsy, confused, cyanosed or silent chest",
+    asthmaLt: [
+      "Call ICU or anaesthesia now.",
+      "Oxygen 100% by non-rebreather mask; IV access; monitor continuously.",
+      "Start at once: nebulised salbutamol + ipratropium, and systemic corticosteroid.",
+      "IV magnesium sulfate 2 g over 20 min.",
+      "Chest X-ray; consider blood gases; watch for SABA toxicity.",
+      "If anaphylaxis with asthma: IM epinephrine first.",
+    ],
     astDis1: "Symptoms improved and meet the mild criteria for at least 1–2 hours after the last salbutamol dose.",
     astDis2: "PEF improving and > 70% of personal best/predicted.",
     astDis3: "O₂ Sat ≥ 92% on room air.",
     astDis4: "Adequate resources and support at home.",
     astDisAct: "Action: start or step up ICS-containing treatment: preferably Step 4 ICS-formoterol MART if ≥ 12 years, otherwise daily medium-dose ICS-LABA. Reliever as needed, not routinely. Continue oral CS if started. Check inhaler technique and adherence, give an interim written action plan and enough medication until follow-up, and follow up within 2–7 days. Consider early specialist referral after a hospital admission or repeated ED visits.",
     astAdm1: "Status 1 hour after starting treatment (e.g. unable to lie flat, poor lung function), or no response to initial bronchodilator.",
-    astAdm2: "Severe attack: needed resuscitation or rapid intervention, RR > 22/min, O₂ Sat < 95%, final PEF < 50% predicted.",
+    astAdm2: "Severe attack: needed resuscitation or rapid intervention, RR > 22/min, O₂ Sat < 95% (GINA: consider admission if < 92% on room air), final PEF < 50% predicted.",
     astAdm3: "Past severe attacks (intubation, admissions), recent unscheduled or ED visits needing oral steroids, or > 8 reliever puffs in the previous 24 h.",
-    astAdm4: "Female sex, older age, socio-economic disadvantage; poor support or resources at home.",
+    astAdm4: "Female sex, older age, socio-economic disadvantage; poor support or resources at home. Problems with adherence or close follow-up, or risk factors for asthma death.",
+    astAdm5: "Still needs SABA more often than every 1–2 hours, or breathless 4–6 hours after systemic corticosteroids.",
     copdAdmAmb: "Ambulatory care suits a mild exacerbation with minimal comorbidity, a cooperative patient and good home support.",
     copdAdm1: "Signs of respiratory failure: faster breathing, accessory muscle use, worsening hypoxaemia and/or hypercapnia, mental status changes.",
     copdAdm2: "The exacerbation does not respond to initial medical management.",
@@ -1160,12 +1170,14 @@ const translations = {
     copdMildModAlt: "GOLD: nebulised budesonide may be a suitable alternative to oral corticosteroids in some patients.",
     copdMildAbx: "Indicated with purulent sputum, a prior positive sputum culture, or need for mechanical ventilation (invasive or NIV); 5 days.",
     copdMildOx: "If hypoxaemic, give controlled oxygen (GOLD 2027). Target O₂ Sat 88–92% in patients at risk of hypercapnia (BTS 2017).",
-    copdSevCrit: "GOLD 2027 (Rome) severe: as moderate, plus hypercapnia and acidosis on blood gas (PaCO₂ > 45 mmHg and pH < 7.35). Red flags: severe dyspnoea, accessory muscle use, paradoxical abdominal movement, altered mental status, worsening hypoxaemia.",
-    copdSevBronch: "SABA ± SAMA by pMDI (with spacer) or nebuliser; a nebuliser may be easier for sicker patients. Drive nebulisers with air, not oxygen, to avoid raising PaCO₂. Continue long-acting bronchodilators, or start them before discharge. IV methylxanthines are not recommended.",
-    copdSevCs: "Systemic Corticosteroids (IV or Oral).",
+    copdSevCrit: "GOLD 2027 (Rome) severe: as moderate, plus on blood gas hypoxaemia (PaO₂ ≤ 60 mmHg) and/or hypercapnia with acidosis (PaCO₂ > 45 mmHg and pH < 7.35). Red flags: severe dyspnoea, accessory muscle use, paradoxical abdominal movement, altered mental status, worsening hypoxaemia.",
+    copdSevBronch: "SABA ± SAMA by pMDI (with spacer) or nebuliser; a nebuliser may be easier for sicker patients. Drive nebulisers with air, not oxygen, to avoid raising PaCO₂. Continue long-acting bronchodilators, or start them before discharge. IV methylxanthines are not recommended. Dosing (GOLD): one nebulised dose every hour for 2–3 doses, or pMDI 1–2 puffs every hour for 2–3 doses, then every 2–4 hours by response; avoid high SABA doses.",
+    copdSevCs: "Prednisone-equivalent 40 mg/day for 5 days; oral is as effective as IV.",
     copdSevCsAlt: "GOLD: nebulised budesonide may be an alternative to systemic corticosteroids in some patients.",
     copdSevAbx: "If purulent sputum, prior positive sputum culture or ventilated (invasive or NIV): 5 days, chosen by local protocol.",
-    copdSevVent: "Controlled oxygen first. NIV is the first-line ventilatory support for acute respiratory failure (preferred over HFNT in hypercapnic failure). HFNT if hypoxaemia persists despite conventional oxygen or NIV is not tolerated.",
+    copdSevVent: "Controlled oxygen first. Hypoxaemic failure (no hypercapnia): HFNT is the first mode. Hypercapnic failure with acidosis, or no response to HFNT: NIV, unless absolutely contraindicated (GOLD 2027 Figure 4.7).",
+    copdSevAlso: "Monitor fluid balance. Consider subcutaneous heparin or LMWH to prevent thromboembolism. Look for and treat heart failure, arrhythmia and pulmonary embolism.",
+    copdSevAlsoLabel: "At all times:",
 
     // Intubation & NIV details
     intub1: "Unable to tolerate HFNT and/or NIV.",
@@ -1210,7 +1222,7 @@ const translations = {
     rationaleAsthma: (reason, step) => `Patient presents with ${reason}, placing them in GINA Step ${step}.`,
     recommendation: (rec) => `Guidelines recommend: ${rec}.`,
     copdHighEosRat: "Patient has a high exacerbation risk with elevated blood eosinophils (≥ 300 cells/µL).",
-    copdHighEosRec: "Guidelines recommend LABA + LAMA; consider LABA + LAMA + ICS (blood eosinophils ≥ 300). Triple inhalers are listed first, then LABA + LAMA.",
+    copdHighEosRec: "Guidelines recommend LABA + LAMA; consider LABA + LAMA + ICS (blood eosinophils ≥ 300). Factors against ICS: repeated pneumonia, history of mycobacterial infection (e.g. TB). Triple inhalers are listed first, then LABA + LAMA.",
     copdLowEosRat: "Patient has a high exacerbation risk without significantly elevated eosinophils (< 300 cells/µL).",
     copdLowEosRec: "Guidelines recommend Dual Bronchodilation (LABA + LAMA).",
     copdGroupBRat: "Patient presents with a high symptom burden (mMRC ≥ 2 or CAT ≥ 10) but a low exacerbation risk.",
@@ -1304,7 +1316,7 @@ const translations = {
       "ใบคำแนะนำผู้ป่วยต้องได้รับการตรวจทานโดยแพทย์หรือเภสัชกรก่อนให้ผู้ป่วย",
       "ผู้จัดทำไม่รับผิดชอบต่อการตัดสินใจที่เกิดจากการใช้คู่มือนี้ หากพบข้อผิดพลาดโปรดแจ้งเพื่อแก้ไข",
     ],
-    discReviewed: "เนื้อหาอ้างอิง GINA 2026, GOLD 2027 และบัญชียาหลักแห่งชาติ พ.ศ. 2569 ทบทวนล่าสุด: 7 ตุลาคม 2569",
+    discReviewed: "เนื้อหาอ้างอิง GINA 2026, GOLD 2027 และบัญชียาหลักแห่งชาติ พ.ศ. 2569 ทบทวนเนื้อหาทางคลินิกล่าสุด: 24 ธันวาคม 2569 ตรวจสอบทะเบียนยาและราคาในไทยล่าสุด: ตุลาคม 2569",
     planRankNote: "เรียงตามสถานะบัญชียาหลัก (บัญชีพื้นฐานก่อน) แล้วตามช่วงราคาที่ต่ำกว่า",
     planShowAll: (n) => `แสดงทั้งหมด ${n} รายการ`,
     planShowFewer: "แสดงน้อยลง",
@@ -1468,7 +1480,7 @@ const translations = {
       LABA: ["ไม่ใช้บรรเทาอาการเฉียบพลัน ยกเว้น ICS-formoterol ที่ใช้เป็นยาบรรเทาอาการ (MART / AIR)", "โรคหืด: ห้ามใช้ LABA โดยไม่มี ICS", "ระวังในโรคหัวใจ (หัวใจเต้นผิดจังหวะ QT ยาว) ไทรอยด์เป็นพิษ หรือเบาหวาน อาจทำให้โพแทสเซียมต่ำ"],
       LAMA: ["ต้อหินมุมปิด: ระวังไม่ให้ละอองหรือผงยาเข้าตา หากปวดตาหรือตาพร่าให้พบแพทย์", "อาจทำให้ปัสสาวะคั่งหรือต่อมลูกหมากโตแย่ลง", "ปากแห้งพบบ่อย ระวังในผู้ป่วยไตเสื่อมรุนแรง", "ไม่ใช้ร่วมกับ ipratropium เป็นประจำ"],
       SAMA: ["ต้อหินมุมปิด: ระวังไม่ให้ละอองยาเข้าตา (เมื่อพ่นละอองให้ใช้ปากกระบอกแทนหน้ากาก)", "อาจทำให้ปัสสาวะคั่งหรือต่อมลูกหมากโตแย่ลง"],
-      ICS: ["เชื้อราในช่องปากและเสียงแหบ: บ้วนปากและบ้วนทิ้งหลังพ่นทุกครั้ง ใช้ spacer กับยาพ่นชนิด pMDI", "COPD: เพิ่มความเสี่ยงปอดอักเสบ โดยเฉพาะผู้ที่หลอดลมอุดกั้นรุนแรง", "ใช้ขนาดสูงระยะยาว: กดการทำงานของต่อมหมวกไต กระดูกพรุน ต้อกระจก ต้อหิน", "ยายับยั้ง CYP3A4 ชนิดแรง (เช่น ritonavir, ketoconazole, itraconazole, clarithromycin) เพิ่มระดับสเตียรอยด์ในเลือด"],
+      ICS: ["เชื้อราในช่องปากและเสียงแหบ: บ้วนปากและบ้วนทิ้งหลังพ่นทุกครั้ง ใช้ spacer กับยาพ่นชนิด pMDI", "COPD: เพิ่มความเสี่ยงปอดอักเสบ โดยเฉพาะผู้ที่หลอดลมอุดกั้นรุนแรง", "COPD: ประวัติติดเชื้อกลุ่ม mycobacteria (เช่น วัณโรค) เป็นปัจจัยที่ไม่สนับสนุนการใช้ ICS (GOLD 2027)", "ใช้ขนาดสูงระยะยาว: กดการทำงานของต่อมหมวกไต กระดูกพรุน ต้อกระจก ต้อหิน", "ยายับยั้ง CYP3A4 ชนิดแรง (เช่น ritonavir, ketoconazole, itraconazole, clarithromycin) เพิ่มระดับสเตียรอยด์ในเลือด"],
     },
     devTipTitle: "ข้อควรรู้",
     devTeachTitle: "การสอนเทคนิคการใช้ยาสูด (GINA 2026)",
@@ -1579,7 +1591,7 @@ const translations = {
     nStepUp: "เป็นการเพิ่มระดับขนาดยา ICS — ประเมินซ้ำใน 2–3 เดือน และลดยาลงเมื่อคุมอาการได้ดี",
     nCopdNotIndicated: (t) => `${t} ไม่มีข้อบ่งใช้ใน COPD`,
     nCopdIcsStopped: "การหยุด ICS (GOLD): พิจารณาได้หากเคยเป็นปอดอักเสบ ข้อบ่งชี้เดิมไม่เหมาะสม หรือไม่ตอบสนองต่อ ICS หลีกเลี่ยงหาก Blood eosinophils ≥300 cells/µL หรือกำเริบบ่อย และติดตามอาการกำเริบหลังเปลี่ยนยา",
-    nCopdIcsStarted: "เพิ่ม ICS (GOLD): มีข้อบ่งชี้เมื่อมีอาการกำเริบร่วมกับ Blood eosinophils ≥300 cells/µL (พิจารณาได้ตั้งแต่ ≥100) ระวังปอดอักเสบ โดยเฉพาะผู้ที่มีการอุดกั้นทางเดินหายใจรุนแรง",
+    nCopdIcsStarted: "เพิ่ม ICS (GOLD): มีข้อบ่งชี้เมื่อมีอาการกำเริบร่วมกับ Blood eosinophils ≥300 cells/µL (พิจารณาได้ตั้งแต่ ≥100) ระวังปอดอักเสบ โดยเฉพาะผู้ที่มีการอุดกั้นทางเดินหายใจรุนแรง ประวัติติดเชื้อกลุ่ม mycobacteria (เช่น วัณโรค) เป็นปัจจัยที่ไม่สนับสนุนการใช้ ICS",
     nCopdLamaStopped: "มีการหยุด LAMA — การรักษาต่อเนื่องตาม GOLD ใช้ยาขยายหลอดลมออกฤทธิ์ยาวเป็นหลัก ตรวจสอบว่าเป็นการลดยาโดยตั้งใจ",
     nCopdLabaStopped: "มีการหยุด LABA — ตรวจสอบว่าการหยุดยาขยายหลอดลมนี้เป็นการลดยาโดยตั้งใจ",
     nCopdMart: (t) => `MART เป็นแนวทางสำหรับโรคหืด ใน COPD ให้ใช้ ${t} ตามขนาดยาควบคุม และมี SABA/SAMA แยกไว้บรรเทาอาการ`,
@@ -1681,7 +1693,7 @@ const translations = {
     recDevices: "อุปกรณ์พ่นยาที่แนะนำ",
     exacLabels: {
       asthmaMild: { saba: "SABA: salbutamol 4–6 พัฟ ผ่าน pMDI + spacer", sabaNeb: "SABA พ่นละออง 2.5 mg (ระดับปานกลาง)", icsForm: "Budesonide-formoterol 160/4.5 2 พัฟ (ยาบรรเทาอาการทางเลือก)", sama: "Ipratropium 4 พัฟ (ยาเสริม ระดับปานกลาง)", ics: "ยาควบคุมอาการ: เริ่มหรือเพิ่ม ICS" },
-      asthmaSevere: { saba: "SABA: salbutamol 6–10 พัฟ ผ่าน pMDI + spacer", sabaNeb: "SABA พ่นละออง 5 mg", ipra: "ร่วมกับ ipratropium (SAMA หรือ SABA + SAMA)", icsNeb: "ICS ขนาดสูงในห้องฉุกเฉิน (budesonide พ่นละออง)" },
+      asthmaSevere: { saba: "SABA: salbutamol 6–10 พัฟ ผ่าน pMDI + spacer", sabaNeb: "SABA พ่นละออง 5 mg", ipra: "ร่วมกับ ipratropium 4 พัฟ หรือพ่นละออง 0.25 mg (SAMA หรือ SABA + SAMA)", icsNeb: "ICS ขนาดสูงในห้องฉุกเฉิน (budesonide พ่นละออง)" },
       copdMild: { saba: "SABA", sabaSama: "SABA + SAMA", sama: "SAMA", icsNeb: "Budesonide พ่นละออง (ทางเลือกแทนสเตียรอยด์ชนิดรับประทาน)" },
       copdSevere: { saba: "SABA ผ่าน pMDI + spacer หรือเครื่องพ่นละออง", sabaSama: "SABA + SAMA ผ่าน pMDI + spacer หรือเครื่องพ่นละออง", sama: "SAMA", icsNeb: "Budesonide พ่นละออง (ทางเลือกแทนสเตียรอยด์ชนิดระบบ)" },
     },
@@ -1694,7 +1706,7 @@ const translations = {
     nivCaution: "⚠️ ข้อควรระวังในการใช้ NIV",
     nivCautionDesc: "ไม่แนะนำให้ใช้เครื่องช่วยหายใจชนิดไม่ใส่ท่อ (NIV) เป็นประจำในภาวะหอบหืดกำเริบ เว้นแต่มีภาวะ COPD ร่วมด้วยอย่างชัดเจน",
     respSupportProto: "แนวทางการช่วยหายใจ (Respiratory Support)",
-    nivIndication: "ข้อบ่งชี้ในการใช้ NIV (บรรเทาอาการเบื้องต้น):",
+    nivIndication: "ข้อบ่งชี้การใช้ NIV (อันดับแรกเมื่อมีคาร์บอนไดออกไซด์คั่ง):",
     intubationInd: "ข้อบ่งชี้ในการใส่ท่อช่วยหายใจ (Intubation):",
     disposition: "เกณฑ์การพิจารณาจำหน่ายผู้ป่วย",
     whenDischarge: "เมื่อใดควรพิจารณาให้กลับบ้าน",
@@ -1723,28 +1735,38 @@ const translations = {
     // Exac Details - Asthma (Thai)
     asthmaMildCrit: "พูดเป็นประโยคหรือเป็นวลีได้, ชอบนั่งมากกว่านอน, ไม่กระสับกระส่าย, ใช้กล้ามเนื้อช่วยหายใจเล็กน้อยหรือบ้าง",
     asthmaMildVit: "อัตราหายใจ ≤ 30 ครั้ง/นาที, O₂ Sat ≥ 92% (อากาศปกติ), PEF ≥ 50% ของค่าดีที่สุด/ค่าคาดการณ์ (ระดับเล็กน้อย: O₂ Sat ≥ 94%, PEF > 70%)",
-    asthmaMildSaba: "ระดับเล็กน้อย: salbutamol 4 พัฟ ผ่าน pMDI + spacer (หรือ budesonide-formoterol 160/4.5 2 พัฟ) ซ้ำได้ 1 ครั้งหลัง 30–60 นาที ระดับปานกลาง: 4–6 พัฟ (หรือพ่นละออง 2.5 mg) ได้ถึง 3 ครั้ง ห่างกัน 20–30 นาที หากจำเป็นเพิ่ม ipratropium 4 พัฟพร้อม salbutamol แต่ละครั้ง ได้ถึง 3 ครั้ง",
+    asthmaMildSaba: "ระดับเล็กน้อย: salbutamol 4 พัฟ ผ่าน pMDI + spacer (หรือ budesonide-formoterol 160/4.5 2 พัฟ) ซ้ำได้ 1 ครั้งหลัง 30–60 นาที ระดับปานกลาง: 4–6 พัฟ (หรือพ่นละออง 2.5 mg) ได้ถึง 3 ครั้ง ห่างกัน 20–30 นาที หากจำเป็นเพิ่ม ipratropium 4 พัฟ (หรือพ่นละออง 0.25 mg) พร้อม salbutamol แต่ละครั้ง ได้ถึง 3 ครั้ง",
     asthmaMildCs: "Prednisolone 40–50 mg ทุกเช้า 5–7 วัน (ผู้ใหญ่) โดยทั่วไปไม่จำเป็นในการกำเริบระดับเล็กน้อย",
     asthmaMildOx: "หากจำเป็น ให้ออกซิเจนโดยปรับเป้าหมาย O₂ Sat 92–95%",
     asthmaMildMart: "ใช้ยา ICS-formoterol ขนาดเดิมต่อไป และใช้ยาตัวเดิมพ่นบรรเทาอาการ (สูงสุด 12 puffs/วัน)",
     avoidLabel: "หลีกเลี่ยง:",
-    asthmaAvoid: "ไม่ส่งเอกซเรย์ทรวงอก ไม่ตรวจก๊าซในเลือด และไม่ให้ยาปฏิชีวนะเป็นประจำ ห้ามใช้ยากล่อมประสาท พิจารณาสาเหตุอื่น (เช่น หัวใจล้มเหลว ความผิดปกติของทางเดินหายใจส่วนบน สำลักสิ่งแปลกปลอม ลิ่มเลือดอุดกั้นในปอด) หากมีภาวะแพ้รุนแรง (anaphylaxis) ร่วมกับหืด ให้ epinephrine ก่อน",
-    asthmaSevCrit: "พูดไม่ได้ ดื่มน้ำไม่ได้ หรือนอนราบไม่ได้, ฟังปอดเสียงเบาหรือไม่ได้ยิน (silent chest) หากซึม สับสน หรือเขียว = อันตรายถึงชีวิต",
+    asthmaAvoid: "ไม่ส่งเอกซเรย์ทรวงอก ไม่ตรวจก๊าซในเลือด และไม่ให้ยาปฏิชีวนะเป็นประจำ ห้ามใช้ยากล่อมประสาท ไม่ควรใช้ aminophylline หรือ theophylline ทางหลอดเลือดดำ พิจารณาสาเหตุอื่น (เช่น หัวใจล้มเหลว ความผิดปกติของทางเดินหายใจส่วนบน สำลักสิ่งแปลกปลอม ลิ่มเลือดอุดกั้นในปอด) หากมีภาวะแพ้รุนแรง (anaphylaxis) ร่วมกับหืด ให้ epinephrine ก่อน",
+    asthmaSevCrit: "มีข้อใดข้อหนึ่ง: พูดไม่ได้ ดื่มน้ำไม่ได้ หรือนอนราบไม่ได้, ใช้กล้ามเนื้อช่วยหายใจ, ฟังปอดเสียงเบาหรือไม่ได้ยิน (silent chest)",
     asthmaSevVit: "อัตราหายใจ > 30 ครั้ง/นาที, O₂ Sat < 92% (อากาศปกติ), PEF < 50% ของค่าดีที่สุด/ค่าคาดการณ์",
-    asthmaSevSabaSama: "Salbutamol 6–10 พัฟ ผ่าน pMDI + spacer (หรือพ่นละออง 5 mg) ทุก 20–30 นาที ร่วมกับ ipratropium 4 พัฟทุกครั้ง ได้ถึง 3 ครั้ง",
-    asthmaSevCs: "ให้คอร์ติโคสเตียรอยด์ (ทางหลอดเลือดดำ หรือ กิน)",
+    asthmaSevSabaSama: "ผ่าน pMDI + spacer: salbutamol 6–10 พัฟ ร่วมกับ ipratropium 4 พัฟ หรือพ่นละออง: salbutamol 5 mg ร่วมกับ ipratropium 0.25 mg หากจำเป็นให้ได้ถึง 3 ครั้ง ห่างกัน 20–30 นาที",
+    asthmaSevCs: "ให้ภายใน 1 ชั่วโมง: prednisolone 50 mg วันละครั้ง หรือ hydrocortisone 200 mg/วัน แบ่งให้ ชนิดกินได้ผลเท่ากับชนิดฉีด ใช้ชนิดฉีดหากหอบจนกลืนไม่ได้หรืออาเจียน ให้ prednisolone 5–7 วัน",
     asthmaSevCsAlt: "GINA: ในห้องฉุกเฉิน การให้ ICS ขนาดสูงภายในชั่วโมงแรกลดการนอนโรงพยาบาลในผู้ป่วยที่ไม่ได้รับสเตียรอยด์ชนิดฉีด/กิน หากให้ร่วมกับสเตียรอยด์ ผลในผู้ใหญ่ยังขัดแย้งกัน และยังไม่มีชนิดหรือขนาดยาที่แนะนำชัดเจน",
     asthmaSevAdj: "ไม่ให้เป็นประจำ พิจารณาให้ magnesium sulfate ทางหลอดเลือดดำ 2 g ใน 20 นาที หากไม่ตอบสนองต่อการรักษาเบื้องต้นและยังมีออกซิเจนต่ำ (รวมถึงผู้ใหญ่ที่ FEV₁ < 25–30% ของค่าคาดการณ์เมื่อแรกรับ) การพ่น magnesium ไม่มีประโยชน์",
     asthmaSevOx: "ให้ออกซิเจนโดยมีเป้าหมาย O₂ Sat 92–95%",
+    asthmaLtTitle: "อันตรายถึงชีวิต: ซึม สับสน เขียว หรือ silent chest",
+    asthmaLt: [
+      "ตามทีม ICU หรือวิสัญญีทันที",
+      "ออกซิเจน 100% ผ่าน non-rebreather mask เปิดเส้นเลือดดำ และเฝ้าติดตามต่อเนื่อง",
+      "เริ่มทันที: พ่นละออง salbutamol + ipratropium และให้สเตียรอยด์ชนิดกิน/ฉีด",
+      "Magnesium sulfate 2 g ทางหลอดเลือดดำใน 20 นาที",
+      "เอกซเรย์ทรวงอก พิจารณาตรวจก๊าซในเลือด เฝ้าระวังพิษจาก SABA",
+      "หากมี anaphylaxis ร่วมกับหืด: ให้ epinephrine เข้ากล้ามเนื้อก่อน",
+    ],
     astDis1: "อาการดีขึ้นและเข้าเกณฑ์ระดับเล็กน้อย อย่างน้อย 1–2 ชั่วโมงหลังพ่น salbutamol ครั้งสุดท้าย",
     astDis2: "PEF ดีขึ้น และ > 70% ของค่าที่ดีที่สุด/ค่าคาดการณ์",
     astDis3: "O₂ Sat ≥ 92% โดยไม่ใช้ออกซิเจน",
     astDis4: "มีความพร้อมและผู้ช่วยเหลือที่บ้านเพียงพอ",
     astDisAct: "การปฏิบัติ: เริ่มหรือเพิ่มยาที่มี ICS โดยแนะนำ ICS-formoterol แบบ MART ขั้นที่ 4 หากอายุ ≥ 12 ปี หรือ ICS-LABA ขนาดปานกลางทุกวัน ใช้ยาบรรเทาอาการเมื่อมีอาการเท่านั้น ไม่ใช้เป็นประจำ กินสเตียรอยด์ต่อหากเริ่มแล้ว ตรวจเทคนิคการพ่นยาและการใช้ยาสม่ำเสมอ ให้แผนปฏิบัติการชั่วคราวเป็นลายลักษณ์อักษรและยาเพียงพอจนถึงวันนัด และนัดติดตามภายใน 2–7 วัน พิจารณาส่งต่อผู้เชี่ยวชาญเร็วหลังนอนโรงพยาบาลหรือมาห้องฉุกเฉินซ้ำ",
     astAdm1: "สภาพผู้ป่วย 1 ชั่วโมงหลังเริ่มรักษา (เช่น นอนราบไม่ได้ สมรรถภาพปอดต่ำ) หรือไม่ตอบสนองต่อยาขยายหลอดลมเบื้องต้น",
-    astAdm2: "กำเริบรุนแรง: ต้องกู้ชีพหรือรักษาเร่งด่วนเมื่อแรกรับ, อัตราหายใจ > 22 ครั้ง/นาที, O₂ Sat < 95%, PEF สุดท้าย < 50% ของค่าคาดการณ์",
+    astAdm2: "กำเริบรุนแรง: ต้องกู้ชีพหรือรักษาเร่งด่วนเมื่อแรกรับ, อัตราหายใจ > 22 ครั้ง/นาที, O₂ Sat < 95% (GINA: พิจารณารับไว้หาก < 92% ในอากาศปกติ), PEF สุดท้าย < 50% ของค่าคาดการณ์",
     astAdm3: "เคยกำเริบรุนแรง (ใส่ท่อช่วยหายใจ นอนโรงพยาบาล) เคยมาห้องฉุกเฉิน/นอกนัดที่ต้องใช้สเตียรอยด์ชนิดกิน หรือใช้ยาบรรเทาอาการ > 8 พัฟใน 24 ชม. ที่ผ่านมา",
-    astAdm4: "เพศหญิง อายุมาก ฐานะทางเศรษฐกิจด้อย หรือขาดผู้ดูแล/ทรัพยากรที่บ้าน",
+    astAdm4: "เพศหญิง อายุมาก ฐานะทางเศรษฐกิจด้อย หรือขาดผู้ดูแล/ทรัพยากรที่บ้าน มีปัญหาการใช้ยาสม่ำเสมอหรือการติดตามใกล้ชิด หรือมีปัจจัยเสี่ยงต่อการเสียชีวิตจากหืด",
+    astAdm5: "ยังต้องใช้ SABA ถี่กว่าทุก 1–2 ชั่วโมง หรือยังเหนื่อยหลังได้สเตียรอยด์ชนิดกิน/ฉีดแล้ว 4–6 ชั่วโมง",
     copdAdmAmb: "ดูแลแบบผู้ป่วยนอกได้เมื่อกำเริบเล็กน้อย โรคร่วมน้อย ผู้ป่วยให้ความร่วมมือ และมีผู้ดูแลที่บ้านดี",
     copdAdm1: "มีอาการและอาการแสดงของระบบหายใจล้มเหลว: หายใจเร็วขึ้น ใช้กล้ามเนื้อช่วยหายใจ ออกซิเจนต่ำและ/หรือคาร์บอนไดออกไซด์คั่งแย่ลง ระดับความรู้สึกตัวเปลี่ยน",
     copdAdm2: "อาการกำเริบไม่ตอบสนองต่อการรักษาเบื้องต้น",
@@ -1779,12 +1801,14 @@ const translations = {
     copdMildModAlt: "GOLD: การพ่น budesonide แบบละอองอาจใช้แทนสเตียรอยด์ชนิดกินได้ในผู้ป่วยบางราย",
     copdMildAbx: "มีข้อบ่งชี้เมื่อเสมหะเป็นหนอง เคยเพาะเชื้อจากเสมหะขึ้น หรือต้องใช้เครื่องช่วยหายใจ (ใส่ท่อหรือ NIV) ให้ 5 วัน",
     copdMildOx: "หากออกซิเจนต่ำ ให้ออกซิเจนแบบควบคุมปริมาณ (GOLD 2027) เป้าหมาย O₂ Sat 88–92% ในผู้ป่วยที่เสี่ยงคาร์บอนไดออกไซด์คั่ง (BTS 2017)",
-    copdSevCrit: "GOLD 2027 (Rome) ระดับรุนแรง: เหมือนระดับปานกลาง ร่วมกับคาร์บอนไดออกไซด์คั่งและเลือดเป็นกรดจากก๊าซในเลือด (PaCO₂ > 45 mmHg และ pH < 7.35) สัญญาณอันตราย: หายใจลำบากรุนแรง ใช้กล้ามเนื้อช่วยหายใจ ท้องขยับสลับทาง ซึมสับสน ออกซิเจนต่ำลงเรื่อยๆ",
-    copdSevBronch: "SABA ± SAMA ผ่าน pMDI (ร่วมกับ spacer) หรือเครื่องพ่นละออง ซึ่งอาจใช้ง่ายกว่าในผู้ป่วยที่อาการหนัก ให้ใช้อากาศขับเครื่องพ่นละออง ไม่ใช้ออกซิเจน เพื่อไม่ให้ PaCO₂ สูงขึ้น ใช้ยาขยายหลอดลมชนิดออกฤทธิ์ยาวต่อ หรือเริ่มก่อนกลับบ้าน ไม่แนะนำ methylxanthines ทางหลอดเลือดดำ",
-    copdSevCs: "ให้คอร์ติโคสเตียรอยด์ (ทางหลอดเลือดดำ หรือ กิน)",
+    copdSevCrit: "GOLD 2027 (Rome) ระดับรุนแรง: เหมือนระดับปานกลาง ร่วมกับผลก๊าซในเลือดพบออกซิเจนต่ำ (PaO₂ ≤ 60 mmHg) และ/หรือคาร์บอนไดออกไซด์คั่งร่วมกับเลือดเป็นกรด (PaCO₂ > 45 mmHg และ pH < 7.35) สัญญาณอันตราย: หายใจลำบากรุนแรง ใช้กล้ามเนื้อช่วยหายใจ ท้องขยับสลับทาง ซึมสับสน ออกซิเจนต่ำลงเรื่อยๆ",
+    copdSevBronch: "SABA ± SAMA ผ่าน pMDI (ร่วมกับ spacer) หรือเครื่องพ่นละออง ซึ่งอาจใช้ง่ายกว่าในผู้ป่วยที่อาการหนัก ให้ใช้อากาศขับเครื่องพ่นละออง ไม่ใช้ออกซิเจน เพื่อไม่ให้ PaCO₂ สูงขึ้น ใช้ยาขยายหลอดลมชนิดออกฤทธิ์ยาวต่อ หรือเริ่มก่อนกลับบ้าน ไม่แนะนำ methylxanthines ทางหลอดเลือดดำ ขนาด (GOLD): พ่นละออง 1 ครั้งทุกชั่วโมง 2–3 ครั้ง หรือ pMDI 1–2 พัฟทุกชั่วโมง 2–3 ครั้ง แล้วทุก 2–4 ชั่วโมงตามการตอบสนอง หลีกเลี่ยง SABA ขนาดสูง",
+    copdSevCs: "สเตียรอยด์เทียบเท่า prednisone 40 mg/วัน นาน 5 วัน ชนิดกินได้ผลเท่ากับชนิดฉีด",
     copdSevCsAlt: "GOLD: การพ่น budesonide แบบละอองอาจใช้แทนสเตียรอยด์ชนิดฉีด/กินได้ในผู้ป่วยบางราย",
     copdSevAbx: "หากเสมหะเป็นหนอง เคยเพาะเชื้อขึ้น หรือใช้เครื่องช่วยหายใจ (ใส่ท่อหรือ NIV): ให้ 5 วัน เลือกยาตามแนวทางของโรงพยาบาล",
-    copdSevVent: "ให้ออกซิเจนแบบควบคุมก่อน NIV เป็นการช่วยหายใจอันดับแรกในภาวะหายใจล้มเหลวเฉียบพลัน (ดีกว่า HFNT เมื่อมีคาร์บอนไดออกไซด์คั่ง) ใช้ HFNT เมื่อออกซิเจนยังต่ำแม้ให้ออกซิเจนแบบปกติ หรือทนต่อ NIV ไม่ได้",
+    copdSevVent: "ให้ออกซิเจนแบบควบคุมก่อน หากหายใจล้มเหลวจากออกซิเจนต่ำ (ไม่มีคาร์บอนไดออกไซด์คั่ง): ใช้ HFNT เป็นอันดับแรก หากมีคาร์บอนไดออกไซด์คั่งร่วมกับเลือดเป็นกรด หรือไม่ตอบสนองต่อ HFNT: ใช้ NIV ยกเว้นมีข้อห้ามเด็ดขาด (GOLD 2027 Figure 4.7)",
+    copdSevAlso: "ติดตามสมดุลสารน้ำ พิจารณา heparin หรือ LMWH ฉีดใต้ผิวหนังเพื่อป้องกันลิ่มเลือดอุดตัน ค้นหาและรักษาภาวะหัวใจล้มเหลว หัวใจเต้นผิดจังหวะ และลิ่มเลือดอุดกั้นในปอด",
+    copdSevAlsoLabel: "ตลอดการรักษา:",
 
     // Intubation & NIV details (Thai)
     intub1: "ไม่สามารถทน HFNT และ/หรือ NIV ได้",
@@ -1859,7 +1883,7 @@ const translations = {
     rationaleAsthma: (reason, step) => `ผู้ป่วยมี${reason} จัดอยู่ในกลุ่มรักษา GINA Step ${step}`,
     recommendation: (rec) => `คำแนะนำตาม GINA: ${rec}`,
     copdHighEosRat: "ผู้ป่วยมีความเสี่ยงกำเริบสูง และมีระดับ Eosinophils สูง (≥ 300 cells/µL)",
-    copdHighEosRec: "แนวทางแนะนำ LABA + LAMA และพิจารณา LABA + LAMA + ICS (Eosinophils ≥ 300) รายการแสดงยา 3 ชนิดก่อน ตามด้วย LABA + LAMA",
+    copdHighEosRec: "แนวทางแนะนำ LABA + LAMA และพิจารณา LABA + LAMA + ICS (Eosinophils ≥ 300) ปัจจัยที่ไม่สนับสนุนการใช้ ICS: ปอดอักเสบซ้ำ หรือเคยติดเชื้อกลุ่ม mycobacteria (เช่น วัณโรค) รายการแสดงยา 3 ชนิดก่อน ตามด้วย LABA + LAMA",
     copdLowEosRat: "ผู้ป่วยมีความเสี่ยงกำเริบสูง แต่ระดับ Eosinophils ไม่ถึงเกณฑ์ (< 300 cells/µL)",
     copdLowEosRec: "แนวทางแนะนำการใช้ยาขยายหลอดลม 2 ชนิดคู่กัน (Dual Bronchodilation: LABA + LAMA)",
     copdGroupBRat: "ผู้ป่วยมีภาระอาการรบกวนมาก (mMRC ≥ 2 หรือ CAT ≥ 10) แต่มีความเสี่ยงกำเริบต่ำ",
@@ -2361,8 +2385,18 @@ const changelogData = [
       "Phones: larger text (12 px or more, 11 px on the six guide tiles) and larger buttons for search, sorting, views, filters, Select, Details and Cautions. Tablets, computers and the printed patient sheet are unchanged.",
       "The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log.",
       "Search for a drug on the MED Library home page and this guide opens with that drug already searched.",
+      "Exacerbation Guide, asthma (GINA 2026 Box 9-6): nebulised ipratropium 0.25 mg, corticosteroid doses and a life-threatening box added; accessory muscle use added to the severe signs; more admission criteria; IV aminophylline and theophylline listed under Avoid.",
+      "Exacerbation Guide, COPD (GOLD 2027): thromboembolism prevention, fluid balance, bronchodilator repeat doses and prednisone 40 mg for 5 days added to the severe card.",
+      "ICS cautions and COPD advice: a history of mycobacterial infection (e.g. TB) is a factor against ICS (GOLD 2027 Figure 3.10).",
+      "New US product: Breztri Aerosphere 160/18/4.8, 2 puffs twice daily, for asthma from age 12 (US label, 27 April 2026). The 160/9/4.8 strength stays COPD only.",
     ],
-    bugs: [],
+    bugs: [
+      "COPD severe exacerbation: hypoxaemia (PaO₂ ≤ 60 mmHg) added to the criteria. HFNT is now first for hypoxaemic failure and NIV for hypercapnic failure (GOLD 2027 Figures 4.2 and 4.7).",
+      "Symbicort 80/4.5 (Rapihaler and Turbuhaler) is no longer marked for MART: GINA 2026 does not recommend this strength for MART in adults.",
+      "Symbicort Forte 320/9 and DuoResp 320/9: 1 inhalation twice daily is a medium ICS dose, not high. Combivent Respimat: 120 doses per pack, no more than 6 inhalations in 24 hours.",
+      "Time to discard after opening corrected: Salflumix 50/250 1 month and 50/500 2 months; Flutiform 3 months after opening the pouch; Pulmicort Respules 3 months. Pulmicort Respules adult dose is 1–2 mg twice daily. Sources: European and UK product information.",
+      "The GOLD link opens the 2027 report, and the review date separates clinical content from Thai registrations and prices.",
+    ],
   },
   {
     version: "v1.12.17",
@@ -2843,9 +2877,19 @@ const CHANGELOG_TH = {
   "features": [
     "บนโทรศัพท์: ตัวอักษรใหญ่ขึ้น (อย่างน้อย 12 px และ 11 px บนปุ่มคู่มือหกปุ่ม) และปุ่มค้นหา เรียงลำดับ มุมมอง ตัวกรอง เลือก รายละเอียด และข้อควรระวังใหญ่ขึ้น แท็บเล็ต คอมพิวเตอร์ และใบแนะนำผู้ป่วยที่พิมพ์ไม่เปลี่ยน",
     "เลขเวอร์ชันย้ายไปอยู่ด้านล่างของหน้า เหมือนหน้าแรกของ MED Library แตะเพื่อเปิดประวัติการอัปเดตนี้",
-    "ค้นหาชื่อยาที่หน้าแรกของ MED Library แล้วคู่มือนี้จะเปิดพร้อมผลการค้นหายานั้น"
+    "ค้นหาชื่อยาที่หน้าแรกของ MED Library แล้วคู่มือนี้จะเปิดพร้อมผลการค้นหายานั้น",
+    "แนวทางการกำเริบ โรคหืด (GINA 2026 Box 9-6): เพิ่ม ipratropium พ่นละออง 0.25 mg ขนาดสเตียรอยด์ และกล่องภาวะอันตรายถึงชีวิต เพิ่มการใช้กล้ามเนื้อช่วยหายใจในอาการรุนแรง เพิ่มเกณฑ์การรับไว้ในโรงพยาบาล และระบุ aminophylline และ theophylline ทางหลอดเลือดดำในข้อหลีกเลี่ยง",
+    "แนวทางการกำเริบ COPD (GOLD 2027): เพิ่มการป้องกันลิ่มเลือดอุดตัน สมดุลสารน้ำ ขนาดยาขยายหลอดลมที่ให้ซ้ำ และ prednisone 40 mg นาน 5 วัน ในการ์ดระดับรุนแรง",
+    "ข้อควรระวังของ ICS และคำแนะนำ COPD: ประวัติติดเชื้อกลุ่ม mycobacteria (เช่น วัณโรค) เป็นปัจจัยที่ไม่สนับสนุนการใช้ ICS (GOLD 2027 Figure 3.10)",
+    "เพิ่มยาในสหรัฐฯ: Breztri Aerosphere 160/18/4.8 พ่น 2 พัฟ วันละ 2 ครั้ง สำหรับโรคหืดตั้งแต่อายุ 12 ปี (ฉลากสหรัฐฯ 27 เมษายน 2569) ส่วนขนาด 160/9/4.8 ยังใช้เฉพาะ COPD",
   ],
-  "bugs": []
+  "bugs": [
+    "COPD กำเริบรุนแรง: เพิ่มออกซิเจนต่ำ (PaO₂ ≤ 60 mmHg) ในเกณฑ์ ใช้ HFNT เป็นอันดับแรกเมื่อออกซิเจนต่ำ และใช้ NIV เมื่อคาร์บอนไดออกไซด์คั่ง (GOLD 2027 Figure 4.2 และ 4.7)",
+    "Symbicort 80/4.5 (Rapihaler และ Turbuhaler) ไม่แสดงเป็น MART แล้ว เพราะ GINA 2026 ไม่แนะนำขนาดนี้สำหรับ MART ในผู้ใหญ่",
+    "Symbicort Forte 320/9 และ DuoResp 320/9: สูด 1 ครั้ง วันละ 2 ครั้ง เป็น ICS ขนาดปานกลาง ไม่ใช่ขนาดสูง Combivent Respimat: 1 กล่องมี 120 โดส ไม่เกิน 6 ครั้งใน 24 ชั่วโมง",
+    "แก้ระยะเวลาทิ้งยาหลังเปิด: Salflumix 50/250 1 เดือน และ 50/500 2 เดือน Flutiform 3 เดือนหลังเปิดซอง Pulmicort Respules 3 เดือน และขนาดผู้ใหญ่ของ Pulmicort Respules คือ 1–2 mg วันละ 2 ครั้ง อ้างอิงข้อมูลยาของยุโรปและสหราชอาณาจักร",
+    "ลิงก์ GOLD เปิดรายงานปี 2027 และวันที่ทบทวนแยกเนื้อหาทางคลินิกออกจากทะเบียนยาและราคาในไทย",
+  ]
  },
  "v1.12.17": {
   "features": [
@@ -3282,7 +3326,7 @@ const deviceData = [
   // --- SABA / SAMAs ---
   { id: 2, type: 'MDI', shape: 'MDI', marketName: 'Berodual Inhaler', substance: 'Fenoterol 50 mcg / Ipratropium 20 mcg', class: 'SABA / SAMA', instructions: '1-2 puffs up to QID for acute relief.', hex: '#16a34a', tagColor: 'bg-green-100 text-green-800', indications: ['Asthma', 'COPD'], ventCompatible: true, totalDoses: '200 puffs', expiration: 'Until Expiry Date', doseRange: '1-2 puffs QID (Max 8/day)', isMart: false, role: ['Reliever'], flowRate: '< 30 L/min', priceLevel: 1, hiddenPrice: 114 }, // ≈114 THB/30 days from national reference price 189.39 THB per pack: Ipratropium + fenoterol MDI (200 doses)
   { id: 416, type: 'MDI', shape: 'MDI', marketName: 'Aerobidol Inhaler', substance: 'Fenoterol 50 mcg / Ipratropium 20 mcg', class: 'SABA / SAMA', instructions: '1-2 puffs up to QID for acute relief.', hex: '#e6eaf0', tagColor: 'bg-green-100 text-green-800', indications: ['Asthma', 'COPD'], ventCompatible: true, totalDoses: '200 puffs', expiration: 'Until Expiry Date', doseRange: '1-2 puffs QID (Max 8/day)', isMart: false, role: ['Reliever'], flowRate: '< 30 L/min', priceLevel: 1, hiddenPrice: 114 }, // Colours from the manufacturer picture at aerocare.co.th (Aerobidol Inhaler with FoldHaler), seen 11 Oct 2026: white actuator, aqua dust cap. MIMS Thailand brand; Thai FDA 2A 41/57 (ipratropium bromide monohydrate 21 mcg = 20 mcg anhydrous); reference price as Berodual MDI
-  { id: 16, type: 'SMI', shape: 'Respimat', marketName: 'Combivent Respimat', substance: 'Albuterol 100 mcg / Ipratropium 20 mcg', class: 'SABA / SAMA', instructions: '1 inhalation QID. Orange base.', hex: '#ea580c', tagColor: 'bg-orange-100 text-orange-800', indications: ['COPD'], ventCompatible: true, totalDoses: '120 puffs (60 doses)', expiration: '3 months after assembly', doseRange: '1 inhalation QID', isMart: false, role: ['Reliever'], flowRate: '< 30 L/min' }, // No national reference price: price Unknown
+  { id: 16, type: 'SMI', shape: 'Respimat', marketName: 'Combivent Respimat', substance: 'Albuterol 100 mcg / Ipratropium 20 mcg', class: 'SABA / SAMA', instructions: '1 inhalation QID; no more than 6 in 24 hours. Orange cap.', hex: '#ea580c', tagColor: 'bg-orange-100 text-orange-800', indications: ['COPD'], ventCompatible: true, totalDoses: '120 puffs', expiration: '3 months after assembly', doseRange: '1 inhalation QID (Max 6/day)', isMart: false, role: ['Reliever'], flowRate: '< 30 L/min' }, // No national reference price: price Unknown
 
   // --- SAMAs ---
   { id: 23, type: 'MDI', shape: 'MDI', marketName: 'Atrovent HFA', substance: 'Ipratropium 17 mcg', class: 'SAMA', instructions: '2 puffs QID. Do not exceed 12 puffs/24 hrs.', hex: '#22c55e', tagColor: 'bg-green-100 text-green-800', indications: ['COPD'], ventCompatible: true, totalDoses: '200 puffs', expiration: 'Until Expiry Date', doseRange: '2 puffs QID (Max 12/day)', isMart: false, role: ['Reliever'], flowRate: '< 30 L/min' }, // No national reference price: price Unknown
@@ -3362,22 +3406,22 @@ const deviceData = [
   { id: 408, type: 'MDI', shape: 'MDI', marketName: 'Aerotide 125', substance: 'Fluticasone propionate 125 mcg / Salmeterol 25 mcg', class: 'ICS / LABA', instructions: '2 puffs BID. Rinse mouth after.', hex: '#6b4fc0', tagColor: 'bg-purple-100 text-purple-800', indications: ['Asthma', 'COPD'], ventCompatible: true, totalDoses: '120 puffs', expiration: 'Until Expiry Date', doseRange: { low: 'Not appropriate', medium: '2 puffs BID', high: 'Not appropriate' }, isMart: false, role: ['Controller'], flowRate: '< 30 L/min', icsDoseLevel: 'Medium', priceLevel: 2, hiddenPrice: 300 }, // Colours from product photos at banyachalyn.com (Thai pharmacy), seen 11 Oct 2026: purple actuator, lilac dust cap. MIMS Thailand brand; Thai FDA 2A 1/66, asthma + COPD; reference price as Seretide Evohaler 25/125
   { id: 409, type: 'MDI', shape: 'MDI', marketName: 'Aerotide 250', substance: 'Fluticasone propionate 250 mcg / Salmeterol 25 mcg', class: 'ICS / LABA', instructions: '2 puffs BID. Rinse mouth after.', hex: '#6b4fc0', tagColor: 'bg-purple-100 text-purple-800', indications: ['Asthma', 'COPD'], ventCompatible: true, totalDoses: '120 puffs', expiration: 'Until Expiry Date', doseRange: { low: 'Not appropriate', medium: 'Not appropriate', high: '2 puffs BID' }, isMart: false, role: ['Controller'], flowRate: '< 30 L/min', icsDoseLevel: 'High', priceLevel: 2, hiddenPrice: 567 }, // Colours from product photos at banyachalyn.com (Thai pharmacy), seen 11 Oct 2026: purple actuator, lilac dust cap. MIMS Thailand brand; Thai FDA 2A 2/66 and 2A 5/67 (dose-counter version), asthma + COPD; reference price as Seretide Evohaler 25/250
   { id: 410, type: 'MDI', shape: 'MDI', marketName: 'Seroflo 125 Inhaler', substance: 'Fluticasone propionate 125 mcg / Salmeterol 25 mcg', class: 'ICS / LABA', instructions: '2 puffs BID. Rinse mouth after.', hex: '#e6eaf0', tagColor: 'bg-purple-100 text-purple-800', indications: ['Asthma', 'COPD'], ventCompatible: true, totalDoses: '120 puffs', expiration: 'Until Expiry Date', doseRange: { low: 'Not appropriate', medium: '2 puffs BID', high: 'Not appropriate' }, isMart: false, role: ['Controller'], flowRate: '< 30 L/min', icsDoseLevel: 'Medium', priceLevel: 2, hiddenPrice: 300 }, // Colours from Cipla Seroflo 125 pack photos (Indian market: apollopharmacy.in, indiamart.com), seen 11 Oct 2026: white actuator, green dust cap; the Thai pack was not seen. MIMS Thailand brand; Thai FDA 2C 6/50 (Cipla), asthma + COPD; reference price as Seretide Evohaler 25/125
-  { id: 411, type: 'DPI', shape: 'Easyhaler', marketName: 'Salflumix Easyhaler 50/250', substance: 'Fluticasone propionate 250 mcg / Salmeterol 50 mcg', class: 'ICS / LABA', instructions: '1 inhalation BID. Shake before each dose. Rinse mouth.', hex: '#8f3b9c', tagColor: 'bg-violet-100 text-violet-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: '60 doses', expiration: 'Until Expiry Date', doseRange: { low: 'Not appropriate', medium: '1 inhalation BID', high: 'Not appropriate' }, isMart: false, role: ['Controller'], flowRate: '≥ 30 L/min', icsDoseLevel: 'Medium', priceLevel: 2, hiddenPrice: 468 }, // Colour from the MIMS Thailand product image (Salflumix Easyhaler 50/250), seen 11 Oct 2026: white body, purple top, navy cover. MIMS Thailand brand; Thai FDA 2C 15076/67 (Orion), asthma + COPD; reference price as Seretide Accuhaler 50/250
-  { id: 412, type: 'DPI', shape: 'Easyhaler', marketName: 'Salflumix Easyhaler 50/500', substance: 'Fluticasone propionate 500 mcg / Salmeterol 50 mcg', class: 'ICS / LABA', instructions: '1 inhalation BID. Shake before each dose. Rinse mouth.', hex: '#8f3b9c', tagColor: 'bg-violet-100 text-violet-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: '60 doses', expiration: 'Until Expiry Date', doseRange: { low: 'Not appropriate', medium: 'Not appropriate', high: '1 inhalation BID' }, isMart: false, role: ['Controller'], flowRate: '≥ 30 L/min', icsDoseLevel: 'High', priceLevel: 2, hiddenPrice: 597 }, // Colour from the Orion product picture at min.medicin.dk (Salflumix Easyhaler 50/500), seen 11 Oct 2026: white body, purple top. MIMS Thailand brand; Thai FDA 2C 15077/67 (Orion), asthma + COPD; reference price as Seretide Accuhaler 50/500
+  { id: 411, type: 'DPI', shape: 'Easyhaler', marketName: 'Salflumix Easyhaler 50/250', substance: 'Fluticasone propionate 250 mcg / Salmeterol 50 mcg', class: 'ICS / LABA', instructions: '1 inhalation BID. Shake before each dose. Rinse mouth.', hex: '#8f3b9c', tagColor: 'bg-violet-100 text-violet-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: '60 doses', expiration: '1 month after opening foil', doseRange: { low: 'Not appropriate', medium: '1 inhalation BID', high: 'Not appropriate' }, isMart: false, role: ['Controller'], flowRate: '≥ 30 L/min', icsDoseLevel: 'Medium', priceLevel: 2, hiddenPrice: 468 }, // Colour from the MIMS Thailand product image (Salflumix Easyhaler 50/250), seen 11 Oct 2026: white body, purple top, navy cover. MIMS Thailand brand; Thai FDA 2C 15076/67 (Orion), asthma + COPD; reference price as Seretide Accuhaler 50/250
+  { id: 412, type: 'DPI', shape: 'Easyhaler', marketName: 'Salflumix Easyhaler 50/500', substance: 'Fluticasone propionate 500 mcg / Salmeterol 50 mcg', class: 'ICS / LABA', instructions: '1 inhalation BID. Shake before each dose. Rinse mouth.', hex: '#8f3b9c', tagColor: 'bg-violet-100 text-violet-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: '60 doses', expiration: '2 months after opening the foil pouch', doseRange: { low: 'Not appropriate', medium: 'Not appropriate', high: '1 inhalation BID' }, isMart: false, role: ['Controller'], flowRate: '≥ 30 L/min', icsDoseLevel: 'High', priceLevel: 2, hiddenPrice: 597 }, // Colour from the Orion product picture at min.medicin.dk (Salflumix Easyhaler 50/500), seen 11 Oct 2026: white body, purple top. MIMS Thailand brand; Thai FDA 2C 15077/67 (Orion), asthma + COPD; reference price as Seretide Accuhaler 50/500
   { id: 413, type: 'DPI', shape: 'Airmaster', marketName: 'Xalflu Airmaster 50/100', substance: 'Fluticasone propionate 100 mcg / Salmeterol 50 mcg', class: 'ICS / LABA', instructions: '1 inhalation BID. Hold flat, press button, turn cover until it clicks. Rinse mouth.', hex: '#f9a8d4', tagColor: 'bg-pink-100 text-pink-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: '60 doses', expiration: 'Until Expiry Date', doseRange: { low: '1 inhalation BID', medium: 'Not appropriate', high: 'Not appropriate' }, isMart: false, role: ['Controller'], flowRate: 'Unknown', icsDoseLevel: 'Low', priceLevel: 2, hiddenPrice: 385 }, // Colour: light pink cover, as the Fixkoh Airmaster 50/100 (same device; fixkoh.co.uk pictures seen 11 Oct 2026); the user confirmed on 11 Oct 2026 that Xalflu Airmaster 50/100 looks the same. MIMS Thailand brand; Thai FDA 2C 15028/66 (Neutec, Turkey; status "awaiting check" on 9 Oct 2026), asthma + COPD; reference price as Seretide Accuhaler 50/100
   { id: 414, type: 'DPI', shape: 'Airmaster', marketName: 'Xalflu Airmaster 50/250', substance: 'Fluticasone propionate 250 mcg / Salmeterol 50 mcg', class: 'ICS / LABA', instructions: '1 inhalation BID. Hold flat, press button, turn cover until it clicks. Rinse mouth.', hex: '#c58fb6', tagColor: 'bg-pink-100 text-pink-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: '60 doses', expiration: 'Until Expiry Date', doseRange: { low: 'Not appropriate', medium: '1 inhalation BID', high: 'Not appropriate' }, isMart: false, role: ['Controller'], flowRate: 'Unknown', icsDoseLevel: 'Medium', priceLevel: 2, hiddenPrice: 468 }, // Colour from the device photo supplied by the user on 11 Oct 2026 (Xalflu Airmaster 50 mcg/250 mcg: mauve-pink cover). MIMS Thailand brand; Thai FDA 2C 15029/66 (Neutec, Turkey), asthma + COPD; reference price as Seretide Accuhaler 50/250
-  { id: 51, type: 'MDI', shape: 'MDI', marketName: 'Symbicort Rapihaler 80/4.5', substance: 'Budesonide 80 mcg / Formoterol 4.5 mcg', class: 'ICS / LABA', instructions: '2 puffs BID or used as SMART therapy.', hex: '#dc2626', tagColor: 'bg-red-100 text-red-800', indications: ['Asthma'], ventCompatible: true, totalDoses: '120 puffs', expiration: '3 months after foil removal', doseRange: { low: '2 puffs BID', medium: '4 puffs BID', high: 'Not appropriate' }, martMax: '12 puffs/day', isMart: true, role: ['Controller', 'Reliever'], flowRate: '< 30 L/min', icsDoseLevel: 'Low' }, // No national reference price: price Unknown // US FDA label (Symbicort: COPD dose is 160/4.5 only): asthma only
+  { id: 51, type: 'MDI', shape: 'MDI', marketName: 'Symbicort Rapihaler 80/4.5', substance: 'Budesonide 80 mcg / Formoterol 4.5 mcg', class: 'ICS / LABA', instructions: '2 puffs BID. Maintenance only: GINA does not recommend 80/4.5 for MART in adults.', hex: '#dc2626', tagColor: 'bg-red-100 text-red-800', indications: ['Asthma'], ventCompatible: true, totalDoses: '120 puffs', expiration: '3 months after foil removal', doseRange: { low: '2 puffs BID', medium: '4 puffs BID', high: 'Not appropriate' }, isMart: false, role: ['Controller'], flowRate: '< 30 L/min', icsDoseLevel: 'Low' }, // No national reference price: price Unknown // US FDA label (Symbicort: COPD dose is 160/4.5 only): asthma only
   { id: 52, type: 'MDI', shape: 'MDI', marketName: 'Symbicort Rapihaler 160/4.5 mcg', substance: 'Budesonide 160 mcg / Formoterol 4.5 mcg', class: 'ICS / LABA', instructions: '2 puffs BID or used as SMART therapy.', hex: '#dc2626', tagColor: 'bg-red-100 text-red-800', indications: ['Asthma', 'COPD'], ventCompatible: true, totalDoses: '120 puffs', expiration: '3 months after foil removal', doseRange: { low: '1 puff BID', medium: '2 puffs BID', high: '4 puffs BID' }, martMax: '12 puffs/day', isMart: true, role: ['Controller', 'Reliever'], flowRate: '< 30 L/min', icsDoseLevel: 'Medium', priceLevel: 2, hiddenPrice: 599 }, // ≈599 THB/30 days from national reference price 599.2 THB per pack: Formoterol + budesonide MDI 4.5/160 (120 doses)
-  { id: 71, type: 'DPI', shape: 'Turbuhaler', marketName: 'Symbicort Turbuhaler 80/4.5', substance: 'Budesonide 80 mcg / Formoterol 4.5 mcg', class: 'ICS / LABA', instructions: '1-2 inhalations BID or as SMART. Twist red grip.', hex: '#dc2626', tagColor: 'bg-red-100 text-red-800', indications: ['Asthma'], ventCompatible: false, totalDoses: '60 doses', expiration: 'Until Expiry Date', doseRange: { low: '1-2 inhalations BID', medium: '4 inhalations BID', high: 'Not appropriate' }, martMax: '12 inhalations/day', isMart: true, role: ['Controller', 'Reliever'], flowRate: '≥ 30 L/min', icsDoseLevel: 'Low', priceLevel: 2, hiddenPrice: 428 }, // ≈428 THB/30 days from national reference price 428 THB per pack: Formoterol + budesonide DPI 4.5/80 (60 doses) // Thai FDA label: asthma only (2C 14/44)
+  { id: 71, type: 'DPI', shape: 'Turbuhaler', marketName: 'Symbicort Turbuhaler 80/4.5', substance: 'Budesonide 80 mcg / Formoterol 4.5 mcg', class: 'ICS / LABA', instructions: '1-2 inhalations BID. Twist red grip. Maintenance only: GINA does not recommend 80/4.5 for MART in adults.', hex: '#dc2626', tagColor: 'bg-red-100 text-red-800', indications: ['Asthma'], ventCompatible: false, totalDoses: '60 doses', expiration: 'Until Expiry Date', doseRange: { low: '1-2 inhalations BID', medium: '4 inhalations BID', high: 'Not appropriate' }, isMart: false, role: ['Controller'], flowRate: '≥ 30 L/min', icsDoseLevel: 'Low', priceLevel: 2, hiddenPrice: 428 }, // ≈428 THB/30 days from national reference price 428 THB per pack: Formoterol + budesonide DPI 4.5/80 (60 doses) // Thai FDA label: asthma only (2C 14/44)
   { id: 72, type: 'DPI', shape: 'Turbuhaler', marketName: 'Symbicort Turbuhaler 160/4.5 mcg', substance: 'Budesonide 160 mcg / Formoterol 4.5 mcg', class: 'ICS / LABA', instructions: '1-2 inhalations BID or as SMART. Twist red grip.', hex: '#dc2626', tagColor: 'bg-red-100 text-red-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: '60 or 120 doses', expiration: 'Until Expiry Date', doseRange: { low: '1 inhalation BID', medium: '2 inhalations BID', high: '4 inhalations BID' }, martMax: '12 inhalations/day', isMart: true, role: ['Controller', 'Reliever'], flowRate: '≥ 30 L/min', icsDoseLevel: 'Medium', priceLevel: 3, hiddenPrice: 820 }, // ≈820 THB/30 days from national reference price 409.81 THB per pack: Formoterol + budesonide DPI 4.5/160 (60 doses)
-  { id: 31, type: 'DPI', shape: 'Turbuhaler', marketName: 'Symbicort Forte Turbuhaler 320/9', substance: 'Budesonide 320 mcg / Formoterol 9 mcg', class: 'ICS / LABA', instructions: '1 inhalation BID. High-dose maintenance therapy. Not for MART.', hex: '#dc2626', tagColor: 'bg-red-100 text-red-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: '60 doses', expiration: 'Until Expiry Date', doseRange: { low: 'Not appropriate', medium: '1 inhalation BID', high: '2 inhalations BID' }, isMart: false, role: ['Controller'], flowRate: '≥ 30 L/min', icsDoseLevel: 'High', priceLevel: 3, hiddenPrice: 963 }, // ≈963 THB/30 days from national reference price 481.5 THB per pack: Formoterol + budesonide DPI 9/320 (60 doses)
+  { id: 31, type: 'DPI', shape: 'Turbuhaler', marketName: 'Symbicort Forte Turbuhaler 320/9', substance: 'Budesonide 320 mcg / Formoterol 9 mcg', class: 'ICS / LABA', instructions: '1 inhalation BID is a medium ICS dose; 2 BID is high. Not for MART.', hex: '#dc2626', tagColor: 'bg-red-100 text-red-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: '60 doses', expiration: 'Until Expiry Date', doseRange: { low: 'Not appropriate', medium: '1 inhalation BID', high: '2 inhalations BID' }, isMart: false, role: ['Controller'], flowRate: '≥ 30 L/min', icsDoseLevel: 'Medium / High', priceLevel: 3, hiddenPrice: 963 }, // ≈963 THB/30 days from national reference price 481.5 THB per pack: Formoterol + budesonide DPI 9/320 (60 doses)
   { id: 405, type: 'DPI', shape: 'Spiromax', marketName: 'DuoResp Spiromax 160/4.5', substance: 'Budesonide 160 mcg / Formoterol 4.5 mcg', class: 'ICS / LABA', instructions: '1-2 inhalations BID or as MART. Do not shake. Rinse mouth.', hex: '#9f1239', tagColor: 'bg-rose-100 text-rose-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: '120 doses', expiration: '6 months after removing the foil wrapper', doseRange: { low: '1 inhalation BID', medium: '2 inhalations BID', high: '4 inhalations BID' }, martMax: '12 inhalations/day', isMart: true, role: ['Controller', 'Reliever'], flowRate: '≥ 40 L/min', icsDoseLevel: 'Medium', priceLevel: 3, hiddenPrice: 820 }, // MIMS Thailand brand; Thai FDA 2C 15090/63 (Teva), adults 18+, asthma + COPD; reference price as Symbicort Turbuhaler 160/4.5 (Formoterol + budesonide DPI 4.5/160)
-  { id: 406, type: 'DPI', shape: 'Spiromax', marketName: 'DuoResp Spiromax 320/9', substance: 'Budesonide 320 mcg / Formoterol 9 mcg', class: 'ICS / LABA', instructions: '1 inhalation BID. High-dose maintenance therapy. Not for MART.', hex: '#9f1239', tagColor: 'bg-rose-100 text-rose-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: '60 doses', expiration: '6 months after removing the foil wrapper', doseRange: { low: 'Not appropriate', medium: '1 inhalation BID', high: '2 inhalations BID' }, isMart: false, role: ['Controller'], flowRate: '≥ 40 L/min', icsDoseLevel: 'High', priceLevel: 3, hiddenPrice: 963 }, // MIMS Thailand brand; Thai FDA 2C 15091/63 (Teva), adults 18+, asthma + COPD; reference price as Symbicort Forte Turbuhaler
+  { id: 406, type: 'DPI', shape: 'Spiromax', marketName: 'DuoResp Spiromax 320/9', substance: 'Budesonide 320 mcg / Formoterol 9 mcg', class: 'ICS / LABA', instructions: '1 inhalation BID is a medium ICS dose; 2 BID is high. Not for MART.', hex: '#9f1239', tagColor: 'bg-rose-100 text-rose-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: '60 doses', expiration: '6 months after removing the foil wrapper', doseRange: { low: 'Not appropriate', medium: '1 inhalation BID', high: '2 inhalations BID' }, isMart: false, role: ['Controller'], flowRate: '≥ 40 L/min', icsDoseLevel: 'Medium / High', priceLevel: 3, hiddenPrice: 963 }, // MIMS Thailand brand; Thai FDA 2C 15091/63 (Teva), adults 18+, asthma + COPD; reference price as Symbicort Forte Turbuhaler
   { id: 440, type: 'DPI', shape: 'Turbuhaler', marketName: 'Oxis Turbuhaler', substance: 'Formoterol (strength unknown)', class: 'LABA', instructions: 'Dose unknown (strength not on record). In asthma only with an ICS. Twist grip to load.', hex: '#2a9fb3', tagColor: 'bg-sky-100 text-sky-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: 'Unknown', expiration: 'Until Expiry Date', doseRange: 'Unknown', isMart: false, role: ['Controller'], flowRate: '≥ 30 L/min' }, // Colour from Oxis Turbuhaler product pictures (felleskatalogen.no, rightbreathe.com), seen 11 Oct 2026: white body, turquoise grip. MIMS Thailand brand; Thai FDA registration 1C 226/41 cancelled 12 Jan 2007 (AstraZeneca); strength not stated in the Thai register or on MIMS Thailand (checked 11 Oct 2026), so strength, dose and pack size are Unknown; no reference price, level estimated
   { id: 32, type: 'MDI', shape: 'MDI', marketName: 'Foster MDI 100/6', substance: 'Beclometasone 100 mcg / Formoterol 6 mcg', class: 'ICS / LABA', instructions: '1-2 puffs BID. Extra-fine particles; rinse mouth.', hex: '#db2777', tagColor: 'bg-pink-100 text-pink-800', indications: ['Asthma', 'COPD'], ventCompatible: true, totalDoses: '120 puffs', expiration: '5 months after dispensing', doseRange: { low: '1 puff BID', medium: '2 puffs BID', high: 'Not appropriate' }, martMax: '8 puffs/day (GINA: up to 12 temporarily)', isMart: true, isExtraFine: true, role: ['Controller', 'Reliever'], flowRate: '< 30 L/min', icsDoseLevel: 'Low / Medium', priceLevel: 2, hiddenPrice: 437 }, // ≈437 THB/30 days from national reference price 874.19 THB per pack: Formoterol + beclometasone MDI 6/100 (120 doses)
   { id: 407, type: 'DPI', shape: 'NEXThaler', marketName: 'Foster NEXThaler 100/6', substance: 'Beclometasone 100 mcg / Formoterol 6 mcg', class: 'ICS / LABA', instructions: '1-2 inhalations BID or as MART. Extra-fine powder; rinse mouth.', hex: '#be185d', tagColor: 'bg-pink-100 text-pink-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: '120 doses', expiration: '6 months after opening the pouch', doseRange: { low: '1 inhalation BID', medium: '2 inhalations BID', high: 'Not appropriate' }, martMax: '8 inhalations/day (GINA: up to 12 temporarily)', isMart: true, isExtraFine: true, role: ['Controller', 'Reliever'], flowRate: '≥ 35 L/min', icsDoseLevel: 'Low / Medium' }, // MIMS Thailand brand; Thai FDA 2C 15055/67 (Chiesi), asthma + COPD; no reference price for the DPI form: price Unknown from Foster MDI
   { id: 33, type: 'MDI', shape: 'MDI', marketName: 'Foster 200/6', substance: 'Beclometasone 200 mcg / Formoterol 6 mcg', class: 'ICS / LABA', instructions: '2 puffs BID. Extra-fine particles; rinse mouth.', hex: '#db2777', tagColor: 'bg-pink-100 text-pink-800', indications: ['Asthma'], ventCompatible: true, totalDoses: '120 puffs', expiration: '5 months after dispensing', doseRange: { low: 'Not appropriate', medium: '1 puff BID', high: '2 puffs BID' }, isMart: false, isExtraFine: true, role: ['Controller'], flowRate: '< 30 L/min', icsDoseLevel: 'High' }, // No national reference price: price Unknown // UK SmPC (Fostair 200/6): asthma only; COPD licence is 100/6 only
-  { id: 302, type: 'MDI', shape: 'MDI', marketName: 'Flutiform MDI 125/5 mcg', substance: 'Fluticasone propionate 125 mcg / Formoterol 5 mcg', class: 'ICS / LABA', instructions: '2 puffs BID. Requires coordination or spacer.', hex: '#f97316', tagColor: 'bg-orange-100 text-orange-800', indications: ['Asthma'], ventCompatible: true, totalDoses: '120 puffs', expiration: '3 months after dispensing', doseRange: { low: 'Not appropriate', medium: '2 puffs BID', high: 'Not appropriate' }, isMart: false, role: ['Controller'], flowRate: '< 30 L/min', icsDoseLevel: 'Medium', priceLevel: 2, hiddenPrice: 589 }, // ≈589 THB/30 days from national reference price 588.5 THB per pack: Formoterol + fluticasone propionate MDI 5/125 (120 doses)
+  { id: 302, type: 'MDI', shape: 'MDI', marketName: 'Flutiform MDI 125/5 mcg', substance: 'Fluticasone propionate 125 mcg / Formoterol 5 mcg', class: 'ICS / LABA', instructions: '2 puffs BID. Requires coordination or spacer.', hex: '#f97316', tagColor: 'bg-orange-100 text-orange-800', indications: ['Asthma'], ventCompatible: true, totalDoses: '120 puffs', expiration: '3 months after opening the foil pouch', doseRange: { low: 'Not appropriate', medium: '2 puffs BID', high: 'Not appropriate' }, isMart: false, role: ['Controller'], flowRate: '< 30 L/min', icsDoseLevel: 'Medium', priceLevel: 2, hiddenPrice: 589 }, // ≈589 THB/30 days from national reference price 588.5 THB per pack: Formoterol + fluticasone propionate MDI 5/125 (120 doses)
   { id: 101, type: 'DPI', shape: 'Ellipta', marketName: 'Relvar Ellipta 100/25 mcg', substance: 'Fluticasone furoate 100 mcg / Vilanterol 25 mcg', class: 'ICS / LABA', instructions: '1 inhalation ONCE daily. Open yellow cover fully.', hex: '#ca8a04', tagColor: 'bg-yellow-100 text-yellow-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: '30 doses', expiration: '6 weeks after opening foil', doseRange: { low: '1 inhalation ONCE daily', medium: '1 inhalation ONCE daily', high: 'Not appropriate' }, isMart: false, role: ['Controller'], flowRate: '≥ 30 L/min', icsDoseLevel: 'Low / Medium', priceLevel: 3, hiddenPrice: 733 }, // ≈733 THB/30 days from national reference price 732.68 THB per pack: Vilanterol + fluticasone furoate DPI 25/100 (30 doses)
   { id: 102, type: 'DPI', shape: 'Ellipta', marketName: 'Relvar Ellipta 200/25 mcg', substance: 'Fluticasone furoate 200 mcg / Vilanterol 25 mcg', class: 'ICS / LABA', instructions: '1 inhalation ONCE daily. Open yellow cover fully.', hex: '#ca8a04', tagColor: 'bg-yellow-100 text-yellow-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: '30 doses', expiration: '6 weeks after opening foil', doseRange: { low: 'Not appropriate', medium: 'Not appropriate', high: '1 inhalation ONCE daily' }, isMart: false, role: ['Controller'], flowRate: '≥ 30 L/min', icsDoseLevel: 'High', priceLevel: 3, hiddenPrice: 937 }, // ≈937 THB/30 days from national reference price 936.97 THB per pack: Vilanterol + fluticasone furoate DPI 25/200 (30 doses) // Thai FDA label: asthma and COPD (2C 5/65)
   { id: 291, type: 'DPI', shape: 'Easyhaler', marketName: 'Bufomix Easyhaler 160/4.5', substance: 'Budesonide 160 mcg / Formoterol 4.5 mcg', class: 'ICS / LABA', instructions: '1-2 inhalations BID. Shake well before use. Rinse mouth.', hex: '#dc2626', tagColor: 'bg-red-100 text-red-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: '120 doses', expiration: '4 months after opening foil', doseRange: { low: '1 inhalation BID', medium: '2 inhalations BID', high: '4 inhalations BID' }, martMax: '12 inhalations/day', isMart: true, role: ['Controller', 'Reliever'], flowRate: '≥ 30 L/min', icsDoseLevel: 'Medium', priceLevel: 3, hiddenPrice: 662 }, // ≈662 THB/30 days from national reference price 662.33 THB per pack: Formoterol + budesonide DPI 4.5/160 (120 doses)
@@ -3386,6 +3430,7 @@ const deviceData = [
 
   // --- ICS / LABA / LAMA ---
   { id: 21, type: 'MDI', shape: 'MDI', marketName: 'Breztri Aerosphere', substance: 'Budesonide 160 mcg / Formoterol 5 mcg / Glycopyrronium 7.2 mcg', class: 'ICS / LABA / LAMA', instructions: '2 puffs BID. Shake well before use. Rinse mouth.', hex: '#eab308', tagColor: 'bg-yellow-100 text-yellow-800', indications: ['COPD'], ventCompatible: true, totalDoses: '120 puffs', expiration: '3 months after foil removal', doseRange: '2 puffs BID', isMart: false, role: ['Controller'], flowRate: '< 30 L/min', icsDoseLevel: 'Medium' }, // No national reference price: price Unknown
+  { id: 547, type: 'MDI', shape: 'MDI', marketName: 'Breztri Aerosphere 160/18/4.8', substance: 'Budesonide 160 mcg / Formoterol 4.8 mcg / Glycopyrrolate 18 mcg', class: 'ICS / LABA / LAMA', instructions: '2 puffs BID (asthma, 12+). Shake well. Rinse mouth after. Not for relief of acute bronchospasm. The COPD strength is 160/9/4.8.', hex: '#eab308', tagColor: 'bg-yellow-100 text-yellow-800', indications: ['Asthma'], ventCompatible: true, totalDoses: '120 puffs', expiration: '3 months after opening the foil pouch', doseRange: '2 puffs BID', isMart: false, role: ['Controller'], flowRate: '< 30 L/min', icsDoseLevel: 'Medium' }, // US label (set id 715433dc, 27 Apr 2026): asthma strength; no Thai price recorded
   { id: 25, type: 'MDI', shape: 'MDI', marketName: 'Trimbow MDI 87/5/9', substance: 'Beclometasone 87 mcg / Formoterol 5 mcg / Glycopyrronium 9 mcg', class: 'ICS / LABA / LAMA', instructions: '2 puffs BID. Extra-fine particles; rinse mouth.', hex: '#be185d', tagColor: 'bg-pink-100 text-pink-800', indications: ['Asthma', 'COPD'], ventCompatible: true, totalDoses: '120 puffs', expiration: '2 months after dispensing', doseRange: '2 puffs BID', isMart: false, isExtraFine: true, role: ['Controller'], flowRate: '< 30 L/min', icsDoseLevel: 'Medium' }, // No national reference price: price Unknown
   { id: 12, type: 'DPI', shape: 'Ellipta', marketName: 'Trelegy Ellipta 100/62.5/25 mcg', substance: 'Fluticasone furoate 100 mcg / Vilanterol 25 mcg / Umeclidinium 62.5 mcg', class: 'ICS / LABA / LAMA', instructions: '1 inhalation ONCE daily. Open beige/tan cover.', hex: '#d4b59e', tagColor: 'bg-stone-100 text-stone-800', indications: ['Asthma', 'COPD'], ventCompatible: false, totalDoses: '30 doses', expiration: '6 weeks after opening foil', doseRange: '1 inhalation ONCE daily', isMart: false, role: ['Controller'], flowRate: '≥ 30 L/min', icsDoseLevel: 'Low / Medium' }, // No national reference price: price Unknown
   { id: 103, type: 'DPI', shape: 'Ellipta', marketName: 'Trelegy Ellipta 200/62.5/25 mcg', substance: 'Fluticasone furoate 200 mcg / Vilanterol 25 mcg / Umeclidinium 62.5 mcg', class: 'ICS / LABA / LAMA', instructions: '1 inhalation ONCE daily. Open beige/tan cover. Asthma only.', hex: '#d4b59e', tagColor: 'bg-stone-100 text-stone-800', indications: ['Asthma'], ventCompatible: false, totalDoses: '30 doses', expiration: '6 weeks after opening foil', doseRange: { low: 'Not appropriate', medium: 'Not appropriate', high: '1 inhalation ONCE daily' }, isMart: false, role: ['Controller'], flowRate: '≥ 30 L/min', icsDoseLevel: 'High' }, // No national reference price: price Unknown
@@ -3418,7 +3463,7 @@ const deviceData = [
   { id: 419, type: 'Nebulizer', shape: 'Nebulizer', marketName: 'Iperol Forte', substance: 'Fenoterol 1.25 mg / Ipratropium 0.5 mg per 4 mL', class: 'SABA / SAMA', instructions: 'Nebulize 1 vial (4 mL) undiluted, up to QID.', hex: '#15803d', tagColor: 'bg-green-100 text-green-800', indications: ['Asthma', 'COPD'], ventCompatible: true, totalDoses: 'Single use vial (4 mL)', expiration: 'Use immediately after opening', doseRange: '4 mL (1 vial) Nebulized QID', isMart: false, role: ['Reliever', 'Exacerbation'], flowRate: 'Tidal', priceLevel: 1, hiddenPrice: 7.16, priceBasis: 'pack' }, // MIMS Thailand brand; Thai FDA 2A 88/53 (LBS); reference price 7.16 THB per vial: Ipratropium + fenoterol nebuliser solution (0.5 + 1.25 mg)/4 mL
   { id: 420, type: 'Nebulizer', shape: 'Nebulizer', marketName: 'Inhalex Forte', substance: 'Fenoterol 1.25 mg / Ipratropium 0.5 mg per 4 mL', class: 'SABA / SAMA', instructions: 'Nebulize 4 mL undiluted, up to QID.', hex: '#166534', tagColor: 'bg-green-100 text-green-800', indications: ['Asthma', 'COPD'], ventCompatible: true, totalDoses: '4 mL per dose', expiration: 'Until Expiry Date', doseRange: '4 mL Nebulized QID', isMart: false, role: ['Reliever', 'Exacerbation'], flowRate: 'Tidal', priceLevel: 1, hiddenPrice: 7.16, priceBasis: 'pack' }, // MIMS Thailand brand; Thai FDA 2A 45/64 (Inter Pharma; 0.125 + 0.3125 mg/mL); reference price as Iperol Forte
   { id: 421, type: 'Nebulizer', shape: 'Nebulizer', marketName: 'Combivent UDV', substance: 'Salbutamol 2.5 mg / Ipratropium 0.5 mg per 2.5 mL', class: 'SABA / SAMA', instructions: 'Nebulize 1 vial undiluted, 3-4 times daily.', hex: '#f97316', tagColor: 'bg-orange-100 text-orange-800', indications: ['Asthma', 'COPD'], ventCompatible: true, totalDoses: 'Single use vial (2.5 mL)', expiration: 'Use immediately after opening', doseRange: '2.5 mL (1 vial) Nebulized QID', isMart: false, role: ['Reliever', 'Exacerbation'], flowRate: 'Tidal', priceLevel: 1, hiddenPrice: 27.5, priceBasis: 'pack' }, // MIMS Thailand brand; Thai FDA 2C 45/54 (reversible bronchospasm needing more than one bronchodilator); UK Combivent UDVs: COPD; reference price 27.5 THB per vial: Salbutamol + ipratropium nebuliser solution (2.5 + 0.5 mg)/2.5 mL
-  { id: 19, type: 'Nebulizer', shape: 'Nebulizer', marketName: 'Pulmicort Respules', substance: 'Budesonide 0.25-1 mg', class: 'ICS', instructions: 'Nebulize QD or BID. Acute exacerbations: High dose.', hex: '#854d0e', tagColor: 'bg-amber-100 text-amber-800', indications: ['Asthma', 'COPD'], ventCompatible: true, totalDoses: 'Single use vial', expiration: 'Foil envelope expires in 2 months', doseRange: '0.25-1 mg Nebulized QD or BID', isMart: false, role: ['Exacerbation'], flowRate: 'Tidal', icsDoseLevel: 'Low / Medium / High', priceLevel: 4, hiddenPrice: 1996 }, // ≈1996 THB/30 days from national reference price 33.27 THB per pack: Budesonide nebuliser suspension 0.5 mg/2 mL
+  { id: 19, type: 'Nebulizer', shape: 'Nebulizer', marketName: 'Pulmicort Respules', substance: 'Budesonide 0.25-1 mg', class: 'ICS', instructions: 'Nebulize BID. Acute exacerbations: High dose.', hex: '#854d0e', tagColor: 'bg-amber-100 text-amber-800', indications: ['Asthma', 'COPD'], ventCompatible: true, totalDoses: 'Single use vial', expiration: 'Foil envelope expires in 3 months', doseRange: '1-2 mg Nebulized BID', isMart: false, role: ['Exacerbation'], flowRate: 'Tidal', icsDoseLevel: 'Low / Medium / High', priceLevel: 4, hiddenPrice: 3992 }, // ≈3992 THB/30 days at 1 mg BID from national reference price 33.27 THB per pack: Budesonide nebuliser suspension 0.5 mg/2 mL; adult dose and foil time: UK SmPC (Thai leaflet not seen)
   { id: 403, type: 'Nebulizer', shape: 'Nebulizer', marketName: 'Budecort Respules 0.5 / 1 mg', substance: 'Budesonide 0.5-1 mg per 2 mL', class: 'ICS', instructions: 'Nebulize BID. Shake the respule gently first.', hex: '#78350f', tagColor: 'bg-amber-100 text-amber-800', indications: ['Asthma'], ventCompatible: true, totalDoses: 'Single use vial', expiration: 'Use immediately after opening', doseRange: '0.5-1 mg Nebulized BID', isMart: false, role: ['Exacerbation'], flowRate: 'Tidal', icsDoseLevel: 'Low / Medium / High', priceLevel: 4, hiddenPrice: 1996 }, // MIMS Thailand brand; Thai FDA 1C 1/67, 2/67 (Cipla), asthma; reference price 33.27 THB per 0.5 mg respule, as Pulmicort Respules
   { id: 434, type: 'Nebulizer', shape: 'Nebulizer', marketName: 'Bunase Respules 0.5 / 1 mg', substance: 'Budesonide 0.5-1 mg per 2 mL', class: 'ICS', instructions: 'Nebulize BID. Shake the respule gently first.', hex: '#78350f', tagColor: 'bg-amber-100 text-amber-800', indications: ['Asthma'], ventCompatible: true, totalDoses: 'Single use vial', expiration: 'Use immediately after opening', doseRange: '0.5-1 mg Nebulized BID', isMart: false, role: ['Exacerbation'], flowRate: 'Tidal', icsDoseLevel: 'Low / Medium / High', priceLevel: 4, hiddenPrice: 1996 }, // MIMS Thailand brand; Thai FDA registration 1C 335/51 and 1C 40/63 cancelled 21 Oct 2019 and 14 Jul 2023 (Macleods), asthma; reference price as Pulmicort Respules
 ];
@@ -4907,7 +4952,6 @@ const EXPIRY_TH = {
   '1 month after opening foil': 'ทิ้งหลังเปิดซองฟอยล์ 1 เดือน',
   '2 months after dispensing': 'ทิ้งหลังได้รับยา 2 เดือน',
   '3 months after assembly': 'ทิ้งหลังประกอบหลอดยา 3 เดือน',
-  '3 months after dispensing': 'ทิ้งหลังได้รับยา 3 เดือน',
   '3 months after foil removal': 'ทิ้งหลังแกะซองฟอยล์ 3 เดือน',
   '4 months after opening foil': 'ทิ้งหลังเปิดซองฟอยล์ 4 เดือน',
   '5 months after dispensing': 'ทิ้งหลังได้รับยา 5 เดือน',
@@ -4915,7 +4959,7 @@ const EXPIRY_TH = {
   '6 months after opening foil': 'ทิ้งหลังเปิดซองฟอยล์ 6 เดือน',
   '6 weeks after opening foil': 'ทิ้งหลังเปิดซองฟอยล์ 6 สัปดาห์',
   'Blister expires 9 days after exposing': 'แคปซูลในแผงที่แกะแล้วต้องใช้ภายใน 9 วัน',
-  'Foil envelope expires in 2 months': 'ทิ้งหลังเปิดซองฟอยล์ 2 เดือน',
+  'Foil envelope expires in 3 months': 'ทิ้งหลังเปิดซองฟอยล์ 3 เดือน',
   'Use immediately after opening': 'ใช้ทันทีหลังเปิด',
   '6 months after removing the foil wrapper': 'ทิ้งหลังแกะซองฟอยล์ 6 เดือน',
   '6 months after opening the pouch': 'ทิ้งหลังเปิดซอง 6 เดือน',
@@ -4931,7 +4975,7 @@ const EXPIRY_TH = {
   'Keep capsules in the blister until use': 'เก็บแคปซูลไว้ในแผงจนถึงเวลาใช้',
 };
 const TOTAL_DOSES_TH = {
-  '200 puffs': '200 พัฟ', '120 puffs': '120 พัฟ', '60 puffs': '60 พัฟ', '120 puffs (60 doses)': '120 พัฟ (60 โดส)', '60 puffs (30 doses)': '60 พัฟ (30 โดส)',
+  '200 puffs': '200 พัฟ', '120 puffs': '120 พัฟ', '60 puffs': '60 พัฟ', '60 puffs (30 doses)': '60 พัฟ (30 โดส)',
   'Unknown': 'ไม่มีข้อมูล', '200 doses': '200 โดส', '120 doses': '120 โดส', '100 doses': '100 โดส', '60 doses': '60 โดส', '30 doses': '30 โดส', '60 or 120 doses': '60 หรือ 120 โดส',
   '60 blisters': '60 ช่องยา (blister)', '30 capsules': '30 แคปซูล',
   '30, 60 or 120 doses': '30, 60 หรือ 120 โดส', '30 or 60 doses': '30 หรือ 60 โดส', '100 puffs': '100 พัฟ', 'Bottle or 0.3 / 0.5 mL unit doses': 'ขวด หรือหลอดใช้ครั้งเดียว 0.3 / 0.5 mL',
@@ -5208,7 +5252,7 @@ const CautionsPanel = ({ med, t }) => {
 // ---- Official guideline figures ----
 // The GINA and GOLD reports are copyrighted ("do not copy or distribute"), so their figures are not copied into the app:
 // each entry opens the official PDF at the figure's page (PDF page numbers, checked 26 Oct 2026 against the files
-// below; GINA 2026 Strategy Report, GOLD 2027 Report v1.3).
+// below; GINA 2026 Strategy Report, GOLD 2027 Report v1.1).
 const GUIDELINE_DOCS = {
   gina: { name: 'GINA 2026', url: 'https://ginasthma.org/wp-content/uploads/2026/05/GINA-2026-Strategy-Report-WMS.pdf', mb: 17 },
   gold: { name: 'GOLD 2027', url: 'https://goldcopd.org/wp-content/uploads/2026/11/GOLD-Report-2027-FINAL-v1.1-20Nov2026_WMV.pdf', mb: 24 },
@@ -5378,7 +5422,7 @@ const LABEL_MAX = {
   302: { n: 4, src: 'UK SmPC' },                                                                               // Flutiform 125/5: 2 puffs BID
   101: { n: 1, src: 'UK SmPC' }, 102: { n: 1, src: 'UK SmPC' }, 12: { n: 1, src: 'UK SmPC' }, 103: { n: 1, src: 'UK SmPC' }, // Ellipta
   531: { n: 4, src: 'UK SmPC' }, 535: { mcg: 800, src: 'JP insert' }, 536: { mcg: 800, src: 'JP insert' }, 542: { n: 8, src: 'JP insert' }, 543: { n: 8, src: 'JP insert' }, 544: { n: 8, src: 'JP insert' }, // Trimbow 172, Qvar aerosol, BudeForu
-  25: { n: 4, src: 'UK SmPC' }, 21: { n: 4, src: 'label' },                                                    // Trimbow, Breztri: 2 BID
+  25: { n: 4, src: 'UK SmPC' }, 21: { n: 4, src: 'label' }, 547: { n: 4, src: 'US label' },                                                    // Trimbow, Breztri: 2 BID
   505: { mcg: 640, src: 'US label' }, 506: { mcg: 640, src: 'US label' },                                       // Alvesco: 320 mcg BID (label read 13 Oct 2026)
   509: { n: 4, src: 'US label' }, 510: { n: 4, src: 'US label' }, 515: { n: 4, src: 'US label' }, 516: { n: 4, src: 'US label' }, // Asmanex HFA, Dulera: 2 inhalations BID (labels read 13 Oct 2026)
   401: { mcg: 1600, src: 'label' }, 402: { mcg: 1600, src: 'label' }, 404: { mcg: 1600, src: 'label' },       // budesonide MDI / capsules (MIMS brands)
@@ -7031,7 +7075,7 @@ const PatientSheetModal = ({ med, t, appLang, onClose, onToast }) => {
 // =====================================================================
 const REFERENCES = [
   { key: 'gina', cite: 'Global Initiative for Asthma (GINA). Global Strategy for Asthma Management and Prevention, 2026 update. GINA; 2026.', url: 'https://ginasthma.org/2026-gina-strategy-report/' },
-  { key: 'gold', cite: 'Global Initiative for Chronic Obstructive Lung Disease (GOLD). Global Strategy for Prevention, Diagnosis and Management of COPD: 2027 Report. GOLD; 2026.', url: 'https://goldcopd.org/2026-gold-report-and-pocket-guide/' },
+  { key: 'gold', cite: 'Global Initiative for Chronic Obstructive Lung Disease (GOLD). Global Strategy for Prevention, Diagnosis and Management of COPD: 2027 Report. GOLD; 2026.', url: 'https://goldcopd.org/wp-content/uploads/2026/11/GOLD-Report-2027-FINAL-v1.1-20Nov2026_WMV.pdf' },
   { key: 'nlem', cite: 'คณะกรรมการพัฒนาระบบยาแห่งชาติ. ประกาศคณะกรรมการพัฒนาระบบยาแห่งชาติ เรื่อง บัญชียาหลักแห่งชาติ พ.ศ. 2569 (ลงวันที่ 12 กุมภาพันธ์ 2569). ราชกิจจานุเบกษา เล่ม 143 ตอนพิเศษ 85 ง (30 มีนาคม 2569).', url: 'https://ndp.fda.moph.go.th/nlem/69-1' },
   { key: 'refprice', cite: 'คณะกรรมการพัฒนาระบบยาแห่งชาติ. ประกาศคณะกรรมการพัฒนาระบบยาแห่งชาติ เรื่อง กำหนดราคากลางยา. ฐานข้อมูลราคากลาง (ยา), ศูนย์ข้อมูลข่าวสารด้านเวชภัณฑ์ กระทรวงสาธารณสุข (accessed 7 October 2026).', url: 'https://dmsic.moph.go.th/index/drugsearch/3' },
   { key: 'dhand', cite: 'Dhand R, Duarte AG, Jubran A, Jenne JW, Fink JB, Fahey PJ, Tobin MJ. Dose-response to bronchodilator delivered by metered-dose inhaler in ventilator-supported patients. Am J Respir Crit Care Med. 1996;154(2 Pt 1):388–393.', url: 'https://doi.org/10.1164/ajrccm.154.2.8756811' },
@@ -7204,7 +7248,7 @@ const HOLDER_ABROAD = (() => {
       ['Boehringer Ingelheim', [16, 23, 13, 15, 22, 517, 546]],
       ['Cheplapharm', [91, 92]],
       ['Norton (Waterford)', [261, 504]],
-      ['AstraZeneca', [51, 52, 19, 503, 522, 529, 530]],
+      ['AstraZeneca', [51, 52, 19, 503, 522, 529, 530, 547]],
       ['AstraZeneca AB', [21]],
       ['Novartis', [303, 304, 305, 14]],
       // sponsors as named in Drugs@FDA (12 Oct 2026)
@@ -7372,7 +7416,7 @@ const LABELS = {
   532: '- - - -',   533: '- - - -',     534: '- - - -',     545: '- - - -',     // Meptin Air / Swinghaler / solution, Berotec (earlier Thai registrations: TH_CANCELLED)
   535: '- - A -',   536: '- - A -',                                             // Qvar 50 / 100 Aerosol (UK Qvar Aerosol; IE withdrawn 2017)
   537: '- - A A',   538: '- - A A',     539: '- - A A',     540: '- - - -',     541: '- - A A', // Atectura, Enerzair (UK and EU: Enerzair 114/46/136 only)
-  542: '- - - -',   543: '- - - -',     544: '- - - -',     546: '- A - -',     // BudeForu generics, Spiriva Respimat 1.25 (US: asthma)
+  542: '- - - -',   543: '- - - -',     544: '- - - -',     546: '- A - -',     547: '- A - -',     // BudeForu generics, Spiriva Respimat 1.25 (US: asthma)
   // MIMS Thailand brands whose Thai registration is cancelled (TH_CANCELLED): no current licence anywhere checked
   431: '- - - -',   432: '- - - -',     433: '- - - -',     434: '- - - -',     435: '- - - -', 436: '- - - -', 437: '- - - -', 438: '- - - -', 439: '- - - -', 440: '- - - -', 441: '- - - -',
 };
@@ -7578,7 +7622,7 @@ const LegendModal = ({ t, onClose }) => {
 // register's front page instead (its name differs in that country, or the register returned nothing).
 const SRC_TERM = (() => {
   const src = {
-    us: { 'Ventolin': [1], 'Anoro': [11], 'Trelegy': [12, 103], 'Spiriva': [13, 15, 546], 'Combivent': [16], 'Salbutamol': [17], 'Pulmicort': [19, 91, 92], 'Breztri': [21], 'Stiolto Respimat': [22], 'Atrovent': [23], 'Serevent': [24], 'Advair HFA': [41, 42, 43], 'Symbicort': [51, 52, 529, 530], 'Advair Diskus': [61, 62, 63], 'Breo Ellipta': [101, 102], 'Flovent HFA': [201, 202, 203], 'QVAR': [261, 504], 'ProAir': [501, 524], 'Xopenex': [502], 'Airsupra': [503], 'Alvesco': [505, 506], 'Arnuity': [507, 508], 'Asmanex': [509, 510, 511], 'AirDuo': [512, 513, 514], 'Dulera': [515, 516], 'Striverdi': [517], 'Perforomist': [518], 'Incruse': [519], 'Tudorza': [520], 'Yupelri': [521], 'Bevespi': [522], 'Duaklir': [523], 'Proventil': [525], 'Flovent': [526, 527, 528] },
+    us: { 'Ventolin': [1], 'Anoro': [11], 'Trelegy': [12, 103], 'Spiriva': [13, 15, 546], 'Combivent': [16], 'Salbutamol': [17], 'Pulmicort': [19, 91, 92], 'Breztri': [21, 547], 'Stiolto Respimat': [22], 'Atrovent': [23], 'Serevent': [24], 'Advair HFA': [41, 42, 43], 'Symbicort': [51, 52, 529, 530], 'Advair Diskus': [61, 62, 63], 'Breo Ellipta': [101, 102], 'Flovent HFA': [201, 202, 203], 'QVAR': [261, 504], 'ProAir': [501, 524], 'Xopenex': [502], 'Airsupra': [503], 'Alvesco': [505, 506], 'Arnuity': [507, 508], 'Asmanex': [509, 510, 511], 'AirDuo': [512, 513, 514], 'Dulera': [515, 516], 'Striverdi': [517], 'Perforomist': [518], 'Incruse': [519], 'Tudorza': [520], 'Yupelri': [521], 'Bevespi': [522], 'Duaklir': [523], 'Proventil': [525], 'Flovent': [526, 527, 528] },
     uk: { 'Ventolin': [1], 'Bricanyl': [8], 'Anoro': [11], 'Trelegy': [12], 'Spiriva': [13, 15], 'Ultibro': [14], 'Pulmicort': [19, 91, 92], 'Spiolto': [22], 'Atrovent': [23], 'Serevent': [24], 'Trimbow': [25, 531], 'Symbicort': [31, 52, 71, 72], 'Seretide': [41, 42, 43, 61, 62, 63], 'Relvar': [101, 102], 'Flixotide': [201, 202, 203], 'Flutiform': [302], 'Onbrez': [303, 304], 'Seebri': [305], 'DuoResp': [405, 406], 'Combivent': [421], 'Alvesco': [505, 506], 'Asmanex': [511], 'Striverdi': [517], 'Incruse': [519], 'Bevespi': [522], 'Duaklir': [523], 'Qvar': [535, 536], 'Atectura': [537, 538, 539], 'Enerzair': [541] },
     eu: { 'Ventolin': [1], 'Bricanyl': [8], 'Anoro': [11], 'Trelegy': [12], 'Spiriva': [13, 15], 'Ultibro': [14], 'Salbutamol': [17], 'Pulmicort': [19, 91, 92], 'Spiolto': [22], 'Atrovent': [23], 'Serevent': [24], 'Trimbow': [25, 531], 'Symbicort': [31, 52, 71, 72], 'Seretide': [41, 42, 43, 61, 62, 63], 'Relvar': [101, 102], 'Flixotide': [201, 202, 203], 'Bufomix': [291], 'Flutiform': [302], 'Onbrez': [303, 304], 'Seebri': [305], 'DuoResp': [405, 406], 'Combivent': [421], 'Alvesco': [505, 506], 'Asmanex': [511], 'Striverdi': [517], 'Incruse': [519], 'Bevespi': [522], 'Duaklir': [523], 'Qvar': [535, 536], 'Atectura': [537, 538, 539], 'Enerzair': [541], 'Berotec': [545] },
   };
@@ -8119,6 +8163,10 @@ const ExacGuideModal = ({ t, lang, tab, setTab, rxData, onClose }) => (
                            <li><span className="font-bold">Adjuncts:</span> {t.asthmaSevAdj}</li>
                            <li><span className="font-bold">Oxygen:</span> {t.asthmaSevOx}</li>
                        </ul>
+                       <div className="mb-4 bg-rose-50 border border-rose-300 rounded-lg p-3 text-xs text-rose-900" data-asthma-lt>
+                           <div className="font-bold text-rose-700 mb-1">{t.asthmaLtTitle}</div>
+                           <ul className="list-disc pl-4 space-y-0.5">{t.asthmaLt.map((x, i) => <li key={i}>{x}</li>)}</ul>
+                       </div>
                        <div className="mt-auto flex flex-col gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{t.recDevices}</span>
                            <ExacDeviceGroups rule="asthmaSevere" list={exacDevices('asthmaSevere', 'Asthma', rxData)} t={t} />
@@ -8171,6 +8219,7 @@ const ExacGuideModal = ({ t, lang, tab, setTab, rxData, onClose }) => (
                                <li>{t.astAdm1}</li>
                                <li>{t.astAdm2}</li>
                                <li>{t.astAdm3}</li>
+                               <li>{t.astAdm5}</li>
                                <li>{t.astAdm4}</li>
                            </ul>
                        </div>
@@ -8217,6 +8266,7 @@ const ExacGuideModal = ({ t, lang, tab, setTab, rxData, onClose }) => (
                            <li><span className="font-bold">Corticosteroids:</span> {t.copdSevCs} <br/><span className="text-[10px] text-slate-500"><em>{t.copdSevCsAlt}</em></span></li>
                            <li><span className="font-bold">Antibiotics:</span> {t.copdSevAbx}</li>
                            <li><span className="font-bold">Ventilation:</span> {t.copdSevVent}</li>
+                           <li><span className="font-bold">{t.copdSevAlsoLabel}</span> {t.copdSevAlso}</li>
                        </ul>
                        <div className="mt-auto flex flex-col gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{t.recDevices}</span>
