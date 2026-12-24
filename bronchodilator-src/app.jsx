@@ -546,8 +546,8 @@ const BrandGroupRow = ({ meds, open, onToggle, onPick, onSelect, onDetails, isSe
   );
 };
 
-// Feedback: the header button opens this form in a new tab. Empty = the button is not shown.
-const FEEDBACK_FORM_URL = 'https://forms.gle/ZMWtPk3WEjFvbkfj6';
+// Feedback: the header button opens this form in a new tab, with the app's name filled in. Empty = the button is not shown.
+const FEEDBACK_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScbY6YkArLj3KFmyzyeBIFd8iZJ_na9OmV8xD9SywNsKYbRHQ/viewform?usp=pp_url&entry.1402707539=Bronchodilator';
 
 // O(1) Icon Mapping Dictionary
 const IconMap = {
