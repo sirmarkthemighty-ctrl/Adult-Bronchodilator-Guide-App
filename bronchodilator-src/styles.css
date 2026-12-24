@@ -103,3 +103,28 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 @keyframes fb-open { from { max-height: 0; opacity: 0; } to { max-height: var(--fbh, 70vh); opacity: 1; } }
 .fb-opening { overflow: hidden !important; animation: fb-open .28s ease both; }
 @media (prefers-reduced-motion: reduce) { .fb-opening { animation: none; } }
+
+/* Phones: larger text and tap targets. Sizes in app.jsx stay as they are for tablets and computers.
+   Not in the patient sheet, which is drawn off screen at A4 width. */
+@media screen and (max-width: 639px) {
+  :where(body *:not(#patient-sheet-print *)).text-\[10px\] { font-size: 12px; }
+  :where(body *:not(#patient-sheet-print *)).text-\[11px\],
+  :where(body *:not(#patient-sheet-print *)).text-xs { font-size: 13px; }
+  /* the six guide tiles: their names must fit a sixth of the screen */
+  [data-guide-buttons] span.text-\[10px\] { font-size: 11px; }
+  [data-guide-buttons] button { min-height: 52px; padding-left: 1px; padding-right: 1px; }
+  [data-search-bar] > .h-9 { height: 44px; }
+  [data-search-open] { width: 44px; }
+  [data-search-bar] .h-9 .bg-white > button { min-width: 36px; }
+  /* cards and list rows: Select, Details, Cautions */
+  [data-list-select] button { width: 40px; height: 40px; }
+  [data-card-actions] button { min-width: 40px; min-height: 40px; justify-content: center; }
+  [data-cautions-btn] { min-width: 40px; height: 36px; }
+  /* filter chips: the button grows with its box */
+  #filter-bar .h-\[26px\] { height: auto; min-height: 40px; }
+  #filter-bar .h-\[26px\] > button { height: 34px; }
+  #filter-bar button { min-height: 34px; }
+  .pr-9:not(input) { padding-right: 3rem; }
+}
+/* 320 px: room for the sort name */
+@media screen and (max-width: 359px) { [data-search-bar] .h-9 .bg-white > button { min-width: 30px; } }
