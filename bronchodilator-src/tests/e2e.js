@@ -756,6 +756,13 @@ window.__bdgE2E = async function () {
   log('AirDuo RespiClick (GINA 2026, fluticasone propionate DPI: 100-250 low, >250-500 medium): 55/14 and 113/14 Low, 232/14 Medium; the calculator agrees', icsLevels(byId(512)).join() === 'low' && icsLevels(byId(513)).join() === 'low' && icsLevels(byId(514)).join() === 'medium' && [512, 513, 514].every(id => icsInfo(byId(id)).key === 'fp' && gradeIcs('fp', icsInfo(byId(id)).mcg * 2) === icsLevels(byId(id))[0]), [512, 513, 514].map(id => icsLevels(byId(id)).join() + ' ' + icsInfo(byId(id)).mcg * 2));
   location.hash = '#drug=261'; await wait(900);
   log('deep link to QVAR (not in TH) adds a licensed country and highlights it', btnExact('US').getAttribute('aria-pressed') === 'true' && !!document.getElementById('drug-261') && /ring-4/.test(document.getElementById('drug-261').className), '');
+  location.hash = '#find=salbutamol'; await wait(900);
+  { const box = document.querySelector('[data-search-box] input'), cards = [...document.querySelectorAll('[id^="drug-"]')].map(x => +x.id.slice(5));
+    log('link from the MED Library search: #find=salbutamol searches for it, in Thailand only', box.value === 'salbutamol' && btnExact('US').getAttribute('aria-pressed') === 'false' && cards.length > 0 && cards.every(id => drugSearchText(byId(id)).includes('salbutamol')), cards.length); }
+  location.hash = '#find=azithromycin'; await wait(400);
+  log('#find= with a drug that has no product here changes nothing', document.querySelector('[data-search-box] input').value === 'salbutamol', '');
+  location.hash = '#drug=261'; await wait(900);
+  log('a product link after it clears the search', document.querySelector('[data-search-box] input').value === '' && !!document.getElementById('drug-261'), '');
   location.hash = ''; await wait(200);
 
   { const names = [...document.querySelectorAll('[data-guide]')].map(b => b.textContent.trim());
