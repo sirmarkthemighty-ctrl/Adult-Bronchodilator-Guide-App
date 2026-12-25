@@ -1,0 +1,16 @@
+# Checks each pull request, so it shows pass or fail before it is merged. Merging publishes the app.
+# The checks themselves are in the library's repository: app-checks.yml and tools/check.js
+name: App checks
+
+on:
+  pull_request:
+  workflow_dispatch: # by hand, from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: warodom-md/warodom-md.github.io/.github/workflows/app-checks.yml@main
+    with:
+      tests: node .claude/test-bronchodilator.js

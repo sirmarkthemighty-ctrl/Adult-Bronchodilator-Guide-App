@@ -21,6 +21,7 @@ const AUDIT_RUN = path.join(__dirname, 'ui-audit-run.js');
 const EMBED_HOST = path.join(ROOT, 'bronchodilator-src', 'tests', 'embed-host.html');
 const http = require('http');
 const BROWSERS = [
+  process.env.CHROME || '', // set on GitHub (.github/workflows/checks.yml)
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
   'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
@@ -35,7 +36,7 @@ async function main() {
   if (!exe) throw new Error('No Edge or Chrome found.');
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bdg-test-'));
   const browser = spawn(exe, [
-    '--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-port=0',
+    '--headless=new', '--disable-gpu', ...(process.env.CHROME ? ['--no-sandbox'] : []), '--no-first-run', '--remote-debugging-port=0',
     // keep timers at full speed: background throttling made long runs crawl and time out
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
     `--user-data-dir=${profile}`, '--blink-settings=preferredColorScheme=1', '--window-size=1280,1000',
