@@ -14,5 +14,6 @@
 !/.claude/ui-audit.js
 !/.claude/ui-audit-run.js
 !/.gitattributes
+!/.github/
 !/LICENSE
 !/NOTICE
