@@ -1,7 +1,10 @@
 // Walks the bronchodilator guide's screens and modals, running window.__uiAudit on each.
 // Load ui-audit.js first. Usage (in the page): await window.__uiAuditRun() -> { state: issues[] }
 window.__uiAuditRun = async () => {
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // also waits (up to 3 s) for entrance animations to end: a card still sliding in can cover its own button for a moment
+  const moving = () => document.getAnimations().some((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().endTime !== Infinity);
+  const wait = async (ms) => { await sleep(ms); for (let i = 0; i < 60 && moving(); i++) await sleep(50); };
   const btn = (re, scope = document) => [...scope.querySelectorAll('button')].find((b) => re.test(b.textContent.trim()));
   const esc = async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await wait(300); };
   const modal = () => [...document.querySelectorAll('.fixed.inset-0')].pop();
